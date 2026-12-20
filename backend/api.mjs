@@ -25,6 +25,6 @@ export async function api(req,env){
  const {name,path,sid='',props={}}=data||{}
  if(!/^[a-z][a-z_0-9]{1,64}$/.test(name||'')||['purchase','checkout_started','refund','checkout_completed'].includes(name)||typeof path!=='string'||typeof sid!=='string'||!props||typeof props!=='object')return json({error:'invalid'},400)
  const safe=Object.fromEntries(Object.entries(props).filter(([k,v])=>!/(email|file_name|photo|message)/i.test(k)&&(sid||!/(sid|attempt|checkout|order_id|session|reference)/i.test(k))&&['boolean','number','string'].includes(typeof v)))
- await env.DB.prepare('INSERT INTO shipsite_events(id,name,path,sid,props,occurred_at) VALUES(?,?,?,?,?,?)').bind(id,name,path.split(/[?#]/)[0],sid,JSON.stringify(safe),now).run()
+ await env.DB.prepare('INSERT INTO shipsite_events(id,name,path,sid,props,occurred_at) VALUES(?,?,?,?,?,?)').bind('evt_'+id.slice(0,16),name,path.split(/[?#]/)[0],sid,JSON.stringify(safe),now).run()
  return json({ok:true})
 }

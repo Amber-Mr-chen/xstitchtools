@@ -30,4 +30,5 @@ export default function HomePage({config,content,route}:NativeRouteProps){
  {last&&content.faq?.length?<Section id="faq" title={s.questions}><Faq items={content.faq.map(f=>({...f,answer:rich(f.answer)}))}/></Section>:null}
  <Section id={section.id} title={section.title}><p>{rich(section.body)}</p>
  {section.steps?.length?<ol className="instructions">{section.steps.map((step:{title:string,body:string},i:number)=><li key={i}><strong>{step.title}</strong> {rich(step.body)}</li>)}</ol>:null}
- </Section>{last&&<a className="ss-primary" href="#maker">{s.choose}</a>}</React.Fragment>})}</Container></main><SiteFooter config={config}/></>}
+ </Section>{last&&<a className="ss-primary" href="#maker">{s.choose}</a>}</React.Fragment>})}
+ {route.lastModified&&<p><small>Last updated: <time itemProp="dateModified" dateTime={route.lastModified}>{route.lastModified}</time></small></p>}</Container></main><SiteFooter config={config}/></>}

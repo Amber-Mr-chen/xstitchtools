@@ -1,5 +1,6 @@
 'use client'
 import {useState,useEffect,useRef} from 'react'
+import {track} from '@/lib/shipsite-events'
 import {stats,threads,type Chart} from '@/lib/chart'
 import type {UiStrings} from '@/lib/ui-strings'
 
@@ -18,7 +19,7 @@ export function Comparison({charts,count,s}:{charts:Chart[],count:number,s:UiStr
  function change(index:number){if(brush===-2){setBrush(cells[index]);return}if(brush===cells[index])return
  const next=cells.slice();next[index]=brush;update({past:[...past.slice(-49),current],current:{w,h,cells:next},future:[]})}
  async function download(){setBusy(true);setError(false);try{
- const {symbolPdf}=await import('@/lib/symbol-pdf');const url=URL.createObjectURL(await symbolPdf(current,count,s));const a=document.createElement('a');a.href=url;a.download=`XStitchTools-${w}x${h}-${which+1}.pdf`;a.click();setTimeout(()=>URL.revokeObjectURL(url),60000)
+ const {symbolPdf}=await import('@/lib/symbol-pdf');const url=URL.createObjectURL(await symbolPdf(current,count,s));const a=document.createElement('a');a.href=url;a.download=`XStitchTools-${w}x${h}-${which+1}.pdf`;a.click();track('export',{tool:'stitch-pair',format:'pdf'});setTimeout(()=>URL.revokeObjectURL(url),60000)
  }catch{setError(true)}finally{setBusy(false)}}
  return <div className="comparison" data-tool-output="stitch-pair">
  {!edit?<div className="versions" role="radiogroup" aria-label={s.revisions}>{hist.map(({current:c},i)=>{const a=stats(c);return <button key={i} role="radio" aria-checked={which===i} tabIndex={which===i?0:-1} onKeyDown={e=>{if(["ArrowUp","ArrowLeft","ArrowRight","ArrowDown"].includes(e.key)){e.preventDefault();const next=1-i;select(next);setBrush(-2);(e.currentTarget.parentElement!.children[next] as HTMLElement).focus()}}} onClick={()=>{select(i);setBrush(-2)}}><Preview chart={c}/><strong>{i+1}: {a.ids.length} {s.colors}</strong><span>{a.total} {s.stitches}</span><span>{a.isolated} {s.isolated}</span></button>})}</div>:<><div className="brushes"><select aria-label={s.thread} value={brush} onChange={e=>setBrush(+e.target.value)}><option value={-2}>{s.pick}</option><option value={-1}>{s.erase}</option>{stats(charts[which]).ids.map(id=><option key={id} value={id}>{s.paint}: DMC {threads[id].code} {threads[id].name}</option>)}</select><button disabled={!past.length} onClick={()=>update({past:past.slice(0,-1),current:past[past.length-1],future:[current,...future]})}>{s.undo}</button><button disabled={!future.length} onClick={()=>update({past:[...past,current],current:future[0],future:future.slice(1)})}>{s.redo}</button></div>
