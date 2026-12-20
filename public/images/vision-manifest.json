@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-20T06:47:06.391Z",
+  "assets": {
+    "/images/ear-room.png": {
+      "path": "/images/ear-room.png",
+      "width": 1200,
+      "height": 1200,
+      "orientation": "square",
+      "dominantColors": [
+        "#f9fcf6",
+        "#c5e5a6",
+        "#779a6b",
+        "#385948",
+        "#b0ce9d"
+      ],
+      "contentDescription": "Flat illustration of a dark green cat head with pale green eyes, burgundy inner ears and nose, and a white muzzle on a pale green rectangle with white outer margins.",
+      "subjectTags": [
+        "cat",
+        "portrait",
+        "illustration",
+        "geometric",
+        "animal"
+      ],
+      "composition": "isolated-subject",
+      "textDensity": "none",
+      "qualityScore": 98,
+      "suitableRoles": [
+        "hero-subject",
+        "entity-icon",
+        "section-media",
+        "gallery-media"
+      ],
+      "usage": "page",
+      "annotator": "vlm",
+      "annotatedAt": "2026-12-20T06:47:06.391Z",
+      "sourceEtag": "b21f1a6cb19d4553e93e7f58ead4bccb"
+    }
+  },
+  "vision": {
+    "lastVlmSuccessAt": "2026-12-20T06:47:06.391Z"
+  }
+}

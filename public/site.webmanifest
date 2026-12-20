@@ -1,0 +1,16 @@
+{
+  "name": "XStitchTools",
+  "short_name": "XStitchTools",
+  "description": "Turn a photo into a cross stitch chart. Compare two color limits, edit individual stitches and print a symbol chart with a thread list.",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#bce297",
+  "theme_color": "#bce297",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "type": "image/svg+xml",
+      "sizes": "any"
+    }
+  ]
+}

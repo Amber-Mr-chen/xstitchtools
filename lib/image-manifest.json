@@ -1,0 +1,44 @@
+{
+  "/images/chelsea.png": {
+    "width": 451,
+    "height": 300,
+    "variants": [
+      {
+        "src": "/images/derived/chelsea.w451.avif",
+        "width": 451,
+        "format": "avif"
+      },
+      {
+        "src": "/images/derived/chelsea.w451.webp",
+        "width": 451,
+        "format": "webp"
+      }
+    ]
+  },
+  "/images/ear-room.png": {
+    "width": 1200,
+    "height": 1200,
+    "variants": [
+      {
+        "src": "/images/derived/ear-room.w480.avif",
+        "width": 480,
+        "format": "avif"
+      },
+      {
+        "src": "/images/derived/ear-room.w960.avif",
+        "width": 960,
+        "format": "avif"
+      },
+      {
+        "src": "/images/derived/ear-room.w480.webp",
+        "width": 480,
+        "format": "webp"
+      },
+      {
+        "src": "/images/derived/ear-room.w960.webp",
+        "width": 960,
+        "format": "webp"
+      }
+    ]
+  }
+}

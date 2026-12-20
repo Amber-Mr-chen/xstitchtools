@@ -1,0 +1,42 @@
+{
+  "title": "About XStitchTools | From Photo to Thread",
+  "description": "See how XStitchTools turns a photograph into editable stitch grids and why you decide which single stitches to keep.",
+  "h1": "About XStitchTools",
+  "heroText": "XStitchTools helps hand stitchers decide which shades are worth buying before they cut fabric for a photo project.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "method",
+      "title": "From pixels to thread",
+      "body": "The [pattern maker](/) averages the colors in each stitch square of your cropped photo, then matches groups of similar shades to nearby thread colors. Your browser builds two editable grids and turns your chosen version into a paper chart."
+    },
+    {
+      "id": "scope",
+      "title": "What stays your decision",
+      "body": "A single dark stitch might be a freckle. XStitchTools leaves it for you to judge rather than automatically removing scattered stitches."
+    },
+    {
+      "id": "owner",
+      "title": "Who runs XStitchTools",
+      "body": "XStitchTools is an independent site run by its owner. [Write to the owner](/contact/) about a thread match or read [how your photo is handled](/privacy/)."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "XStitchTools",
+        "item": "https://site.example/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "About",
+        "item": "https://site.example/about/"
+      }
+    ]
+  }
+}

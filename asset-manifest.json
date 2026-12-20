@@ -1,0 +1,13 @@
+{
+  "available": [
+    "/images/ear-room.png",
+    "/images/vision-manifest.json",
+    "/images/entities/symbol-size.svg",
+    "/images/entities/thread-key.svg",
+    "/images/entities/page-joins.svg",
+    "/images/entities/advanced-exports-per-month.svg",
+    "/images/entities/saved-layouts-on-this-device.svg",
+    "/images/entities/account.svg"
+  ],
+  "missing": []
+}

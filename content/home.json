@@ -1,0 +1,167 @@
+{
+  "title": "Free Cross Stitch Pattern Maker from Photos | XStitchTools",
+  "description": "Use the free cross stitch pattern maker to compare two palettes on your photo, edit stitches and print a PDF with thread numbers. No account needed.",
+  "h1": "Cross Stitch Pattern Maker",
+  "heroText": "See which details survive with fewer thread colors. This free cross stitch pattern maker turns your photo into a printable chart in your browser, without uploading it. Download the complete standard PDF without signing in.",
+  "ctas": [
+    {
+      "label": "Choose a photo",
+      "href": "/",
+      "primary": true
+    },
+    {
+      "label": "See print options",
+      "href": "/pricing/",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "example",
+      "title": "Size a pet portrait",
+      "body": "Start with a photo you have permission to use. Crop it before choosing the file. For a small portrait, let the face fill most of the frame so details like whiskers stand a chance of showing up.",
+      "steps": [
+        {
+          "title": "Frame the ears",
+          "body": "Crop just above the tips and below the chin. Leave space at the sides to separate the outline from the edge of the fabric."
+        },
+        {
+          "title": "Check the proportions",
+          "body": "A crop four units wide and three high gives you 75 rows at a width of 100 stitches. Height rounds to the nearest whole stitch."
+        },
+        {
+          "title": "Allow for finishing",
+          "body": "Fabric count tells you how many squares fit per inch. On 14-count Aida, that portrait measures about 7.14 by 5.36 inches. Add extra cloth on all sides for framing."
+        }
+      ]
+    },
+    {
+      "id": "comparison",
+      "title": "Compare the same eye",
+      "body": "The two charts use the same grid. Compare a single feature before you choose a palette. More colors can help with shading, but they can also leave scattered stitches to work separately.",
+      "steps": [
+        {
+          "title": "Look for the glint",
+          "body": "Find the same pupil in both previews. Does the smaller palette blend the light reflected in the eye into the iris?"
+        },
+        {
+          "title": "Weigh the extra work",
+          "body": "Compare isolated stitches: squares with no matching stitch among their eight neighbors, including diagonals. A lone white square might be worth keeping here."
+        },
+        {
+          "title": "Try a repair",
+          "body": "Select a chart and edit the eye with a light shade already in its palette. Undo the change if the gaze looks off. The other version stays intact."
+        }
+      ]
+    },
+    {
+      "id": "printing",
+      "title": "Check the paper chart",
+      "body": "Download the PDF of your selected chart and open it in a PDF reader. If you edit a stitch afterward, download a fresh copy before printing.",
+      "steps": [
+        {
+          "title": "Read the key",
+          "body": "Match each symbol to its thread swatch. The list shows stitch counts by shade and a total for the design, not the number of skeins to buy."
+        },
+        {
+          "title": "Follow a row",
+          "body": "For a design that spans several sheets, lay the pages out in grid order. Check where one row ends and the next sheet picks up before threading your needle."
+        },
+        {
+          "title": "Test the smallest marks",
+          "body": "Print one busy page first. Check that the outer squares fit inside the printable area and that you can distinguish similar symbols in your usual stitching light."
+        }
+      ]
+    },
+    {
+      "id": "return",
+      "title": "Which palette suits your photo?",
+      "body": "[Choose a photo to start your pattern](#maker)"
+    }
+  ],
+  "faq": [
+    {
+      "question": "Which files can I use?",
+      "answer": "Choose a still JPEG, PNG or WebP that opens in your browser."
+    },
+    {
+      "question": "Will a transparent background need thread?",
+      "answer": "Fully transparent cells stay blank. A white background with no transparency can produce white stitches."
+    },
+    {
+      "question": "Why do both versions use fewer colors than expected?",
+      "answer": "The limits are ceilings. When several shades match the same thread, [the matching process](/about/) combines them."
+    },
+    {
+      "question": "Will the floss match my screen?",
+      "answer": "Screen colors are estimates. Check actual floss against the fabric in daylight before buying. If the symbol key appears incorrect, [report the mismatch](/contact/)."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "XStitchTools",
+        "applicationCategory": "DesignApplication",
+        "operatingSystem": "Web browser",
+        "url": "https://site.example/",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://site.example/#owner",
+        "name": "XStitchTools"
+      },
+      {
+        "@type": "WebSite",
+        "name": "XStitchTools",
+        "url": "https://site.example/",
+        "publisher": {
+          "@id": "https://site.example/#owner"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Which files can I use?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Use a still JPEG, PNG or WebP image your browser can open."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Will a transparent background need thread?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. Fully transparent cells stay blank. An opaque white background can produce white stitches."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Why do both versions use fewer colors than expected?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "The limits are ceilings. When several shades match the same thread, the matching process combines them."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Will the floss match my screen?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Color matching is approximate. Compare real floss against your fabric in daylight before buying. If a symbol points to the wrong shade in the key, report the mismatch."
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

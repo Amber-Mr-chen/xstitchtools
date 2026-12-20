@@ -1,0 +1,185 @@
+{
+  "title": "XStitchTools Pricing | Free and Print Pro",
+  "description": "Compare XStitchTools pricing for standard charts and Print Pro. Check monthly and yearly billing, advanced export limits and refund terms.",
+  "h1": "XStitchTools Pricing",
+  "heroText": "Make and print standard charts for free. Print Pro is coming soon.",
+  "ctas": [
+    {
+      "label": "Make a free chart",
+      "href": "/",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "plans",
+      "title": "Choose a print plan",
+      "body": "Print Pro is not yet available for purchase.",
+      "items": [
+        {
+          "title": "Free · Occasional projects",
+          "body": "$0. Compare palettes, edit stitches and download a complete standard chart with a thread list. No sign-in needed."
+        },
+        {
+          "title": "Print Pro · For busy stitching months",
+          "body": "Recommended · $3.99 a month. Print a proof of adjoining edges to check where the stitches meet."
+        },
+        {
+          "title": "Print Pro · Year-round stitching",
+          "body": "$3.33/month · Save 16.48% · Billed $39.99 yearly. Reuse your preferred print settings across projects."
+        }
+      ]
+    },
+    {
+      "id": "comparison",
+      "title": "Compare print options",
+      "body": "Both billing periods include the same Print Pro features.",
+      "table": {
+        "caption": "The same design on paper",
+        "columns": [
+          "Feature",
+          "Free",
+          "Print Pro"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "Symbol size",
+              "Standard",
+              "Larger symbols with adjusted spacing and page breaks"
+            ]
+          },
+          {
+            "cells": [
+              "Thread key",
+              "Whole chart",
+              "Whole chart plus a key on each page"
+            ]
+          },
+          {
+            "cells": [
+              "Page joins",
+              "Page references",
+              "Side-by-side edge preview with row and column numbers"
+            ]
+          },
+          {
+            "cells": [
+              "Advanced exports per month",
+              "None",
+              "50"
+            ]
+          },
+          {
+            "cells": [
+              "Saved layouts on this device",
+              "None",
+              "1"
+            ]
+          },
+          {
+            "cells": [
+              "Account",
+              "Optional",
+              "Required"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "faq",
+      "title": "Billing questions",
+      "body": "Cancel anytime · Full refund within 14 days of each charge."
+    }
+  ],
+  "faq": [
+    {
+      "question": "What happens at renewal?",
+      "answer": "Your subscription renews automatically at the same price for your chosen period unless you cancel. Checkout shows the total in US dollars and any tax before payment."
+    },
+    {
+      "question": "What counts as an advanced export?",
+      "answer": "Each successful advanced PDF uses one export. Failed attempts, retries of the same request, previews and saving settings do not use extra exports."
+    },
+    {
+      "question": "When does my allowance reset?",
+      "answer": "It resets monthly on the day of the month you subscribed, or the last day of a shorter month. Unused exports don't roll over. Standard downloads remain available if you run out."
+    },
+    {
+      "question": "How do I stop renewal?",
+      "answer": "Use [subscription cancellation](/refunds/). You keep access until the paid period ends, then return to Free."
+    },
+    {
+      "question": "How do I request a refund?",
+      "answer": "Send your order number through the [support form](/contact/). Refunds go back to your original payment method and end the corresponding paid access."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "XStitchTools",
+            "item": "https://site.example/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Pricing",
+            "item": "https://site.example/pricing/"
+          }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What happens at renewal?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Your subscription renews automatically at the same price for your chosen period unless you cancel. Checkout shows the total in US dollars and any tax before payment."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What counts as an advanced export?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Each successful advanced PDF uses one export. Failed attempts, retries of the same request, previews and saving settings do not use extra exports."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "When does my allowance reset?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "It resets monthly on the day of the month you subscribed, or the last day of a shorter month. Unused exports don't roll over. Standard downloads remain available if you run out."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I stop renewal?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Use subscription cancellation. You keep access until the paid period ends, then return to Free."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I request a refund?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Send your order number through the support form. Refunds go back to your original payment method and end the corresponding paid access."
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
