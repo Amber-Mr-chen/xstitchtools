@@ -1,0 +1,43 @@
+{
+  "title": "XStitchTools Refund Request | Report a Print Pro Charge",
+  "description": "Prepare a Print Pro refund request with your payment details and a short description of any problem with your exported chart.",
+  "h1": "Request a Refund",
+  "heroText": "Use the [XStitchTools contact form](/contact/) to request a Print Pro refund. If you only want to stop the next payment, follow the [cancellation instructions](/refunds/) instead.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "payment",
+      "title": "Identify the payment",
+      "body": "Include your receipt number, the charge date and the amount you paid. Explain why you're requesting a refund, but leave out card numbers and passwords."
+    },
+    {
+      "id": "chart",
+      "title": "Describe a chart problem",
+      "body": "If the issue involves an export, compare it with the revision you chose in the [cross stitch pattern maker](/). Include only the details that apply.",
+      "items": [
+        {
+          "title": "Missing symbols",
+          "body": "Give the PDF page number and the row where a mark is missing or hard to read."
+        },
+        {
+          "title": "Incorrect stitch counts",
+          "body": "Note the stitch width and the thread code, then give the total you expected and the total printed in the key."
+        },
+        {
+          "title": "Color matching",
+          "body": "If you're comparing the chart with DMC floss, name the shade number and describe where the colors differ."
+        }
+      ]
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "name": "Request a Refund",
+        "url": "https://site.example/refund/"
+      }
+    ]
+  }
+}

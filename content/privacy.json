@@ -1,0 +1,62 @@
+{
+  "title": "XStitchTools Privacy Policy",
+  "description": "Read how XStitchTools handles photos, layout preferences, sign-in information, billing records and requests to delete personal data.",
+  "h1": "XStitchTools Privacy Policy",
+  "heroText": "XStitchTools uses the information you provide to make your chart, manage your subscription and answer your questions.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "photo",
+      "title": "Photos and settings",
+      "body": "The [pattern maker](/) processes your photo and edits in your browser without uploading them. Project data lasts only for the task unless you save it; a saved print layout stays on your device until replaced or cleared and excludes the photo."
+    },
+    {
+      "id": "accounts",
+      "title": "Sign-in and payment",
+      "body": "Our sign-in provider processes your account email for access, purchases, receipts and notices. We keep it while the account is open and delete it on request after closure.",
+      "items": [
+        {
+          "title": "Payment details",
+          "body": "Waffo collects and holds payment details at hosted checkout. XStitchTools never stores your card information."
+        },
+        {
+          "title": "Order records",
+          "body": "We use purchase status and advanced export counts to check paid access and resolve billing questions. We retain these records as needed for those purposes and legal obligations."
+        }
+      ]
+    },
+    {
+      "id": "measurement",
+      "title": "Optional usage statistics",
+      "body": "With your consent, we measure steps such as completed charts, exports and purchases without collecting the photo. Declining statistics doesn't prevent downloads."
+    },
+    {
+      "id": "requests",
+      "title": "Messages and your rights",
+      "body": "The site stores form messages for the owner to handle your inquiry. [Contact support](/contact/) to request access, correction or deletion of your information, including past messages, or to withdraw consent."
+    },
+    {
+      "id": "cookies",
+      "title": "Browser storage",
+      "body": "See the [cookie policy](/cookies/) for essential sign-in and checkout cookies and how to clear them."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "XStitchTools",
+        "item": "https://site.example/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Privacy Policy",
+        "item": "https://site.example/privacy/"
+      }
+    ]
+  }
+}

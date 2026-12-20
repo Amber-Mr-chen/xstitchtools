@@ -1,0 +1,42 @@
+{
+  "title": "Contact XStitchTools Support",
+  "description": "Report a chart error, suggest a print feature or ask about a charge or data deletion through the XStitchTools support form.",
+  "h1": "Contact XStitchTools Support",
+  "heroText": "Use this form to write to the site owner. Leave out passwords, card details and private photos.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "chart",
+      "title": "Chart errors and suggestions",
+      "body": "For a [pattern maker](/) error, include the image dimensions, stitch width, color limits, affected square and the result you expected instead. For a feature request, describe the step you couldn't finish."
+    },
+    {
+      "id": "account",
+      "title": "Billing and privacy",
+      "body": "For [refunds](/refunds/) or billing questions, include your order number and charge date. For a [privacy request](/privacy/), identify your account and the records you want to access, correct or delete."
+    },
+    {
+      "id": "scope",
+      "title": "Lost work",
+      "body": "Support can't recover an unsaved chart from a closed browser tab."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "XStitchTools",
+        "item": "https://site.example/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Contact Support",
+        "item": "https://site.example/contact/"
+      }
+    ]
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "title": "XStitchTools Cookie Policy | Browser Settings",
+  "description": "See how browser cookies can affect sign-in, how to clear site data for XStitchTools and where to ask about deleting account information.",
+  "h1": "Cookie Policy",
+  "heroText": "Cookies are small records your browser keeps for a website. They can help XStitchTools recognize that you're signed in as you move between pages.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "settings",
+      "title": "Manage browser cookies",
+      "body": "Save your chart from the [cross stitch pattern maker](/) before changing browser settings. Reloading the page can interrupt work in progress.",
+      "items": [
+        {
+          "title": "Remove existing cookies",
+          "body": "In your browser's privacy settings, find the site data for XStitchTools and remove it. You may need to sign in again."
+        },
+        {
+          "title": "Block new cookies",
+          "body": "Set a cookie restriction for this site if you prefer to leave other sites unchanged. Blocking cookies may prevent access to features that require sign-in."
+        }
+      ]
+    },
+    {
+      "id": "account",
+      "title": "Account data",
+      "body": "Clearing browser data doesn't delete your account. Read the [privacy policy](/privacy/) for details about personal information or [send a deletion request](/contact/) for records held by XStitchTools."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "name": "Cookie Policy",
+        "url": "https://site.example/cookies/"
+      }
+    ]
+  }
+}
