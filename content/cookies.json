@@ -1,39 +1,25 @@
 {
-  "title": "XStitchTools Cookie Policy | Browser Settings",
-  "description": "See how browser cookies can affect sign-in, how to clear site data for XStitchTools and where to ask about deleting account information.",
+  "title": "Cookie Policy — XStitchTools",
+  "description": "Cookie Policy for XStitchTools: data practices, commitments, and how to reach the operator.",
   "h1": "Cookie Policy",
-  "heroText": "Cookies are small records your browser keeps for a website. They can help XStitchTools recognize that you're signed in as you move between pages.",
+  "heroText": "This page states the cookie policy for XStitchTools. Practices change only after this page is updated.",
   "ctas": [],
   "sections": [
     {
-      "id": "settings",
-      "title": "Manage browser cookies",
-      "body": "Save your chart from the [cross stitch pattern maker](/) before changing browser settings. Reloading the page can interrupt work in progress.",
-      "items": [
-        {
-          "title": "Remove existing cookies",
-          "body": "In your browser's privacy settings, find the site data for XStitchTools and remove it. You may need to sign in again."
-        },
-        {
-          "title": "Block new cookies",
-          "body": "Set a cookie restriction for this site if you prefer to leave other sites unchanged. Blocking cookies may prevent access to features that require sign-in."
-        }
-      ]
+      "id": "cookies",
+      "title": "Cookies",
+      "body": "This site uses no non-essential cookies, so no consent banner is required. If analytics or advertising cookies are ever introduced, this policy will be updated first and consent collected as described. To learn which pages help visitors, the live site counts page views and clicks in aggregate. These counts use no cookies, no visitor or session identifier and no storage on your device; individual counts are not linked to each other or to you, and browsers that send Do Not Track or Global Privacy Control are not counted."
     },
     {
-      "id": "account",
-      "title": "Account data",
-      "body": "Clearing browser data doesn't delete your account. Read the [privacy policy](/privacy/) for details about personal information or [send a deletion request](/contact/) for records held by XStitchTools."
+      "id": "non-affiliation",
+      "title": "Non-Affiliation",
+      "body": "This site is an independent, unofficial reference and is not affiliated with, sponsored by, or endorsed by any product or trademark holder it describes. All trademarks belong to their respective owners."
     }
   ],
   "schema": {
     "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "WebPage",
-        "name": "Cookie Policy",
-        "url": "https://site.example/cookies/"
-      }
-    ]
+    "@type": "WebPage",
+    "name": "Cookie Policy",
+    "dateModified": "2026-12-20"
   }
 }

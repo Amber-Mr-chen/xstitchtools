@@ -1,0 +1,27 @@
+"use client"
+import {rich} from './PageParts'
+import React,{useRef,useState} from 'react'
+import type {NativeRouteProps} from './registry'
+import {SiteHeader,SiteFooter} from '../site/SiteChrome'
+import {Container,ToolFrame,Dropzone,PrimaryAction,Field,Fields,Section} from '../Layout'
+import {compare,type Chart} from '@/lib/chart'
+import {uiStringsFor} from '@/lib/ui-strings'
+import {Comparison} from './Comparison'
+export default function HomePage({config,content,route}:NativeRouteProps){
+ const s=uiStringsFor('en'),input=useRef<HTMLInputElement>(null),options=useRef<HTMLDetailsElement>(null)
+ const [file,setFile]=useState<File>(),[busy,setBusy]=useState(false),[over,setOver]=useState(false),[error,setError]=useState(false),[charts,setCharts]=useState<Chart[]>(),[revision,setRevision]=useState(0),[count,setCount]=useState(14)
+ const [settings,setSettings]=useState({width:'100',first:'12',second:'24',count:'14'})
+ const state=busy?'working':error?'error':charts?'success':'idle'
+ function pick(f?:File){if(!f||busy)return;setFile(f);setError(false)}
+ async function run(){if(busy)return;if(!file){input.current?.click();return}
+ const values=Object.values(settings).map(Number),[width,a,b,ct]=values
+ if(!values.every(Number.isInteger)||width<10||width>160||Math.min(a,b)<2||Math.max(a,b)>48||ct<6||ct>40){setError(true);options.current!.open=true;return}
+ if(charts&&!confirm(s.replace))return
+ setError(false);setBusy(true);const url=URL.createObjectURL(file)
+ try{const img=new Image();img.src=url;await img.decode();await new Promise(r=>setTimeout(r,70));const result=compare(img,width,[a,b],240);setCharts(result);setCount(ct);setRevision(v=>v+1);options.current!.open=false}
+ catch{setError(true)}finally{URL.revokeObjectURL(url);setBusy(false)}}
+ return <><SiteHeader config={config} route={route}/><main id="main"><Container><section className="home-tool" data-capability="stitch-pair" data-operation="stitch-pair" data-state={state}><h1>{content.h1}</h1><ToolFrame id="maker" label={content.h1} state={state} error={error?'image_error':undefined} input={<div className="job"><div onDragOver={e=>{e.preventDefault();setOver(true)}} onDragLeave={()=>setOver(false)} onDrop={e=>{e.preventDefault();setOver(false);pick(e.dataTransfer.files[0])}}><Dropzone className="photo-drop" over={over} choose={s.choose} file={<input type="file" ref={input} data-tool-input="photo" accept="image/jpeg,image/png,image/webp" disabled={busy} onChange={e=>pick(e.target.files?.[0])}/>}><strong>{file?.name||s.drop}</strong></Dropzone></div>
+ {!file&&<button className="sample" onClick={async()=>{try{const res=await fetch('/images/ear-room.png');if(!res.ok)throw Error();pick(new File([await res.blob()],s.sampleFile+'.png',{type:'image/png'}))}catch{setError(true)}}}>{s.sample}</button>}
+ <details ref={options}><summary>{s.more}</summary><Fields columns={2}>{(['width','first','second','count'] as const).map((k,i)=><Field key={k} label={s[k]} htmlFor={k}><input type="number" data-tool-input={k} id={k} min={[10,2,2,6][i]} max={[160,48,48,40][i]} value={settings[k]} onChange={e=>setSettings({...settings,[k]:e.target.value})}/></Field>)}</Fields></details>
+ <PrimaryAction data-tool-primary="true" data-jtbd-action="stitch-pair" data-tool-run="stitch-pair" aria-disabled={!file||busy} aria-busy={busy} onClick={run}>{busy?s.busy:file?s.run:s.choose}</PrimaryAction>{error&&<p role="alert">{s.error}</p>}{!charts&&<small>{s.rights}</small>}</div>} result={charts?<Comparison key={revision} charts={charts} count={count} s={s}/>:undefined}/></section>
+ {content.sections.map(section=><Section key={section.id} id={section.id} title={section.title}><p>{rich(section.body)}</p></Section>)}<a href="#maker" className="ss-primary">{s.choose}</a></Container></main><SiteFooter config={config}/></>}

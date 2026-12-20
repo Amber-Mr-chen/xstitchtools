@@ -1,1 +1,8 @@
-{}
+{
+  "/images/ear-room.png": {
+    "src": "/images/derived/share/ear-room.9e3cb7d1.1200x630.jpg",
+    "width": 1200,
+    "height": 630,
+    "sha": "9e3cb7d10cf080e147dc967df7a3afeecb2ddfbae2486363dd8631dd6ceab06c"
+  }
+}
