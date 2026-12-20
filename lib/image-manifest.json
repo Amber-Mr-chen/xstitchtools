@@ -1,4 +1,20 @@
 {
+  "/images/chelsea.png": {
+    "width": 451,
+    "height": 300,
+    "variants": [
+      {
+        "src": "/images/derived/chelsea.w451.avif",
+        "width": 451,
+        "format": "avif"
+      },
+      {
+        "src": "/images/derived/chelsea.w451.webp",
+        "width": 451,
+        "format": "webp"
+      }
+    ]
+  },
   "/images/ear-room.png": {
     "width": 1200,
     "height": 1200,

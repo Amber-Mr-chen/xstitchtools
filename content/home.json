@@ -19,74 +19,74 @@
     {
       "id": "example",
       "title": "Size a pet portrait",
-      "body": "Start with a photo you have permission to use. For a small portrait, give the face more room than the background so the whiskers have a chance to show up.",
+      "body": "Start with a photo you have permission to use. Crop it before choosing the file. For a small portrait, let the face fill most of the frame so details like whiskers stand a chance of showing up.",
       "steps": [
         {
           "title": "Frame the ears",
-          "body": "Crop just above the tips and below the chin. Leave a little space on both sides so the outline stands out."
+          "body": "Crop just above the tips and below the chin. Leave space at the sides to separate the outline from the edge of the fabric."
         },
         {
-          "title": "Set the stitch width",
-          "body": "A crop four units wide and three high gives you 75 rows at the default width of 100 stitches. Height rounds to the nearest whole stitch."
+          "title": "Check the proportions",
+          "body": "A crop four units wide and three high gives you 75 rows at a width of 100 stitches. Height rounds to the nearest whole stitch."
         },
         {
           "title": "Allow for finishing",
-          "body": "Fabric count tells you how many squares fit per inch. On 14-count Aida, that design measures about 7.14 by 5.36 inches before you add a border for framing."
+          "body": "Fabric count tells you how many squares fit per inch. On 14-count Aida, that portrait measures about 7.14 by 5.36 inches. Add extra cloth on all sides for framing."
         }
       ]
     },
     {
       "id": "comparison",
       "title": "Compare the same eye",
-      "body": "The starting palettes have a color limit of 12 and 24 respectively. Both grids line up, so you can judge a change in shading without losing your place.",
+      "body": "The two charts use the same grid. Compare a single feature before you choose a palette. More colors can help with shading, but they can also leave scattered stitches to work separately.",
       "steps": [
         {
           "title": "Look for the glint",
-          "body": "Find the same pupil in both versions. If the smaller palette blends the bright fleck into the iris, check which thread numbers changed around it."
+          "body": "Find the same pupil in both previews. Does the smaller palette blend the light reflected in the eye into the iris?"
         },
         {
           "title": "Weigh the extra work",
-          "body": "Compare the counts of isolated stitches. These are squares with no matching stitch among their eight neighbors, including diagonals. A lone white square might be worth keeping here."
+          "body": "Compare isolated stitches: squares with no matching stitch among their eight neighbors, including diagonals. A lone white square might be worth keeping here."
         },
         {
           "title": "Try a repair",
-          "body": "Borrow a light shade from the muzzle and put it in the eye. Undo the change if the gaze looks off. The other version stays intact."
+          "body": "Select a chart and edit the eye with a light shade already in its palette. Undo the change if the gaze looks off. The other version stays intact."
         }
       ]
     },
     {
       "id": "printing",
       "title": "Check the paper chart",
-      "body": "Preview your chosen revision on US Letter or A4 paper. If you edit a stitch afterward, make a fresh preview before printing.",
+      "body": "Download the PDF of your selected chart and open it in a PDF reader. If you edit a stitch afterward, download a fresh copy before printing.",
       "steps": [
         {
           "title": "Read the key",
-          "body": "Match each black-and-white symbol to its thread swatch. The list shows stitch counts by shade and a total for the design, not the number of skeins to buy."
+          "body": "Match each symbol to its thread swatch. The list shows stitch counts by shade and a total for the design, not the number of skeins to buy."
         },
         {
           "title": "Follow a row",
-          "body": "Use the overview to find the next sheet. Follow the bold lines every ten squares and check the row numbers across the break. Each stitch prints on just one sheet."
+          "body": "For a design that spans several sheets, lay the pages out in grid order. Check where one row ends and the next sheet picks up before threading your needle."
         },
         {
           "title": "Test the smallest marks",
-          "body": "Print a busy corner first. If symbols look too small, [compare larger print layouts](/pricing/)."
+          "body": "Print one busy page first. Check that the outer squares fit inside the printable area and that you can distinguish similar symbols in your usual stitching light."
         }
       ]
     },
     {
       "id": "return",
       "title": "Which palette suits your photo?",
-      "body": "[Choose a photo to start your pattern](/)"
+      "body": "[Choose a photo to start your pattern](#maker)"
     }
   ],
   "faq": [
     {
       "question": "Which files can I use?",
-      "answer": "Use a still JPEG, PNG or WebP image your browser can open."
+      "answer": "Choose a still JPEG, PNG or WebP that opens in your browser."
     },
     {
       "question": "Will a transparent background need thread?",
-      "answer": "No. Fully transparent cells stay blank. An opaque white background can produce white stitches."
+      "answer": "Fully transparent cells stay blank. A white background with no transparency can produce white stitches."
     },
     {
       "question": "Why do both versions use fewer colors than expected?",
@@ -94,7 +94,7 @@
     },
     {
       "question": "Will the floss match my screen?",
-      "answer": "Color matching is approximate. Compare real floss against your fabric in daylight before buying. If a symbol points to the wrong shade in the key, [report the mismatch](/contact/)."
+      "answer": "Screen colors are estimates. Check actual floss against the fabric in daylight before buying. If the symbol key appears incorrect, [report the mismatch](/contact/)."
     }
   ],
   "schema": {

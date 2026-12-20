@@ -2,33 +2,19 @@
   "title": "XStitchTools Pricing | Free and Print Pro",
   "description": "Compare XStitchTools pricing for standard charts and Print Pro. Check monthly and yearly billing, advanced export limits and refund terms.",
   "h1": "XStitchTools Pricing",
-  "heroText": "Making a gift or regularly piecing together large charts? Choose a plan for the way you print.",
+  "heroText": "Make and print standard charts for free. Print Pro is coming soon.",
   "ctas": [
     {
       "label": "Make a free chart",
       "href": "/",
       "primary": false
-    },
-    {
-      "label": "Subscribe monthly",
-      "href": "/pricing/",
-      "primary": true,
-      "action": "checkout",
-      "product": "pro"
-    },
-    {
-      "label": "Subscribe yearly",
-      "href": "/pricing/",
-      "primary": false,
-      "action": "checkout",
-      "product": "pro-year"
     }
   ],
   "sections": [
     {
       "id": "plans",
       "title": "Choose a print plan",
-      "body": "Card payments through Waffo.",
+      "body": "Print Pro is not yet available for purchase.",
       "items": [
         {
           "title": "Free · Occasional projects",

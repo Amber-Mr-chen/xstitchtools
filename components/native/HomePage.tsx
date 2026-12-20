@@ -3,7 +3,7 @@ import {rich} from './PageParts'
 import React,{useRef,useState} from 'react'
 import type {NativeRouteProps} from './registry'
 import {SiteHeader,SiteFooter} from '../site/SiteChrome'
-import {Container,ToolFrame,Dropzone,PrimaryAction,Field,Fields,Section} from '../Layout'
+import {Container,ToolFrame,Dropzone,PrimaryAction,Field,Fields,Faq,Section} from '../Layout'
 import {compare,type Chart} from '@/lib/chart'
 import {uiStringsFor} from '@/lib/ui-strings'
 import {Comparison} from './Comparison'
@@ -21,7 +21,13 @@ export default function HomePage({config,content,route}:NativeRouteProps){
  try{const img=new Image();img.src=url;await img.decode();await new Promise(r=>setTimeout(r,70));const result=compare(img,width,[a,b],240);setCharts(result);setCount(ct);setRevision(v=>v+1);options.current!.open=false}
  catch{setError(true)}finally{URL.revokeObjectURL(url);setBusy(false)}}
  return <><SiteHeader config={config} route={route}/><main id="main"><Container><section className="home-tool" data-capability="stitch-pair" data-operation="stitch-pair" data-state={state}><h1>{content.h1}</h1><ToolFrame id="maker" label={content.h1} state={state} error={error?'image_error':undefined} input={<div className="job"><div onDragOver={e=>{e.preventDefault();setOver(true)}} onDragLeave={()=>setOver(false)} onDrop={e=>{e.preventDefault();setOver(false);pick(e.dataTransfer.files[0])}}><Dropzone className="photo-drop" over={over} choose={s.choose} file={<input type="file" ref={input} data-tool-input="photo" accept="image/jpeg,image/png,image/webp" disabled={busy} onChange={e=>pick(e.target.files?.[0])}/>}><strong>{file?.name||s.drop}</strong></Dropzone></div>
- {!file&&<button className="sample" onClick={async()=>{try{const res=await fetch('/images/ear-room.png');if(!res.ok)throw Error();pick(new File([await res.blob()],s.sampleFile+'.png',{type:'image/png'}))}catch{setError(true)}}}>{s.sample}</button>}
+ {!file&&<button data-shipsite-example="photo" className="sample" onClick={async()=>{try{const res=await fetch('/images/chelsea.png');if(!res.ok)throw Error();pick(new File([await res.blob()],s.sampleFile+'.png',{type:'image/png'}))}catch{setError(true)}}}>{s.sample}</button>}{file?.name===s.sampleFile+".png"&&<small data-shipsite-example-credit><a href="https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.chelsea">{s.sampleCredit}</a></small>}
  <details ref={options}><summary>{s.more}</summary><Fields columns={2}>{(['width','first','second','count'] as const).map((k,i)=><Field key={k} label={s[k]} htmlFor={k}><input type="number" data-tool-input={k} id={k} min={[10,2,2,6][i]} max={[160,48,48,40][i]} value={settings[k]} onChange={e=>setSettings({...settings,[k]:e.target.value})}/></Field>)}</Fields></details>
  <PrimaryAction data-tool-primary="true" data-jtbd-action="stitch-pair" data-tool-run="stitch-pair" aria-disabled={!file||busy} aria-busy={busy} onClick={run}>{busy?s.busy:file?s.run:s.choose}</PrimaryAction>{error&&<p role="alert">{s.error}</p>}{!charts&&<small>{s.rights}</small>}</div>} result={charts?<Comparison key={revision} charts={charts} count={count} s={s}/>:undefined}/></section>
- {content.sections.map(section=><Section key={section.id} id={section.id} title={section.title}><p>{rich(section.body)}</p></Section>)}<a href="#maker" className="ss-primary">{s.choose}</a></Container></main><SiteFooter config={config}/></>}
+ {content.sections.map((section:any,index)=>{
+ const last=index===content.sections.length-1
+ return <React.Fragment key={section.id}>
+ {last&&content.faq?.length?<Section id="faq" title={s.questions}><Faq items={content.faq.map(f=>({...f,answer:rich(f.answer)}))}/></Section>:null}
+ <Section id={section.id} title={section.title}><p>{rich(section.body)}</p>
+ {section.steps?.length?<ol className="instructions">{section.steps.map((step:{title:string,body:string},i:number)=><li key={i}><strong>{step.title}</strong> {rich(step.body)}</li>)}</ol>:null}
+ </Section>{last&&<a className="ss-primary" href="#maker">{s.choose}</a>}</React.Fragment>})}</Container></main><SiteFooter config={config}/></>}
