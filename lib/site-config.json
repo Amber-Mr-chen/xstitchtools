@@ -948,6 +948,8 @@
     }
   ],
   "footerNote": "XStitchTools is independent of thread manufacturers. Check shades against real floss before buying.",
+  "contactEmail": "hello@xstitchtools.online",
+  "attribution": false,
   "freeFirstLaunch": {
     "reason": "no_domain",
     "deferred": [
@@ -956,6 +958,11 @@
     ]
   },
   "analyticsTags": {
-    "ga4": "G-JY2NYL9JEX"
+    "ga4": "G-JY2NYL9JEX",
+    "clarity": "zw1lovhb1t",
+    "plausible": {
+      "src": "https://plausible.shipsolo.io/js/script.js",
+      "domain": "xstitchtools.online"
+    }
   }
 }
