@@ -86,3 +86,9 @@ body>header,header:has(.brand),footer{background:#e9f5de;padding:16px max(16px,c
 @media(max-width:720px){.top .wrap>nav{display:none}.top details{display:block;position:relative}.top details nav{position:absolute;right:0;background:white;padding:14px;z-index:5;min-width:180px;border-radius:12px;gap:4px;flex-direction:column}.brand{font-size:20px}.versions{gap:6px}.versions button:not(.sample){font-size:14px}.home-tool:has(.comparison) .ss-tool{padding:10px}.home-tool:has(.comparison){padding-top:10px}.home-tool:has(.comparison) h1{font-size:26px;margin-bottom:12px}.comparison .brushes button{padding:8px}.page-main table{min-width:520px}}
 .page-main>.ss-container:last-child{padding-bottom:48px}
 @media(min-width:1120px){.page-main:is(.privacy,.terms,.about) .page-intro>*{max-width:calc(100% - 21rem)}}
+/* Sections supply their own frame gutters inside the page container. */
+main>.ss-container>.ss-section{--ss-gutter:0px}
+main>.ss-container>.ss-section>.ss-container{width:100%;margin-inline:0}
+main:has(.page-intro)>.ss-container{inline-size:100%;margin-inline:0}
+.contact form button.ss-primary{background:#a11242;color:white;border:none;border-radius:10px;padding:12px 24px;min-height:48px;font-weight:700;cursor:pointer}
+.contact form button.ss-primary:hover{background:#831038}.contact form button.ss-primary:active{background:#580923}.contact form button.ss-primary:disabled{background:#725261}
