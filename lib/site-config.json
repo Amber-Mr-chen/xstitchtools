@@ -989,6 +989,10 @@
     ]
   },
   "analyticsTags": {
-    "ga4": "G-JY2NYL9JEX"
+    "ga4": "G-JY2NYL9JEX",
+    "plausible": {
+      "src": "https://plausible.shipsolo.io/js/script.js",
+      "domain": "xstitchtools.online"
+    }
   }
 }
