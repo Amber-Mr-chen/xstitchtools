@@ -6,933 +6,953 @@
   "language": "en",
   "locales": [],
   "routes": [
-  {
-    "path": "/",
-    "contentKey": "home",
-    "title": "Free Cross Stitch Pattern Maker from Photos | XStitchTools",
-    "description": "Use the free cross stitch pattern maker to compare two palettes on your photo, edit stitches and print a PDF with thread numbers. No account needed.",
-    "index": true,
-    "canonical": "/",
-    "navLabel": "Pattern Maker",
-    "role": "home",
-    "routeArchetype": "home_tool",
-    "indexPolicy": "index",
-    "publicExposure": true,
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": null,
-    "coverageMode": "direct_screen",
-    "representativeScreenId": null,
-    "designIrHash": null,
-    "requiredStates": [
-      "empty",
-      "selected_or_uploaded",
-      "processing",
-      "success",
-      "validation_error",
-      "runtime_error",
-      "reset"
-    ],
-    "requiredActions": [
-      "select_or_upload",
-      "preview_source",
-      "start_or_confirm_processing",
-      "preview_result",
-      "download",
-      "replace_or_reset"
-    ],
-    "copyContractRef": "copy:8f5d5419b81964f771e327d377f45283ef26c0786eeb6259ad59cb918ab5bfc7",
-    "verdict": "not_applicable",
-    "lastModified": "2026-12-20"
-  },
-  {
-    "path": "/pricing/",
-    "contentKey": "pricing",
-    "title": "XStitchTools Pricing | Free and Print Pro",
-    "description": "Compare XStitchTools pricing for standard charts and Print Pro. Check monthly and yearly billing, advanced export limits and refund terms.",
-    "index": true,
-    "canonical": "/pricing/",
-    "navLabel": "Pricing",
-    "role": "pricing",
-    "routeArchetype": "pricing",
-    "indexPolicy": "index",
-    "publicExposure": true,
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": "route:/pricing/",
-    "coverageMode": "direct_screen",
-    "representativeScreenId": null,
-    "designIrHash": "2c5280483c60a6970fbba5c76217846dc70bcfd47738c15d16860841b0025ba4",
-    "requiredStates": [
-      "plans_ready",
-      "checkout_unavailable_or_removed"
-    ],
-    "requiredActions": [
-      "inspect_plan_limits",
-      "select_plan_or_contact"
-    ],
-    "copyContractRef": "copy:d9697b0952070a4d109d3aeae02a979fb06fc9376968e6dc296b858f23935f15",
-    "verdict": "not_applicable",
-    "lastModified": "2026-12-20"
-  },
-  {
-    "path": "/about/",
-    "contentKey": "about",
-    "title": "About XStitchTools | From Photo to Thread",
-    "description": "See how XStitchTools turns a photograph into editable stitch grids and why you decide which single stitches to keep.",
-    "index": false,
-    "canonical": "/about/",
-    "navLabel": "About",
-    "role": "about",
-    "routeArchetype": "article_guide",
-    "indexPolicy": "noindex",
-    "publicExposure": true,
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": "route:/about/",
-    "coverageMode": "inherited_template",
-    "representativeScreenId": null,
-    "designIrHash": "d82f0379a5e2085327d97f597e74613c02237b0659f15bfd397831145c7d9576",
-    "requiredStates": [
-      "ready"
-    ],
-    "requiredActions": [
-      "navigate_context",
-      "follow_contextual_cta"
-    ],
-    "copyContractRef": "copy:558cc5c4e80f924deadb1dd558a10afc705099d7831bb0237db1993dfe34f632",
-    "verdict": "not_applicable",
-    "lastModified": "2026-12-20"
-  },
-  {
-    "path": "/contact/",
-    "contentKey": "contact",
-    "title": "Contact XStitchTools Support",
-    "description": "Report a chart error, suggest a print feature or ask about a charge or data deletion through the XStitchTools support form.",
-    "index": false,
-    "canonical": "/contact/",
-    "navLabel": "Contact Support",
-    "role": "contact",
-    "routeArchetype": "article_guide",
-    "indexPolicy": "noindex",
-    "publicExposure": true,
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": "route:/contact/",
-    "coverageMode": "inherited_template",
-    "representativeScreenId": null,
-    "designIrHash": "f41ac07852a77d43f058b751d3d73ad2faf8daa02001ca4e3669161fc592cc0f",
-    "requiredStates": [
-      "ready"
-    ],
-    "requiredActions": [
-      "navigate_context",
-      "follow_contextual_cta"
-    ],
-    "copyContractRef": "copy:2a237c3530d48f5f5ccef5b4f58fc3f86018c801e06d41dcabaa83a23f0c983f",
-    "verdict": "not_applicable",
-    "lastModified": "2026-12-20"
-  },
-  {
-    "path": "/privacy/",
-    "contentKey": "privacy",
-    "title": "XStitchTools Privacy Policy",
-    "description": "Read how XStitchTools handles photos, layout preferences, sign-in information, billing records and requests to delete personal data.",
-    "index": false,
-    "canonical": "/privacy/",
-    "navLabel": "Privacy Policy",
-    "role": "legal",
-    "routeArchetype": "legal",
-    "indexPolicy": "noindex",
-    "publicExposure": true,
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": "route:/privacy/",
-    "coverageMode": "inherited_template",
-    "representativeScreenId": null,
-    "designIrHash": "52ba3c0535aa860a28e119be72e5d6be394902666a1bf6c156a4a2cda2a4e833",
-    "requiredStates": [
-      "ready"
-    ],
-    "requiredActions": [
-      "navigate_document",
-      "return_to_product"
-    ],
-    "copyContractRef": "copy:dc0cdb803bb74d6c32d31fa19daab52d6b8a0ee6e153f171cb21f35ae129cd34",
-    "verdict": "not_applicable",
-    "lastModified": "2026-12-20"
-  },
-  {
-    "path": "/terms/",
-    "contentKey": "terms",
-    "title": "XStitchTools Terms of Service",
-    "description": "Read the XStitchTools terms of service for photo rights, pattern use, paid printing, prohibited conduct and limits of liability.",
-    "index": false,
-    "canonical": "/terms/",
-    "navLabel": "Terms of Service",
-    "role": "legal",
-    "routeArchetype": "legal",
-    "indexPolicy": "noindex",
-    "publicExposure": true,
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": "route:/terms/",
-    "coverageMode": "inherited_template",
-    "representativeScreenId": null,
-    "designIrHash": "ab20309994c21b3bc99821b1df9925743b2f312eb0b7dea4f0757ce8cae92454",
-    "requiredStates": [
-      "ready"
-    ],
-    "requiredActions": [
-      "navigate_document",
-      "return_to_product"
-    ],
-    "copyContractRef": "copy:fbddceb19d9b8f5699425037ee22588040356d2ebac939cdf2bcf7030dfb93fe",
-    "verdict": "not_applicable",
-    "lastModified": "2026-12-20"
-  },
-  {
-    "path": "/refunds/",
-    "contentKey": "refunds",
-    "title": "XStitchTools Refunds and Cancellation | Print Pro",
-    "description": "Find out how to stop a Print Pro renewal, what happens if a paid feature isn't delivered and where to request a refund for a past charge.",
-    "index": false,
-    "canonical": "/refunds/",
-    "navLabel": "Refunds",
-    "role": "legal",
-    "routeArchetype": "legal",
-    "indexPolicy": "noindex",
-    "publicExposure": true,
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": "route:/refunds/",
-    "coverageMode": "inherited_template",
-    "representativeScreenId": null,
-    "designIrHash": "4f233c02338a2b6ac6269af0fb2acf98b1806ce699b77285f39ceb87fbed70a7",
-    "requiredStates": [
-      "ready"
-    ],
-    "requiredActions": [
-      "navigate_document",
-      "return_to_product"
-    ],
-    "copyContractRef": "copy:5c44bdd933c0bc254c9d57c04a5948c9fb9325e797b477a0968ed80e19e2a2df",
-    "verdict": "not_applicable",
-    "lastModified": "2026-12-20"
-  },
-  {
-    "path": "/cookies/",
-    "contentKey": "cookies",
-    "title": "XStitchTools Cookie Policy | Browser Settings",
-    "description": "See how browser cookies can affect sign-in, how to clear site data for XStitchTools and where to ask about deleting account information.",
-    "index": false,
-    "canonical": "/cookies/",
-    "navLabel": "XStitchTools Cookie Policy | Browser Settings",
-    "routeArchetype": "legal",
-    "indexPolicy": "noindex",
-    "publicExposure": true,
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": "route:/cookies/",
-    "coverageMode": "inherited_template",
-    "representativeScreenId": null,
-    "designIrHash": "2531e86d07e6847273edd9db8d1a8b1775f49328e09789c7253258a6c27a1d9f",
-    "requiredStates": [
-      "ready"
-    ],
-    "requiredActions": [
-      "navigate_document",
-      "return_to_product"
-    ],
-    "copyContractRef": "copy:08d2e662a7a96ae7eebdfdd30a2902941410ce56ac176b4df0a9f232ecc85685",
-    "verdict": "not_applicable",
-    "lastModified": "2026-12-20"
-  },
-  {
-    "path": "/refund/",
-    "contentKey": "refund",
-    "title": "XStitchTools Refund Request | Report a Print Pro Charge",
-    "description": "Prepare a Print Pro refund request with your payment details and a short description of any problem with your exported chart.",
-    "index": false,
-    "canonical": "/refund/",
-    "navLabel": "XStitchTools Refund Request | Report a Print Pro Charge",
-    "routeArchetype": "legal",
-    "indexPolicy": "noindex",
-    "publicExposure": true,
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": "route:/refund/",
-    "coverageMode": "inherited_template",
-    "representativeScreenId": null,
-    "designIrHash": "9360b0352ee7d5b5cc6c06a39d1ff58971d421080cb7e6dfeaae27a54bebf75d",
-    "requiredStates": [
-      "ready"
-    ],
-    "requiredActions": [
-      "navigate_document",
-      "return_to_product"
-    ],
-    "copyContractRef": "copy:813c1724f8311be99251893b425f0908093bc6d6178c23759e117e0497127962",
-    "verdict": "not_applicable",
-    "lastModified": "2026-12-20"
-  }
-],
+    {
+      "path": "/",
+      "contentKey": "home",
+      "title": "Free Cross Stitch Pattern Maker from Photos | XStitchTools",
+      "description": "Use the free cross stitch pattern maker to compare two palettes on your photo, edit stitches and print a PDF with thread numbers. No account needed.",
+      "index": true,
+      "canonical": "/",
+      "navLabel": "Pattern Maker",
+      "role": "home",
+      "routeArchetype": "home_tool",
+      "indexPolicy": "index",
+      "publicExposure": true,
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": null,
+      "coverageMode": "direct_screen",
+      "representativeScreenId": null,
+      "designIrHash": null,
+      "requiredStates": [
+        "empty",
+        "selected_or_uploaded",
+        "processing",
+        "success",
+        "validation_error",
+        "runtime_error",
+        "reset"
+      ],
+      "requiredActions": [
+        "select_or_upload",
+        "preview_source",
+        "start_or_confirm_processing",
+        "preview_result",
+        "download",
+        "replace_or_reset"
+      ],
+      "copyContractRef": "copy:8f5d5419b81964f771e327d377f45283ef26c0786eeb6259ad59cb918ab5bfc7",
+      "verdict": "not_applicable",
+      "lastModified": "2026-12-20"
+    },
+    {
+      "path": "/pricing/",
+      "contentKey": "pricing",
+      "title": "XStitchTools Pricing | Free and Print Pro",
+      "description": "Compare XStitchTools pricing for standard charts and Print Pro. Check monthly and yearly billing, advanced export limits and refund terms.",
+      "index": true,
+      "canonical": "/pricing/",
+      "navLabel": "Pricing",
+      "role": "pricing",
+      "routeArchetype": "pricing",
+      "indexPolicy": "index",
+      "publicExposure": true,
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/pricing/",
+      "coverageMode": "direct_screen",
+      "representativeScreenId": null,
+      "designIrHash": "2c5280483c60a6970fbba5c76217846dc70bcfd47738c15d16860841b0025ba4",
+      "requiredStates": [
+        "plans_ready",
+        "checkout_unavailable_or_removed"
+      ],
+      "requiredActions": [
+        "inspect_plan_limits",
+        "select_plan_or_contact"
+      ],
+      "copyContractRef": "copy:d9697b0952070a4d109d3aeae02a979fb06fc9376968e6dc296b858f23935f15",
+      "verdict": "not_applicable",
+      "lastModified": "2026-12-20"
+    },
+    {
+      "path": "/about/",
+      "contentKey": "about",
+      "title": "About XStitchTools | From Photo to Thread",
+      "description": "See how XStitchTools turns a photograph into editable stitch grids and why you decide which single stitches to keep.",
+      "index": false,
+      "canonical": "/about/",
+      "navLabel": "About",
+      "role": "about",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "noindex",
+      "publicExposure": true,
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/about/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": "d82f0379a5e2085327d97f597e74613c02237b0659f15bfd397831145c7d9576",
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_context",
+        "follow_contextual_cta"
+      ],
+      "copyContractRef": "copy:558cc5c4e80f924deadb1dd558a10afc705099d7831bb0237db1993dfe34f632",
+      "verdict": "not_applicable",
+      "lastModified": "2026-12-20"
+    },
+    {
+      "path": "/contact/",
+      "contentKey": "contact",
+      "title": "Contact XStitchTools Support",
+      "description": "Report a chart error, suggest a print feature or ask about a charge or data deletion through the XStitchTools support form.",
+      "index": false,
+      "canonical": "/contact/",
+      "navLabel": "Contact Support",
+      "role": "contact",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "noindex",
+      "publicExposure": true,
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/contact/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": "f41ac07852a77d43f058b751d3d73ad2faf8daa02001ca4e3669161fc592cc0f",
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_context",
+        "follow_contextual_cta"
+      ],
+      "copyContractRef": "copy:2a237c3530d48f5f5ccef5b4f58fc3f86018c801e06d41dcabaa83a23f0c983f",
+      "verdict": "not_applicable",
+      "lastModified": "2026-12-20"
+    },
+    {
+      "path": "/privacy/",
+      "contentKey": "privacy",
+      "title": "XStitchTools Privacy Policy",
+      "description": "Read how XStitchTools handles photos, layout preferences, sign-in information, billing records and requests to delete personal data.",
+      "index": false,
+      "canonical": "/privacy/",
+      "navLabel": "Privacy Policy",
+      "role": "legal",
+      "routeArchetype": "legal",
+      "indexPolicy": "noindex",
+      "publicExposure": true,
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/privacy/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": "52ba3c0535aa860a28e119be72e5d6be394902666a1bf6c156a4a2cda2a4e833",
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_document",
+        "return_to_product"
+      ],
+      "copyContractRef": "copy:dc0cdb803bb74d6c32d31fa19daab52d6b8a0ee6e153f171cb21f35ae129cd34",
+      "verdict": "not_applicable",
+      "lastModified": "2026-12-20"
+    },
+    {
+      "path": "/terms/",
+      "contentKey": "terms",
+      "title": "XStitchTools Terms of Service",
+      "description": "Read the XStitchTools terms of service for photo rights, pattern use, paid printing, prohibited conduct and limits of liability.",
+      "index": false,
+      "canonical": "/terms/",
+      "navLabel": "Terms of Service",
+      "role": "legal",
+      "routeArchetype": "legal",
+      "indexPolicy": "noindex",
+      "publicExposure": true,
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/terms/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": "ab20309994c21b3bc99821b1df9925743b2f312eb0b7dea4f0757ce8cae92454",
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_document",
+        "return_to_product"
+      ],
+      "copyContractRef": "copy:fbddceb19d9b8f5699425037ee22588040356d2ebac939cdf2bcf7030dfb93fe",
+      "verdict": "not_applicable",
+      "lastModified": "2026-12-20"
+    },
+    {
+      "path": "/refunds/",
+      "contentKey": "refunds",
+      "title": "XStitchTools Refunds and Cancellation | Print Pro",
+      "description": "Find out how to stop a Print Pro renewal, what happens if a paid feature isn't delivered and where to request a refund for a past charge.",
+      "index": false,
+      "canonical": "/refunds/",
+      "navLabel": "Refunds",
+      "role": "legal",
+      "routeArchetype": "legal",
+      "indexPolicy": "noindex",
+      "publicExposure": true,
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/refunds/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": "4f233c02338a2b6ac6269af0fb2acf98b1806ce699b77285f39ceb87fbed70a7",
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_document",
+        "return_to_product"
+      ],
+      "copyContractRef": "copy:5c44bdd933c0bc254c9d57c04a5948c9fb9325e797b477a0968ed80e19e2a2df",
+      "verdict": "not_applicable",
+      "lastModified": "2026-12-20"
+    },
+    {
+      "path": "/cookies/",
+      "contentKey": "cookies",
+      "title": "XStitchTools Cookie Policy | Browser Settings",
+      "description": "See how browser cookies can affect sign-in, how to clear site data for XStitchTools and where to ask about deleting account information.",
+      "index": false,
+      "canonical": "/cookies/",
+      "navLabel": "XStitchTools Cookie Policy | Browser Settings",
+      "routeArchetype": "legal",
+      "indexPolicy": "noindex",
+      "publicExposure": true,
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/cookies/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": "2531e86d07e6847273edd9db8d1a8b1775f49328e09789c7253258a6c27a1d9f",
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_document",
+        "return_to_product"
+      ],
+      "copyContractRef": "copy:08d2e662a7a96ae7eebdfdd30a2902941410ce56ac176b4df0a9f232ecc85685",
+      "verdict": "not_applicable",
+      "lastModified": "2026-12-20"
+    },
+    {
+      "path": "/refund/",
+      "contentKey": "refund",
+      "title": "XStitchTools Refund Request | Report a Print Pro Charge",
+      "description": "Prepare a Print Pro refund request with your payment details and a short description of any problem with your exported chart.",
+      "index": false,
+      "canonical": "/refund/",
+      "navLabel": "XStitchTools Refund Request | Report a Print Pro Charge",
+      "routeArchetype": "legal",
+      "indexPolicy": "noindex",
+      "publicExposure": true,
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/refund/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": "9360b0352ee7d5b5cc6c06a39d1ff58971d421080cb7e6dfeaae27a54bebf75d",
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_document",
+        "return_to_product"
+      ],
+      "copyContractRef": "copy:813c1724f8311be99251893b425f0908093bc6d6178c23759e117e0497127962",
+      "verdict": "not_applicable",
+      "lastModified": "2026-12-20"
+    }
+  ],
   "nav": [
-  {
-    "label": "Pattern Maker",
-    "href": "/"
-  },
-  {
-    "label": "Pricing",
-    "href": "/pricing/"
-  }
-],
+    {
+      "label": "Pattern Maker",
+      "href": "/"
+    },
+    {
+      "label": "Pricing",
+      "href": "/pricing/"
+    }
+  ],
   "navGroups": [],
   "navMore": [],
   "design": {
-  "background": "#bce297",
-  "surface": "#ffffff",
-  "text": "#12382e",
-  "accent": "#a11242",
-  "font": "system-ui, sans-serif"
-},
-  "visual": {
-  "radiusFamily": "",
-  "sectionSequence": [],
-  "density": "comfortable",
-  "motion": "subtle",
-  "motionMotifs": [
-    ""
-  ],
-  "typeScale": 1.6,
-  "headingWeight": 400,
-  "headingCase": "none",
-  "contentMeasure": 80,
-  "maxWidth": 1200,
-  "colors": {
     "background": "#bce297",
     "surface": "#ffffff",
     "text": "#12382e",
     "accent": "#a11242",
-    "secondary": "#45654f",
-    "gradient": {
-      "angle": 195,
-      "from": "#b9c98d",
-      "to": "#b4a47e"
-    },
-    "font": "'DM Sans', sans-serif",
-    "headingFont": "'Bree Serif', serif"
+    "font": "system-ui, sans-serif"
   },
-  "variantDefaults": {},
-  "aestheticDirection": "",
-  "customDialect": {
-    "space": {
-      "related": 0.85,
-      "group": 1.05,
-      "section": 1.1
+  "visual": {
+    "radiusFamily": "",
+    "sectionSequence": [],
+    "density": "comfortable",
+    "motion": "subtle",
+    "motionMotifs": [
+      ""
+    ],
+    "typeScale": 1.6,
+    "headingWeight": 400,
+    "headingCase": "none",
+    "contentMeasure": 80,
+    "maxWidth": 1200,
+    "colors": {
+      "background": "#bce297",
+      "surface": "#ffffff",
+      "text": "#12382e",
+      "accent": "#a11242",
+      "secondary": "#45654f",
+      "gradient": {
+        "angle": 195,
+        "from": "#b9c98d",
+        "to": "#b4a47e"
+      },
+      "font": "'DM Sans', sans-serif",
+      "headingFont": "'Bree Serif', serif"
     },
-    "displayFloorBoost": 1,
-    "textureOpacity": 0,
-    "motion": {
-      "duration": 0.8,
-      "distance": 0.7
+    "variantDefaults": {},
+    "aestheticDirection": "",
+    "customDialect": {
+      "space": {
+        "related": 0.85,
+        "group": 1.05,
+        "section": 1.1
+      },
+      "displayFloorBoost": 1,
+      "textureOpacity": 0,
+      "motion": {
+        "duration": 0.8,
+        "distance": 0.7
+      }
+    },
+    "firstScreenBrief": "",
+    "brandVoice": {
+      "headline": "Which stitch keeps the glint?",
+      "lede": "Compare two thread palettes on your photo, repair individual stitches and print the chart you choose."
+    },
+    "signatureObject": "",
+    "subjectInventory": []
+  },
+  "composition": {
+    "root": {
+      "type": "shell",
+      "children": [
+        {
+          "type": "nav"
+        },
+        {
+          "type": "group",
+          "variant": "HeroTool 单一选图面",
+          "children": [
+            {
+              "type": "hero",
+              "variant": "只放工具题名"
+            },
+            {
+              "type": "tool",
+              "variant": "整幅拖放，生成后双图空心框同格定位，手机原位切版",
+              "capability": "stitch-pair"
+            }
+          ]
+        },
+        {
+          "type": "row",
+          "children": [
+            {
+              "type": "steps",
+              "source": "example",
+              "span": 7
+            },
+            {
+              "type": "media",
+              "source": "example",
+              "span": 5
+            }
+          ]
+        },
+        {
+          "type": "stack",
+          "children": [
+            {
+              "type": "steps",
+              "source": "comparison"
+            },
+            {
+              "type": "steps",
+              "source": "printing"
+            },
+            {
+              "type": "faq"
+            },
+            {
+              "type": "actions",
+              "variant": "唯一 Closing 回到 #maker",
+              "source": "return"
+            }
+          ]
+        },
+        {
+          "type": "footer"
+        }
+      ]
     }
   },
-  "firstScreenBrief": "",
-  "brandVoice": {
-    "headline": "Which stitch keeps the glint?",
-    "lede": "Compare two thread palettes on your photo, repair individual stitches and print the chart you choose."
-  },
-  "signatureObject": "",
-  "subjectInventory": []
-},
-  "composition": {
-  "root": {
-    "type": "shell",
-    "children": [
-      {
-        "type": "nav"
-      },
-      {
-        "type": "group",
-        "variant": "HeroTool 单一选图面",
+  "routeCompositions": {
+    "/pricing/": {
+      "root": {
+        "type": "shell",
         "children": [
           {
-            "type": "hero",
-            "variant": "只放工具题名"
+            "type": "nav"
           },
           {
-            "type": "tool",
-            "variant": "整幅拖放，生成后双图空心框同格定位，手机原位切版",
-            "capability": "stitch-pair"
+            "type": "hero"
+          },
+          {
+            "type": "cards",
+            "variant": "Plans 周期联动购买",
+            "source": "plans"
+          },
+          {
+            "type": "table",
+            "source": "comparison",
+            "mobilePresentation": "cards"
+          },
+          {
+            "type": "faq",
+            "source": "faq"
+          },
+          {
+            "type": "footer"
           }
         ]
-      },
-      {
-        "type": "row",
+      }
+    },
+    "/about/": {
+      "root": {
+        "type": "shell",
         "children": [
           {
-            "type": "steps",
-            "source": "example",
-            "span": 7
+            "type": "nav"
           },
           {
-            "type": "media",
-            "source": "example",
-            "span": 5
-          }
-        ]
-      },
-      {
-        "type": "stack",
-        "children": [
-          {
-            "type": "steps",
-            "source": "comparison"
+            "type": "hero"
           },
           {
             "type": "steps",
-            "source": "printing"
+            "source": "method"
           },
           {
-            "type": "faq"
+            "type": "prose",
+            "source": "scope"
           },
           {
             "type": "actions",
-            "variant": "唯一 Closing 回到 #maker",
-            "source": "return"
+            "source": "owner"
+          },
+          {
+            "type": "footer"
           }
         ]
-      },
-      {
-        "type": "footer"
       }
-    ]
-  }
-},
-  "routeCompositions": {
-  "/pricing/": {
-    "root": {
-      "type": "shell",
-      "children": [
-        {
-          "type": "nav"
-        },
-        {
-          "type": "hero"
-        },
-        {
-          "type": "cards",
-          "variant": "Plans 周期联动购买",
-          "source": "plans"
-        },
-        {
-          "type": "table",
-          "source": "comparison",
-          "mobilePresentation": "cards"
-        },
-        {
-          "type": "faq",
-          "source": "faq"
-        },
-        {
-          "type": "footer"
-        }
-      ]
+    },
+    "/contact/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "hero"
+          },
+          {
+            "type": "actions",
+            "variant": "真实 form data-shipsite-contact 与发送状态"
+          },
+          {
+            "type": "prose",
+            "source": "chart"
+          },
+          {
+            "type": "prose",
+            "source": "account"
+          },
+          {
+            "type": "prose",
+            "source": "scope"
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/privacy/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "hero"
+          },
+          {
+            "type": "prose",
+            "source": "photo"
+          },
+          {
+            "type": "prose",
+            "source": "accounts"
+          },
+          {
+            "type": "prose",
+            "source": "measurement"
+          },
+          {
+            "type": "prose",
+            "source": "requests"
+          },
+          {
+            "type": "prose",
+            "source": "cookies"
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/terms/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "hero"
+          },
+          {
+            "type": "prose",
+            "source": "rights"
+          },
+          {
+            "type": "prose",
+            "source": "conduct"
+          },
+          {
+            "type": "prose",
+            "source": "billing"
+          },
+          {
+            "type": "prose",
+            "source": "disclaimer"
+          },
+          {
+            "type": "prose",
+            "source": "brands"
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/refunds/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "hero"
+          },
+          {
+            "type": "prose",
+            "source": "renewal"
+          },
+          {
+            "type": "prose",
+            "source": "delivery"
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/cookies/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "hero"
+          },
+          {
+            "type": "prose",
+            "source": "settings"
+          },
+          {
+            "type": "prose",
+            "source": "account"
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/refund/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "hero"
+          },
+          {
+            "type": "prose",
+            "source": "payment"
+          },
+          {
+            "type": "prose",
+            "source": "chart"
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
     }
   },
-  "/about/": {
-    "root": {
-      "type": "shell",
-      "children": [
-        {
-          "type": "nav"
-        },
-        {
-          "type": "hero"
-        },
-        {
-          "type": "steps",
-          "source": "method"
-        },
-        {
-          "type": "prose",
-          "source": "scope"
-        },
-        {
-          "type": "actions",
-          "source": "owner"
-        },
-        {
-          "type": "footer"
-        }
-      ]
-    }
-  },
-  "/contact/": {
-    "root": {
-      "type": "shell",
-      "children": [
-        {
-          "type": "nav"
-        },
-        {
-          "type": "hero"
-        },
-        {
-          "type": "actions",
-          "variant": "真实 form data-shipsite-contact 与发送状态"
-        },
-        {
-          "type": "prose",
-          "source": "chart"
-        },
-        {
-          "type": "prose",
-          "source": "account"
-        },
-        {
-          "type": "prose",
-          "source": "scope"
-        },
-        {
-          "type": "footer"
-        }
-      ]
-    }
-  },
-  "/privacy/": {
-    "root": {
-      "type": "shell",
-      "children": [
-        {
-          "type": "nav"
-        },
-        {
-          "type": "hero"
-        },
-        {
-          "type": "prose",
-          "source": "photo"
-        },
-        {
-          "type": "prose",
-          "source": "accounts"
-        },
-        {
-          "type": "prose",
-          "source": "measurement"
-        },
-        {
-          "type": "prose",
-          "source": "requests"
-        },
-        {
-          "type": "prose",
-          "source": "cookies"
-        },
-        {
-          "type": "footer"
-        }
-      ]
-    }
-  },
-  "/terms/": {
-    "root": {
-      "type": "shell",
-      "children": [
-        {
-          "type": "nav"
-        },
-        {
-          "type": "hero"
-        },
-        {
-          "type": "prose",
-          "source": "rights"
-        },
-        {
-          "type": "prose",
-          "source": "conduct"
-        },
-        {
-          "type": "prose",
-          "source": "billing"
-        },
-        {
-          "type": "prose",
-          "source": "disclaimer"
-        },
-        {
-          "type": "prose",
-          "source": "brands"
-        },
-        {
-          "type": "footer"
-        }
-      ]
-    }
-  },
-  "/refunds/": {
-    "root": {
-      "type": "shell",
-      "children": [
-        {
-          "type": "nav"
-        },
-        {
-          "type": "hero"
-        },
-        {
-          "type": "prose",
-          "source": "renewal"
-        },
-        {
-          "type": "prose",
-          "source": "delivery"
-        },
-        {
-          "type": "footer"
-        }
-      ]
-    }
-  },
-  "/cookies/": {
-    "root": {
-      "type": "shell",
-      "children": [
-        {
-          "type": "nav"
-        },
-        {
-          "type": "hero"
-        },
-        {
-          "type": "prose",
-          "source": "settings"
-        },
-        {
-          "type": "prose",
-          "source": "account"
-        },
-        {
-          "type": "footer"
-        }
-      ]
-    }
-  },
-  "/refund/": {
-    "root": {
-      "type": "shell",
-      "children": [
-        {
-          "type": "nav"
-        },
-        {
-          "type": "hero"
-        },
-        {
-          "type": "prose",
-          "source": "payment"
-        },
-        {
-          "type": "prose",
-          "source": "chart"
-        },
-        {
-          "type": "footer"
-        }
-      ]
-    }
-  }
-},
   "capabilities": [],
   "toolSpecs": [
-  {
-    "id": "stitch-pair",
-    "title": "Cross Stitch Pattern Maker",
-    "jtbd": "Convert a photo at a chosen stitch width and two color limits into aligned editable grids with thread codes and isolated stitch counts, then export the chosen revision as a paginated symbol PDF with thread totals.",
-    "inputs": [
-      {
-        "id": "photo",
-        "kind": "file",
-        "label": "Choose a photo",
-        "required": true,
-        "typical": {
-          "kind": "photo",
-          "profile": "12 MP phone JPEG, 4–6 MB"
-        }
-      },
-      {
-        "id": "width",
-        "kind": "number",
-        "label": "Stitch width",
-        "required": true
-      },
-      {
-        "id": "first",
-        "kind": "number",
-        "label": "First color limit",
-        "required": true
-      },
-      {
-        "id": "second",
-        "kind": "number",
-        "label": "Second color limit",
-        "required": true
-      }
-    ],
-    "output": {
-      "label": "Pattern comparison",
-      "description": "Aligned editable charts, thread codes, dimensions, isolated stitches and a paginated symbol PDF with thread totals."
-    },
-    "acceptance": [
-      {
-        "id": "single-shade",
-        "given": {
-          "width": "10",
-          "first": "2",
-          "second": "3"
+    {
+      "id": "stitch-pair",
+      "title": "Cross Stitch Pattern Maker",
+      "jtbd": "Convert a photo at a chosen stitch width and two color limits into aligned editable grids with thread codes and isolated stitch counts, then export the chosen revision as a paginated symbol PDF with thread totals.",
+      "inputs": [
+        {
+          "id": "photo",
+          "kind": "file",
+          "label": "Choose a photo",
+          "required": true,
+          "typical": {
+            "kind": "photo",
+            "profile": "12 MP phone JPEG, 4–6 MB"
+          }
         },
-        "expect": [
-          {
-            "kind": "contains",
-            "value": "100 stitches"
-          },
-          {
-            "kind": "contains",
-            "value": "0 isolated stitches"
-          }
-        ],
-        "files": {
-          "photo": {
-            "name": "black.png",
-            "mimeType": "image/png",
-            "base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII="
-          }
-        }
-      },
-      {
-        "id": "photo-print",
-        "given": {
-          "width": "100",
-          "first": "12",
-          "second": "24"
+        {
+          "id": "width",
+          "kind": "number",
+          "label": "Stitch width",
+          "required": true
         },
-        "expect": [],
-        "actions": [
-          {
-            "do": "upload",
-            "target": "photo",
-            "fixture": "image-png"
+        {
+          "id": "first",
+          "kind": "number",
+          "label": "First color limit",
+          "required": true
+        },
+        {
+          "id": "second",
+          "kind": "number",
+          "label": "Second color limit",
+          "required": true
+        }
+      ],
+      "output": {
+        "label": "Pattern comparison",
+        "description": "Aligned editable charts, thread codes, dimensions, isolated stitches and a paginated symbol PDF with thread totals."
+      },
+      "acceptance": [
+        {
+          "id": "single-shade",
+          "given": {
+            "width": "10",
+            "first": "2",
+            "second": "3"
           },
-          {
-            "do": "click",
-            "target": "@primary"
-          },
-          {
-            "do": "download",
-            "target": "Download symbol PDF",
-            "type": "pdf"
+          "expect": [
+            {
+              "kind": "contains",
+              "value": "100 stitches"
+            },
+            {
+              "kind": "contains",
+              "value": "0 isolated stitches"
+            }
+          ],
+          "files": {
+            "photo": {
+              "name": "black.png",
+              "mimeType": "image/png",
+              "base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII="
+            }
           }
-        ]
-      }
+        },
+        {
+          "id": "photo-print",
+          "given": {
+            "width": "100",
+            "first": "12",
+            "second": "24"
+          },
+          "expect": [],
+          "actions": [
+            {
+              "do": "upload",
+              "target": "photo",
+              "fixture": "image-png"
+            },
+            {
+              "do": "click",
+              "target": "@primary"
+            },
+            {
+              "do": "download",
+              "target": "Download symbol PDF",
+              "type": "pdf"
+            }
+          ]
+        }
+      ],
+      "execution": "client",
+      "privacy": "in-browser",
+      "privacyNote": "Your photo stays in your browser."
+    }
+  ],
+  "runtimeRequirements": {
+    "requiresCapability": true,
+    "requiredCapabilityOperations": [],
+    "toolPromises": [
+      "Convert a photo at a chosen stitch width and two color limits into aligned editable grids with thread codes and isolated stitch counts, then export the chosen revision as a paginated symbol PDF with thread totals."
     ],
-    "execution": "client",
-    "privacy": "in-browser",
-    "privacyNote": "Your photo stays in your browser."
-  }
-],
-  "runtimeRequirements": {"requiresCapability":true,"requiredCapabilityOperations":[],"toolPromises":["Convert a photo at a chosen stitch width and two color limits into aligned editable grids with thread codes and isolated stitch counts, then export the chosen revision as a paginated symbol PDF with thread totals."],"requiresAuth":true,"requiresBilling":false},
+    "requiresAuth": true,
+    "requiresBilling": false
+  },
   "publicSalesAllowed": false,
-  "freeFirstLaunch": {"reason":"no_domain","deferred":["own_domain","google_sign_in"]},
-  "runtimePrivacy": {"analytics":"aggregate","requiresConsent":false},
+  "runtimePrivacy": {
+    "analytics": "aggregate",
+    "requiresConsent": false
+  },
   "demandSelectionHash": "4580d8755a401d42d3a720942050904bff362ee3f21ffd94f454d23511cb00d2",
   "assetPlan": [
-  {
-    "path": "/images/ear-room.png",
-    "subject": "",
-    "purpose": "",
-    "alt": "Illustrated cat portrait with space above both ears and below the chin.",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "section-media",
-    "route": "/",
-    "sectionId": "example",
-    "recordKey": null,
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null,
-    "treatment": ""
-  },
-  {
-    "path": "/images/entities/symbol-size.svg",
-    "subject": "Symbol size",
-    "purpose": "",
-    "alt": "Symbol size",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "entity-icon",
-    "route": null,
-    "sectionId": null,
-    "recordKey": "Symbol size",
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null
-  },
-  {
-    "path": "/images/entities/thread-key.svg",
-    "subject": "Thread key",
-    "purpose": "",
-    "alt": "Thread key",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "entity-icon",
-    "route": null,
-    "sectionId": null,
-    "recordKey": "Thread key",
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null
-  },
-  {
-    "path": "/images/entities/page-joins.svg",
-    "subject": "Page joins",
-    "purpose": "",
-    "alt": "Page joins",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "entity-icon",
-    "route": null,
-    "sectionId": null,
-    "recordKey": "Page joins",
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null
-  },
-  {
-    "path": "/images/entities/advanced-exports-per-month.svg",
-    "subject": "Advanced exports per month",
-    "purpose": "",
-    "alt": "Advanced exports per month",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "entity-icon",
-    "route": null,
-    "sectionId": null,
-    "recordKey": "Advanced exports per month",
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null
-  },
-  {
-    "path": "/images/entities/saved-layouts-on-this-device.svg",
-    "subject": "Saved layouts on this device",
-    "purpose": "",
-    "alt": "Saved layouts on this device",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "entity-icon",
-    "route": null,
-    "sectionId": null,
-    "recordKey": "Saved layouts on this device",
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null
-  },
-  {
-    "path": "/images/entities/account.svg",
-    "subject": "Account",
-    "purpose": "",
-    "alt": "Account",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "entity-icon",
-    "route": null,
-    "sectionId": null,
-    "recordKey": "Account",
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null
-  }
-],
+    {
+      "path": "/images/ear-room.png",
+      "subject": "",
+      "purpose": "",
+      "alt": "Illustrated cat portrait with space above both ears and below the chin.",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "section-media",
+      "route": "/",
+      "sectionId": "example",
+      "recordKey": null,
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null,
+      "treatment": ""
+    },
+    {
+      "path": "/images/entities/symbol-size.svg",
+      "subject": "Symbol size",
+      "purpose": "",
+      "alt": "Symbol size",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "Symbol size",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/thread-key.svg",
+      "subject": "Thread key",
+      "purpose": "",
+      "alt": "Thread key",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "Thread key",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/page-joins.svg",
+      "subject": "Page joins",
+      "purpose": "",
+      "alt": "Page joins",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "Page joins",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/advanced-exports-per-month.svg",
+      "subject": "Advanced exports per month",
+      "purpose": "",
+      "alt": "Advanced exports per month",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "Advanced exports per month",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/saved-layouts-on-this-device.svg",
+      "subject": "Saved layouts on this device",
+      "purpose": "",
+      "alt": "Saved layouts on this device",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "Saved layouts on this device",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/account.svg",
+      "subject": "Account",
+      "purpose": "",
+      "alt": "Account",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "Account",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    }
+  ],
   "recipeCss": ":root{--background:#BCE297;--surface:#FFFFFF;--surface-alt:#E9F5DE;--text:#12382E;--accent:#A11242;--on-accent:#FFFFFF;--line:#45654F;--radius:20px}body{background:var(--background);color:var(--text);font-family:'DM Sans',sans-serif;line-height:1.6}h1,h2,h3,.ss-brand{font-family:'Bree Serif',serif;font-weight:400;text-wrap:balance}.ss-tool{background:white;border-radius:var(--radius)}.ss-drop{border:2px dashed var(--line);border-radius:12px}.ss-drop:is(:hover,.drag-over){background:var(--surface-alt);border-color:var(--text)}.ss-primary{background:var(--accent);color:white;border-radius:8px}.ss-secondary,input,select,textarea{background:white;color:var(--text);border:2px solid var(--line);border-radius:8px;accent-color:var(--accent)}.ss-primary:hover{background:#800F34}.ss-primary:active{background:#590920}.ss-secondary:hover,input:hover,select:hover,textarea:hover{border-color:var(--text);background:#E9F5DE}.ss-secondary:active{background:#BCE297}:is(button,input,select):disabled,[aria-disabled=true]{background:#EAC1D0;color:#582038}:focus-visible{outline:3px solid var(--text);outline-offset:4px}a{color:var(--text);text-underline-offset:.2em}a:hover{color:#680B29}td,output{font-variant-numeric:tabular-nums}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}",
   "qualityContractVersion": "site-factory-v2.1@2.1.0",
   "runtimeCapabilityTruth": {
-  "executableCapabilityIds": [
-    "stitch-pair"
+    "executableCapabilityIds": [
+      "stitch-pair"
+    ],
+    "authE2E": false,
+    "billingE2E": false,
+    "backendMode": "WORKER_REQUIRED"
+  },
+  "fontLinks": [
+    "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;700&display=swap",
+    "https://fonts.googleapis.com/css2?family=Bree+Serif:wght@400;700&display=swap"
   ],
-  "authE2E": false,
-  "billingE2E": false,
-  "backendMode": "WORKER_REQUIRED"
-},
-  "fontLinks": ["https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;700&display=swap","https://fonts.googleapis.com/css2?family=Bree+Serif:wght@400;700&display=swap"],
   "ogImage": "/images/ear-room.png",
   "brandLogo": "/brand/logo.svg",
   "footerGroups": [
-  {
-    "title": "Patterns",
-    "links": [
-      {
-        "label": "Pattern Maker",
-        "href": "/"
-      },
-      {
-        "label": "Pricing",
-        "href": "/pricing/"
-      }
-    ]
-  },
-  {
-    "title": "Help",
-    "links": [
-      {
-        "label": "About",
-        "href": "/about/"
-      },
-      {
-        "label": "Contact Support",
-        "href": "/contact/"
-      },
-      {
-        "label": "Refunds",
-        "href": "/refunds/"
-      },
-      {
-        "label": "Refund Request",
-        "href": "/refund/"
-      }
-    ]
-  },
-  {
-    "title": "Policies",
-    "links": [
-      {
-        "label": "Privacy Policy",
-        "href": "/privacy/"
-      },
-      {
-        "label": "Terms of Service",
-        "href": "/terms/"
-      },
-      {
-        "label": "Cookie Policy",
-        "href": "/cookies/"
-      }
+    {
+      "title": "Patterns",
+      "links": [
+        {
+          "label": "Pattern Maker",
+          "href": "/"
+        },
+        {
+          "label": "Pricing",
+          "href": "/pricing/"
+        }
+      ]
+    },
+    {
+      "title": "Help",
+      "links": [
+        {
+          "label": "About",
+          "href": "/about/"
+        },
+        {
+          "label": "Contact Support",
+          "href": "/contact/"
+        },
+        {
+          "label": "Refunds",
+          "href": "/refunds/"
+        },
+        {
+          "label": "Refund Request",
+          "href": "/refund/"
+        }
+      ]
+    },
+    {
+      "title": "Policies",
+      "links": [
+        {
+          "label": "Privacy Policy",
+          "href": "/privacy/"
+        },
+        {
+          "label": "Terms of Service",
+          "href": "/terms/"
+        },
+        {
+          "label": "Cookie Policy",
+          "href": "/cookies/"
+        }
+      ]
+    }
+  ],
+  "footerNote": "XStitchTools is independent of thread manufacturers. Check shades against real floss before buying.",
+  "freeFirstLaunch": {
+    "reason": "no_domain",
+    "deferred": [
+      "own_domain",
+      "google_sign_in"
     ]
   }
-],
-  "footerNote": "XStitchTools is independent of thread manufacturers. Check shades against real floss before buying."
 }
