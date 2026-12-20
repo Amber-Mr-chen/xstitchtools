@@ -8,7 +8,7 @@
     {
       "id": "photo",
       "title": "Photos and settings",
-      "body": "The [pattern maker](/) processes your photo and edits in your browser without uploading them. Project data lasts only for the task unless you save it; a saved print layout stays on your device until replaced or cleared and excludes the photo."
+      "body": "The [pattern maker](/) processes your photo and edits in your browser without uploading them. Project data lasts only for the task unless you save it; a saved print layout stays on your device until replaced or cleared and excludes the photo. My Patterns stores named charts and progress only when you save them. This browser also keeps the last 30 PDF download times and chart details, not the files. Delete projects and clear download history in My Patterns, or clear site data to remove both."
     },
     {
       "id": "accounts",

@@ -266,12 +266,46 @@
       "copyContractRef": "copy:813c1724f8311be99251893b425f0908093bc6d6178c23759e117e0497127962",
       "verdict": "not_applicable",
       "lastModified": "2026-12-20"
+    },
+    {
+      "path": "/my-patterns/",
+      "contentKey": "my-patterns",
+      "title": "My Patterns | XStitchTools",
+      "description": "Continue editing saved charts, track stitching progress and manage local backups.",
+      "index": false,
+      "canonical": "/my-patterns/",
+      "navLabel": "My Patterns",
+      "role": "tool",
+      "indexPolicy": "noindex",
+      "publicExposure": true,
+      "lastModified": "2026-12-20"
+    },
+    {
+      "path": "/tools/",
+      "contentKey": "tools",
+      "title": "Tools | XStitchTools",
+      "description": "Calculate fabric size and match a color to DMC thread before you make a pattern.",
+      "index": false,
+      "canonical": "/tools/",
+      "navLabel": "Tools",
+      "role": "tool",
+      "indexPolicy": "noindex",
+      "publicExposure": true,
+      "lastModified": "2026-12-20"
     }
   ],
   "nav": [
     {
       "label": "Pattern Maker",
       "href": "/"
+    },
+    {
+      "label": "My Patterns",
+      "href": "/my-patterns/"
+    },
+    {
+      "label": "Tools",
+      "href": "/tools/"
     },
     {
       "label": "Pricing",
@@ -949,9 +983,8 @@
   ],
   "footerNote": "XStitchTools is independent of thread manufacturers. Check shades against real floss before buying.",
   "freeFirstLaunch": {
-    "reason": "no_domain",
+    "reason": "accounts_missing",
     "deferred": [
-      "own_domain",
       "google_sign_in"
     ]
   },

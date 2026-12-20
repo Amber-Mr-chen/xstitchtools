@@ -3,10 +3,11 @@ import {useState,useEffect,useRef} from 'react'
 import {stats,threads,type Chart} from '@/lib/chart'
 import type {UiStrings} from '@/lib/ui-strings'
 
+import {SavePattern,recordPdf,type Saved} from './Patterns'
 type History={past:Chart[],current:Chart,future:Chart[]}
-export function Comparison({charts,count,s}:{charts:Chart[],count:number,s:UiStrings}){
+export function Comparison({charts,count,s,saved}:{saved?:Saved,charts:Chart[],count:number,s:UiStrings}){
  const [hist,setHist]=useState<History[]>(()=>charts.map(current=>({past:[],current,future:[]})))
- const [which,select]=useState(0),[edit,setEdit]=useState(false),[brush,setBrush]=useState(-2),[busy,setBusy]=useState(false),[error,setError]=useState(false)
+ const [logError,setLogError]=useState(false),[which,select]=useState(saved?.which??0),[edit,setEdit]=useState(false),[brush,setBrush]=useState(-2),[busy,setBusy]=useState(false),[error,setError]=useState(false)
  const {past,current,future}=hist[which],{w,h,cells}=current,info=stats(current)
  const canvas=useRef<HTMLCanvasElement>(null)
  const update=(next:History)=>setHist(hist.map((v,i)=>i===which?next:v))
@@ -18,13 +19,16 @@ export function Comparison({charts,count,s}:{charts:Chart[],count:number,s:UiStr
  function change(index:number){if(brush===-2){setBrush(cells[index]);return}if(brush===cells[index])return
  const next=cells.slice();next[index]=brush;update({past:[...past.slice(-49),current],current:{w,h,cells:next},future:[]})}
  async function download(){setBusy(true);setError(false);try{
- const {symbolPdf}=await import('@/lib/symbol-pdf');const url=URL.createObjectURL(await symbolPdf(current,count,s));const a=document.createElement('a');a.href=url;a.download=`XStitchTools-${w}x${h}-${which+1}.pdf`;a.click();setTimeout(()=>URL.revokeObjectURL(url),60000)
+ const {symbolPdf}=await import('@/lib/symbol-pdf');const url=URL.createObjectURL(await symbolPdf(current,count,s));const a=document.createElement('a');a.href=url;a.download=`XStitchTools-${w}x${h}-${which+1}.pdf`;a.click();try{recordPdf(current,which);setLogError(false)}catch{setLogError(true)};setTimeout(()=>URL.revokeObjectURL(url),60000)
  }catch{setError(true)}finally{setBusy(false)}}
  return <div className="comparison" data-tool-output="stitch-pair">
  {!edit?<div className="versions" role="radiogroup" aria-label={s.revisions}>{hist.map(({current:c},i)=>{const a=stats(c);return <button key={i} role="radio" aria-checked={which===i} tabIndex={which===i?0:-1} onKeyDown={e=>{if(["ArrowUp","ArrowLeft","ArrowRight","ArrowDown"].includes(e.key)){e.preventDefault();const next=1-i;select(next);setBrush(-2);(e.currentTarget.parentElement!.children[next] as HTMLElement).focus()}}} onClick={()=>{select(i);setBrush(-2)}}><Preview chart={c}/><strong>{i+1}: {a.ids.length} {s.colors}</strong><span>{a.total} {s.stitches}</span><span>{a.isolated} {s.isolated}</span></button>})}</div>:<><div className="brushes"><select aria-label={s.thread} value={brush} onChange={e=>setBrush(+e.target.value)}><option value={-2}>{s.pick}</option><option value={-1}>{s.erase}</option>{stats(charts[which]).ids.map(id=><option key={id} value={id}>{s.paint}: DMC {threads[id].code} {threads[id].name}</option>)}</select><button disabled={!past.length} onClick={()=>update({past:past.slice(0,-1),current:past[past.length-1],future:[current,...future]})}>{s.undo}</button><button disabled={!future.length} onClick={()=>update({past:[...past,current],current:future[0],future:future.slice(1)})}>{s.redo}</button></div>
  <div className="editArea"><canvas ref={canvas} width={w*20} height={h*20} aria-label={s.edit} onClick={e=>{const b=e.currentTarget.getBoundingClientRect();change(Math.floor((e.clientY-b.top)*h/b.height)*w+Math.floor((e.clientX-b.left)*w/b.width))}}/></div><p>{info.total} {s.stitches}, {info.ids.length} {s.colors}, {info.isolated} {s.isolated}</p></>}
  <p>{w} × {h} {s.stitches}. {s.size}: {(w/count).toFixed(2)} × {(h/count).toFixed(2)} in ({count} ct)</p>
  <div className="brushes"><button onClick={()=>setEdit(!edit)}>{edit?s.back:s.edit}</button><button className="ss-primary" disabled={busy||!info.total} aria-busy={busy} onClick={download}>{busy?'…':s.pdf}</button></div>{error&&<p role="alert">{s.error}</p>}
+ {logError&&<p role="status">Download started but device history is unavailable.</p>}
+ <SavePattern saved={saved} charts={hist.map(item=>item.current)} which={which} count={count}/>
+ <a href={`/tools/?w=${w}&h=${h}&ct=${count}`}>Calculate fabric cut size</a>
  <details><summary>{s.key} ({info.ids.length})</summary>{info.ids.map(id=><p key={id}><i style={{display:'inline-block',width:18,height:18,background:`rgb(${threads[id].rgb.join(',')})`}}/> DMC {threads[id].code} {threads[id].name}: {info.counts.get(id)} {s.stitches}</p>)}</details></div>
 }
 function Preview({chart}:{chart:Chart}){

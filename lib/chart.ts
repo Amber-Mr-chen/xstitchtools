@@ -38,3 +38,5 @@ export function drawChart(canvas:HTMLCanvasElement,chart:Chart,edit=false){const
  cells.forEach((id,i)=>{if(id<0)return;const x=i%w*unit,y=Math.floor(i/w)*unit;c.fillStyle=c.strokeStyle=threads[id].hex;c.globalAlpha=edit||unit<5?1:.75;c.fillRect(x,y,unit,unit);c.globalAlpha=1;if(unit>=5){const a=.2*unit,b=.8*unit;c.beginPath();c.moveTo(x+a,y+a);c.lineTo(x+b,y+b);c.moveTo(x+b,y+a);c.lineTo(x+a,y+b);c.stroke()}})
  if(edit){c.strokeStyle='#202e39';for(let k=0;k<=Math.max(w,h);k++){c.lineWidth=k%10?.45:1.8;c.beginPath();c.moveTo(0,k*unit);c.lineTo(w*unit,k*unit);c.moveTo(k*unit,0);c.lineTo(k*unit,h*unit);c.stroke()}}
 }
+
+export function matchThread(rgb:number[]){return threads[nearest(lab(rgb))]}
