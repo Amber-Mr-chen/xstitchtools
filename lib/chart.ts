@@ -38,3 +38,30 @@ export function drawChart(canvas:HTMLCanvasElement,chart:Chart,edit=false){const
  cells.forEach((id,i)=>{if(id<0)return;const x=i%w*unit,y=Math.floor(i/w)*unit;c.fillStyle=c.strokeStyle=threads[id].hex;c.globalAlpha=edit||unit<5?1:.75;c.fillRect(x,y,unit,unit);c.globalAlpha=1;if(unit>=5){const a=.2*unit,b=.8*unit;c.beginPath();c.moveTo(x+a,y+a);c.lineTo(x+b,y+b);c.moveTo(x+b,y+a);c.lineTo(x+a,y+b);c.stroke()}})
  if(edit){c.strokeStyle='#202e39';for(let k=0;k<=Math.max(w,h);k++){c.lineWidth=k%10?.45:1.8;c.beginPath();c.moveTo(0,k*unit);c.lineTo(w*unit,k*unit);c.moveTo(k*unit,0);c.lineTo(k*unit,h*unit);c.stroke()}}
 }
+export const matchColor=(rgb:number[])=>threads[nearest(lab(rgb))]
+export function simplify(c:Chart,protectedCells:Set<number>){
+ const {w,h,cells}=c,next=cells.slice()
+ cells.forEach((id,i)=>{
+  if(id<0||protectedCells.has(i)||next[i]!==id)return
+  const x=i%w,y=Math.floor(i/w),votes=new Map<number,number>()
+  for(let r=Math.max(0,y-1);r<=Math.min(h-1,y+1);r++)for(let col=Math.max(0,x-1);col<=Math.min(w-1,x+1);col++){
+   const k=r*w+col;if(k===i)continue
+   const v=next[k];if(v===id||cells[k]===id)return
+   if(v>=0)votes.set(v,(votes.get(v)||0)+1)
+  }
+  const best=[...votes].sort((a,b)=>b[1]-a[1])[0]
+  if(best&&best[1]>=2)next[i]=best[0]
+ })
+ return {...c,cells:next}
+}
+export const defaults={speed:100,strands:2,waste:20,margin:3,progress:0}
+export type Plan=typeof defaults
+export function floss(n:number,count:number,p:Plan){
+ const length=n*(2*Math.SQRT2+2)*.0254/count*p.strands/6*(1+p.waste/100)
+ return `${(Math.ceil(length*100)/100).toFixed(2)} m / ${Math.ceil(length/8)} skeins`
+}
+export function cut(w:number,h:number,count:number,margin:number){
+ const side=(n:number)=>Number((n/count+2*margin).toFixed(2))
+ return `${side(w)} x ${side(h)} in`
+}
+export const assumptions='Two diagonals + two grid steps per cross. Six-strand equivalent, 8 m per skein. Allow extra for long carries.'

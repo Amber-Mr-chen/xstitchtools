@@ -346,15 +346,15 @@
         },
         {
           "type": "group",
-          "variant": "HeroTool 单一选图面",
+          "variant": "HeroTool \u5355\u4e00\u9009\u56fe\u9762",
           "children": [
             {
               "type": "hero",
-              "variant": "只放工具题名"
+              "variant": "\u53ea\u653e\u5de5\u5177\u9898\u540d"
             },
             {
               "type": "tool",
-              "variant": "整幅拖放，生成后双图空心框同格定位，手机原位切版",
+              "variant": "\u6574\u5e45\u62d6\u653e\uff0c\u751f\u6210\u540e\u53cc\u56fe\u7a7a\u5fc3\u6846\u540c\u683c\u5b9a\u4f4d\uff0c\u624b\u673a\u539f\u4f4d\u5207\u7248",
               "capability": "stitch-pair"
             }
           ]
@@ -390,7 +390,7 @@
             },
             {
               "type": "actions",
-              "variant": "唯一 Closing 回到 #maker",
+              "variant": "\u552f\u4e00 Closing \u56de\u5230 #maker",
               "source": "return"
             }
           ]
@@ -414,7 +414,7 @@
           },
           {
             "type": "cards",
-            "variant": "Plans 周期联动购买",
+            "variant": "Plans \u5468\u671f\u8054\u52a8\u8d2d\u4e70",
             "source": "plans"
           },
           {
@@ -472,7 +472,7 @@
           },
           {
             "type": "actions",
-            "variant": "真实 form data-shipsite-contact 与发送状态"
+            "variant": "\u771f\u5b9e form data-shipsite-contact \u4e0e\u53d1\u9001\u72b6\u6001"
           },
           {
             "type": "prose",
@@ -651,7 +651,7 @@
           "required": true,
           "typical": {
             "kind": "photo",
-            "profile": "12 MP phone JPEG, 4–6 MB"
+            "profile": "12 MP phone JPEG, 4\u20136 MB"
           }
         },
         {
@@ -745,7 +745,7 @@
   },
   "publicSalesAllowed": false,
   "runtimePrivacy": {
-    "analytics": "aggregate",
+    "analytics": "none",
     "requiresConsent": false
   },
   "demandSelectionHash": "4580d8755a401d42d3a720942050904bff362ee3f21ffd94f454d23511cb00d2",
@@ -951,18 +951,9 @@
   "contactEmail": "hello@xstitchtools.online",
   "attribution": false,
   "freeFirstLaunch": {
-    "reason": "no_domain",
+    "reason": "accounts_missing",
     "deferred": [
-      "own_domain",
       "google_sign_in"
     ]
-  },
-  "analyticsTags": {
-    "ga4": "G-JY2NYL9JEX",
-    "clarity": "zw1lovhb1t",
-    "plausible": {
-      "src": "https://plausible.shipsolo.io/js/script.js",
-      "domain": "xstitchtools.online"
-    }
   }
 }
