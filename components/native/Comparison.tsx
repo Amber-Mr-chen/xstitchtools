@@ -48,7 +48,7 @@ export function Comparison({saved,charts,count,s,locked,generating,restore}:{sav
  <a href={`/tools/?w=${w}&h=${h}&ct=${count}&stitches=${info.total}`}>Calculate fabric and thread</a></>}
  </div>
 }
-function Preview({chart}:{chart:Chart}){
+export function Preview({chart}:{chart:Chart}){
  const ref=useRef<HTMLCanvasElement>(null)
  useEffect(()=>{const ctx=ref.current!.getContext('2d')!;ctx.clearRect(0,0,chart.w*8,chart.h*8);chart.cells.forEach((id,i)=>{if(id<0)return;const x=i%chart.w*8,y=Math.floor(i/chart.w)*8;ctx.fillStyle=`rgb(${threads[id].rgb.join(',')})`;ctx.fillRect(x,y,8,8);ctx.strokeStyle='rgba(255,255,255,.21)';ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+8,y+8);ctx.moveTo(x+8,y);ctx.lineTo(x,y+8);ctx.stroke()})},[chart]);return <canvas aria-hidden ref={ref} width={chart.w*8} height={chart.h*8}/>
 }
