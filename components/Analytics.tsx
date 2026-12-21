@@ -2,8 +2,11 @@
 import {useEffect, useState} from 'react';
 import config from '@/lib/site-config.json';
 
-const key = 'xstitch.analytics.v1';
-const {ga4, plausible} = config.analyticsTags;
+import Measurement from './Measurement';
+
+const legacyKey = 'xstitch.analytics.v1';
+const key = 'xstitch.analytics.v2';
+const ga4 = config.analyticsTags?.ga4;
 const production = process.env.NEXT_PUBLIC_BUILD_ENV === 'production';
 type Choice = 'accepted' | 'rejected';
 let started = false;
@@ -12,6 +15,8 @@ let active = false;
 function read(): Choice | null {
   try {
     const value = localStorage.getItem(key);
+    // Older consent did not cover replay. Continue honoring explicit refusals.
+    if (!value && localStorage.getItem(legacyKey) === 'rejected') return 'rejected';
     return value === 'accepted' || value === 'rejected' ? value : null;
   } catch { return null; }
 }
@@ -19,33 +24,6 @@ function read(): Choice | null {
 function revoke() {
   void fetch('/api/_site/analytics-revoke', {method:'POST', credentials:'same-origin'})
     .catch(() => undefined).finally(() => location.reload());
-}
-
-function load(src: string, domain?: string) {
-  const script = document.createElement('script');
-  script.async = true;
-  script.referrerPolicy = 'no-referrer';
-  if (domain) script.dataset.domain = domain;
-  script.src = src;
-  document.head.appendChild(script);
-}
-
-function activate() {
-  if (!production || started) return;
-  started = active = true;
-  Object.assign(window, {['ga-disable-' + ga4]: false});
-  // Clarity remains off: strict masking and route isolation aren't guaranteed.
-  const w = window as Window & {dataLayer?: unknown[], gtag?: (...args: unknown[]) => void};
-  const queue = w.dataLayer ||= [];
-  w.gtag = function () { if (active) queue.push(arguments); };
-  w.gtag('js', new Date());
-  w.gtag('config', ga4, {
-    page_location: location.origin + location.pathname, page_referrer: '',
-    allow_google_signals: false, allow_ad_personalization_signals: false,
-    allow_enhanced_conversions: false
-  });
-  load('https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(ga4));
-  load(plausible.src, plausible.domain);
 }
 
 export type PatternSource = 'sample' | 'upload';
@@ -63,12 +41,10 @@ export default function Analytics() {
   function apply(next: Choice | null) {
     setChoice(next);
     setOpen(!next);
-    if (next === 'accepted') activate();
-    else {
-      active = false;
-      Object.assign(window, {['ga-disable-' + ga4]: true});
-      if (started) revoke();
-    }
+    active = production && next === 'accepted';
+    if (ga4) Object.assign(window, {['ga-disable-' + ga4]: !active});
+    if (active) started = true;
+    else if (started) revoke();
   }
   useEffect(() => {
     function sync() { apply(read()); }
@@ -91,9 +67,10 @@ export default function Analytics() {
     if (choice === 'accepted' && next === 'rejected' && !started) revoke();
   }
   return <>
+    <Measurement enabled={choice === 'accepted'} />
     <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}>Analytics settings</button>
     {open && <section aria-label="Optional analytics" className="analytics-choice" data-intro={!choice && atTop}>
-      <div><strong>Optional analytics{choice ? ` · ${choice}` : ''}</strong> · Allow Plausible and Google Analytics 4 cookies to measure visits, patterns and PDF downloads? Change anytime in the footer. <a href="/cookies/">Cookie policy</a>
+      <div><strong>Optional analytics{choice ? ` · ${choice}` : ''}</strong> · Allow Plausible, Google Analytics 4 and Microsoft Clarity to use cookies, measure visits, patterns and PDF downloads, and record masked session replays? Change anytime in the footer. <a href="/cookies/">Cookie policy</a>
       {!production && <small>Preview only. No vendor tracking.</small>}</div>
       <div className="brushes">
         <button type="button" onClick={() => choose('accepted')}>Accept analytics</button>
