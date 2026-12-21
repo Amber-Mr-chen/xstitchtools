@@ -1,11 +1,12 @@
 'use client'
+import type {PatternSource} from '../Analytics'
 import {useState,useEffect} from 'react'
 import {stats,threads,type Chart} from '@/lib/chart'
 import {Field,Fields,Section} from '../Layout'
 
 const prefix='xstitch:pattern:1:',logKey='xstitch:downloads:1'
 const storageError='Device storage is full or unavailable. Enable site storage or free up space. You can still download PDFs and export a backup from the maker.'
-export type Pattern={name:string,charts:Chart[],count:number,which:number,progress:number,updated:number}
+export type Pattern={source?:PatternSource,name:string,charts:Chart[],count:number,which:number,progress:number,updated:number}
 export type Saved=Pattern & {id:string}
 const integer=(v:number,min:number,max:number)=>Number.isInteger(v)&&v>=min&&v<=max
 function validate(p:Pattern):Pattern{
@@ -15,7 +16,7 @@ function validate(p:Pattern):Pattern{
  return {w,h,cells}
  })
  if(charts[0].w!==charts[1].w||charts[0].h!==charts[1].h)throw Error()
- return {charts,name:p.name.trim(),which:p.which,count:p.count,progress:p.progress,updated:p.updated}
+ return {source:p.source==='sample'||p.source==='upload'?p.source:undefined,charts,name:p.name.trim(),which:p.which,count:p.count,progress:p.progress,updated:p.updated}
 }
 export function loadPattern(id:string):Saved{
  return {...validate(JSON.parse(localStorage.getItem(prefix+id)||'null')),id}
@@ -45,12 +46,12 @@ export function recordPdf(chart:Chart,which:number){
  const line=`${new Date().toLocaleString()} · Standard PDF · ${chart.w} × ${chart.h} · Palette ${which+1} · ${stats(chart).ids.length} colors`
  localStorage.setItem(logKey,JSON.stringify([line,...downloads()].slice(0,30)))
 }
-export function SavePattern({saved,charts,which,count}:{saved?:Saved,charts:Chart[],which:number,count:number}){
+export function SavePattern({source,saved,charts,which,count}:{source?:PatternSource,saved?:Saved,charts:Chart[],which:number,count:number}){
  const [name,setName]=useState(saved?.name||''),[progress,setProgress]=useState(String(saved?.progress??0)),[active,setActive]=useState(saved),[message,setMessage]=useState('')
  useEffect(()=>setMessage(''),[charts[0],charts[1],which,name,progress])
  function save(action:'copy'|'update'|'backup'){
  if(!name.trim()||!progress||!integer(+progress,0,100)){setMessage('Enter a name and a whole percentage from 0 to 100.');return}
- const p={name:name.trim(),charts,count,which,progress:+progress,updated:Date.now()}
+ const p={source,name:name.trim(),charts,count,which,progress:+progress,updated:Date.now()}
  if(action==='backup'){backup(p);return}
  try{
  if(action==='update'&&active){

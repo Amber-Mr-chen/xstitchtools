@@ -1,6 +1,19 @@
 const json=(body,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'no-store'}})
 export async function api(req,env){
  const url=new URL(req.url), p=url.pathname, now=new Date().toISOString()
+ if(p==='/api/_site/analytics-revoke'){
+  if(req.method!=='POST'||req.headers.get('Origin')!==url.origin)return json({ok:false},403)
+  const headers=new Headers({'Cache-Control':'no-store'})
+  const labels=url.hostname.split('.')
+  for(const pair of (req.headers.get('Cookie')||'').split(';')){
+   const name=pair.trim().split('=')[0]
+   if(!/^_(?:ga|gid|gat|clck|clsk|(?:ga|gat|gac|gcl)_[a-zA-Z0-9_-]+)$/.test(name))continue
+   const expired=`${name}=; Path=/; Max-Age=0; SameSite=Lax`
+   headers.append('Set-Cookie',expired)
+   for(let i=0;i<labels.length-1;i++)headers.append('Set-Cookie',expired+'; Domain='+labels.slice(i).join('.'))
+  }
+  return new Response(null,{status:204,headers})
+ }
  if(p==='/api/pay/status')return json({keysBound:false,mode:'setup',ready:false,project:env.SHIPSITE_PROJECT_ID,products:[]})
  if(p==='/api/pay/plan')return json({plan:'free',tier:'free',ready:false,publicSalesAllowed:false})
  if(['/api/pay/checkout','/api/pay/return','/api/pay/portal'].includes(p))return Response.redirect(new URL('/pricing/',url),303)

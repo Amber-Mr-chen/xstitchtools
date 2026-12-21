@@ -1,4 +1,5 @@
 'use client'
+import {successEvent,type PatternSource} from '../Analytics'
 import {useState,useEffect,useLayoutEffect,useRef} from 'react'
 import {SavePattern,recordPdf,type Saved} from './Patterns'
 import {track} from '@/lib/shipsite-events'
@@ -6,7 +7,7 @@ import {stats,threads,type Chart} from '@/lib/chart'
 import type {UiStrings} from '@/lib/ui-strings'
 
 type History={past:Chart[],current:Chart,future:Chart[]}
-export function Comparison({saved,charts,count,s,locked,generating,restore}:{saved?:Saved,
+export function Comparison({source,saved,charts,count,s,locked,generating,restore}:{source?:PatternSource,saved?:Saved,
  charts:Chart[],count:number,s:UiStrings,locked:boolean,generating:boolean,restore:()=>void
 }){
  const [hist,setHist]=useState<History[]>(()=>charts.map(current=>({past:[],current,future:[]})))
@@ -32,7 +33,7 @@ export function Comparison({saved,charts,count,s,locked,generating,restore}:{sav
  if(!pending.current)return
  const pdf=await symbolPdf(current,count,s)
  if(!pending.current)return
- const url=URL.createObjectURL(pdf);const a=document.createElement('a');a.href=url;a.download=`XStitchTools-${w}x${h}-${which+1}.pdf`;a.click();recordPdf(current,which);track('export',{tool:'stitch-pair',format:'pdf'});setTimeout(()=>URL.revokeObjectURL(url),60000)
+ const url=URL.createObjectURL(pdf);const a=document.createElement('a');a.href=url;a.download=`XStitchTools-${w}x${h}-${which+1}.pdf`;a.click();successEvent('pdf_download',source);recordPdf(current,which);track('export',{tool:'stitch-pair',format:'pdf'});setTimeout(()=>URL.revokeObjectURL(url),60000)
  }catch{if(pending.current)setError(true)}finally{pending.current=false;setBusy(false)}}
  return <div className="comparison" data-tool-output="stitch-pair">
  {locked&&<div className="brushes">
@@ -44,7 +45,7 @@ export function Comparison({saved,charts,count,s,locked,generating,restore}:{sav
  <p>{w} × {h} {s.stitches}. {s.size}: {(w/count).toFixed(2)} × {(h/count).toFixed(2)} in ({count} ct)</p>
  <div className="brushes"><button onClick={()=>setEdit(!edit)}>{edit?s.back:s.edit}</button><button className="ss-primary" disabled={disabled} aria-busy={busy} onClick={download}>{busy?'…':s.pdf}</button></div>{error&&<p role="alert">{s.error}</p>}
  <details><summary>{s.key} ({info.ids.length})</summary>{info.ids.map(id=><p key={id}><i style={{display:'inline-block',width:18,height:18,background:`rgb(${threads[id].rgb.join(',')})`}}/> DMC {threads[id].code} {threads[id].name}: {info.counts.get(id)} {s.stitches}</p>)}</details>
- {!locked&&<><SavePattern saved={saved} charts={hist.map(v=>v.current)} which={which} count={count}/>
+ {!locked&&<><SavePattern source={source} saved={saved} charts={hist.map(v=>v.current)} which={which} count={count}/>
  <a href={`/tools/?w=${w}&h=${h}&ct=${count}&stitches=${info.total}`}>Calculate fabric and thread</a></>}
  </div>
 }
