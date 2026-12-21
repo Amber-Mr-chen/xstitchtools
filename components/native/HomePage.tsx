@@ -1,6 +1,6 @@
 "use client"
 import {rich} from './PageParts'
-import React,{useRef,useState} from 'react'
+import React,{useEffect,useRef,useState} from 'react'
 import type {NativeRouteProps} from './registry'
 import {SiteHeader,SiteFooter} from '../site/SiteChrome'
 import {Container,ToolFrame,Dropzone,PrimaryAction,Field,Fields,Faq,Section} from '../Layout'
