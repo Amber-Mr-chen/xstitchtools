@@ -1,8 +1,8 @@
 {
   "title": "XStitchTools Pricing | Free and Print Pro",
-  "description": "Compare XStitchTools pricing for standard charts and Print Pro. Check monthly and yearly billing, advanced export limits and refund terms.",
+  "description": "Compare the free XStitchTools chart maker with Print Pro, which is planned for a future launch.",
   "h1": "XStitchTools Pricing",
-  "heroText": "Make and print standard charts for free. Print Pro is coming soon. Preview adjoining pages before stitching. Last updated December 21, 2026.",
+  "heroText": "Make and print standard charts for free. Print Pro is planned for a future launch and is not available to buy. Preview adjoining pages before stitching. Last updated December 21, 2026.",
   "ctas": [
     {
       "label": "Make a free chart",
@@ -14,42 +14,42 @@
     {
       "id": "edge-example",
       "title": "Print Pro example: check a page join",
-      "body": "On paper, put columns 49\u201350 beside columns 51\u201352. Read row 20 across the join: the two crosses should touch. Slide the right page down one row to see how a misaligned print breaks the pair. This miniature illustrates the planned edge proof, not a paid export.",
+      "body": "On paper, put columns 49–50 beside columns 51–52. Read row 20 across the join: the two crosses should touch. Slide the right page down one row to see how a misaligned print breaks the pair. This miniature illustrates the planned edge proof, not a paid export.",
       "table": {
         "caption": "Sample join · × is a stitch, · is blank",
         "columns": [
           "Row",
-          "Left \u00b7 49",
-          "Left \u00b7 50",
-          "Right \u00b7 51",
-          "Right \u00b7 52"
+          "Left · 49",
+          "Left · 50",
+          "Right · 51",
+          "Right · 52"
         ],
         "rows": [
           {
             "cells": [
               "19",
-              "\u00d7",
-              "\u00b7",
-              "\u00b7",
-              "\u00d7"
+              "×",
+              "·",
+              "·",
+              "×"
             ]
           },
           {
             "cells": [
               "20",
-              "\u00b7",
-              "\u00d7",
-              "\u00d7",
-              "\u00b7"
+              "·",
+              "×",
+              "×",
+              "·"
             ]
           },
           {
             "cells": [
               "21",
-              "\u00d7",
-              "\u00b7",
-              "\u00b7",
-              "\u00d7"
+              "×",
+              "·",
+              "·",
+              "×"
             ]
           }
         ]
@@ -57,7 +57,7 @@
     },
     {
       "id": "plans",
-      "title": "Choose a print plan",
+      "title": "Planned Print Pro options",
       "body": "Print Pro is not yet available for purchase.",
       "items": [
         {
@@ -66,11 +66,11 @@
         },
         {
           "title": "Print Pro · For busy stitching months",
-          "body": "Recommended · $3.99 a month. Print a proof of adjoining edges to check where the stitches meet."
+          "body": "Planned feature set. Print Pro is coming soon and cannot be purchased yet."
         },
         {
           "title": "Print Pro · Year-round stitching",
-          "body": "$3.33/month · Save 16.48% · Billed $39.99 yearly. Reuse your preferred print settings across projects."
+          "body": "Planned feature set. Print Pro is coming soon and cannot be purchased yet."
         }
       ]
     },
@@ -134,29 +134,29 @@
     {
       "id": "faq",
       "title": "Billing questions",
-      "body": "Cancel anytime · Full refund within 14 days of each charge."
+      "body": "Print Pro is not currently available. When it is offered, this page will explain cancellation and refund terms."
     }
   ],
   "faq": [
     {
-      "question": "What happens at renewal?",
-      "answer": "Your subscription renews automatically at the same price for your chosen period unless you cancel. Checkout shows the total in US dollars and any tax before payment."
+      "question": "When will Print Pro be available?",
+      "answer": "Print Pro is planned for a future launch. There is no checkout or purchase available now."
     },
     {
-      "question": "What counts as an advanced export?",
-      "answer": "Each successful advanced PDF uses one export. Failed attempts, retries of the same request, previews and saving settings do not use extra exports."
+      "question": "What is included in the planned Print Pro options?",
+      "answer": "The comparison below describes the planned feature set; it is not an offer to purchase."
     },
     {
-      "question": "When does my allowance reset?",
-      "answer": "It resets monthly on the day of the month you subscribed, or the last day of a shorter month. Unused exports don't roll over. Standard downloads remain available if you run out."
+      "question": "Can I use the free chart maker now?",
+      "answer": "Yes. The standard chart maker works without an account and keeps project data on your device."
     },
     {
-      "question": "How do I stop renewal?",
-      "answer": "Use [subscription cancellation](/refunds/). You keep access until the paid period ends, then return to Free."
+      "question": "Where will cancellation and refund terms appear?",
+      "answer": "If Print Pro launches, the support and policy pages will be updated before sales begin."
     },
     {
-      "question": "How do I request a refund?",
-      "answer": "Send your order number through the [support form](/contact/). Refunds go back to your original payment method and end the corresponding paid access."
+      "question": "How do I contact support?",
+      "answer": "Use the [support form](/contact/) for questions about the free tool."
     }
   ],
   "schema": {

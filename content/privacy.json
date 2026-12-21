@@ -1,8 +1,8 @@
 {
   "title": "XStitchTools Privacy Policy",
-  "description": "Read how XStitchTools handles photos, layout preferences, sign-in information, billing records and requests to delete personal data.",
+  "description": "Read how XStitchTools handles photos and local project data, and how to contact the operator.",
   "h1": "XStitchTools Privacy Policy",
-  "heroText": "XStitchTools uses the information you provide to make your chart, manage your subscription and answer your questions.",
+  "heroText": "XStitchTools processes your chart on your device and keeps your project information in your browser. No account is required for free use.",
   "ctas": [],
   "sections": [
     {
@@ -12,38 +12,38 @@
     },
     {
       "id": "accounts",
-      "title": "Sign-in and payment",
-      "body": "Our sign-in provider processes your account email for access, purchases, receipts and notices. We keep it while the account is open and delete it on request after closure.",
+      "title": "Accounts and payment (not currently enabled)",
+      "body": "Free use does not require an account. Sign-in and paid checkout are not currently enabled, so XStitchTools does not collect account or payment details through this site. If sales open later, this notice will be updated before those services begin.",
       "items": [
         {
-          "title": "Payment details",
-          "body": "Waffo collects and holds payment details at hosted checkout. XStitchTools never stores your card information."
+          "title": "Local project data",
+          "body": "Your photo and chart settings are processed in your browser. Project information stays in your browser's local storage until you clear it or replace it."
         },
         {
-          "title": "Order records",
-          "body": "We use purchase status and advanced export counts to check paid access and resolve billing questions. We retain these records as needed for those purposes and legal obligations."
+          "title": "Future purchases",
+          "body": "Paid checkout is not available at launch. If it is enabled later, the hosted payment provider's privacy terms and the updated notice will explain what payment and order information is handled."
         }
       ]
     },
     {
       "id": "measurement",
       "title": "Optional usage statistics",
-      "body": "With your consent, we measure steps such as completed charts, exports and purchases without collecting the photo. Declining statistics doesn't prevent downloads."
+      "body": "XStitchTools does not load analytics or advertising services. We do not collect usage statistics for this launch."
     },
     {
       "id": "requests",
       "title": "Messages and your rights",
-      "body": "The site stores form messages for the owner to handle your inquiry. [Contact support](/contact/) to request access, correction or deletion of your information, including past messages, or to withdraw consent."
+      "body": "The site stores form messages for the owner to handle your inquiry. [Contact support](/contact/) to request access, correction or deletion of your information, including past messages."
     },
     {
       "id": "cookies",
       "title": "Browser storage",
-      "body": "See the [cookie policy](/cookies/) for essential sign-in and checkout cookies and how to clear them."
+      "body": "See the [cookie policy](/cookies/) for the browser storage used by the free tool and how to clear it."
     },
     {
       "id": "your-files",
       "title": "Your Files",
-      "body": "Processing that runs on your device uploads no file. The site records only an anonymous summary of each job (such as its length, format and whether it succeeded), never a file's content or name."
+      "body": "Processing that runs on your device uploads no file. The site does not send your photo or chart content to a server."
     }
   ],
   "schema": {

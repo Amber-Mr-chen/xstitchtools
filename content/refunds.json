@@ -2,18 +2,18 @@
   "title": "XStitchTools Refunds and Cancellation | Print Pro",
   "description": "Find out how to stop a Print Pro renewal, what happens if a paid feature isn't delivered and where to request a refund for a past charge.",
   "h1": "Refunds and Cancellation",
-  "heroText": "Cancel Print Pro to stop future renewals. If you also want a past payment returned, ask for a refund separately.",
+  "heroText": "Print Pro is not currently sold. If it opens in the future, use the support form to ask about cancellation or a refund; the policy below explains the intended approach.",
   "ctas": [],
   "sections": [
     {
       "id": "renewal",
       "title": "Cancel before renewal",
-      "body": "Use the [support form](/contact/) to request cancellation before your next billing date. Include the email you used to subscribe and say which [Print Pro billing period](/pricing/) you chose."
+      "body": "Print Pro is not currently available for purchase. If it opens in the future, contact [support](/contact/) to ask about stopping a renewal before the next billing date. The page will state the available cancellation process before sales begin."
     },
     {
       "id": "delivery",
       "title": "Missing paid features",
-      "body": "If you paid for a feature and didn't receive it, XStitchTools will provide it or refund your payment. Follow the [refund request instructions](/refund/) to report what was missing."
+      "body": "Print Pro is not currently available for purchase. If it opens in the future and a paid feature is not delivered, contact [support](/contact/) to report what was missing and request the remedy described in the policy."
     }
   ],
   "schema": {
