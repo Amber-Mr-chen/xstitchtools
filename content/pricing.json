@@ -2,7 +2,7 @@
   "title": "XStitchTools Pricing | Free and Print Pro",
   "description": "Compare the free XStitchTools chart maker with Print Pro, which is planned for a future launch.",
   "h1": "XStitchTools Pricing",
-  "heroText": "Make and print standard charts for free. Print Pro is planned for a future launch and is not available to buy. Preview adjoining pages before stitching. Last updated December 21, 2026.",
+  "heroText": "Make and print standard charts for free. Preview adjoining pages before stitching.",
   "ctas": [
     {
       "label": "Make a free chart",
@@ -58,7 +58,7 @@
     {
       "id": "plans",
       "title": "Planned Print Pro options",
-      "body": "Print Pro is not yet available for purchase.",
+      "body": "Print Pro is coming soon and cannot be purchased yet.",
       "items": [
         {
           "title": "Free · Occasional projects",
@@ -66,11 +66,11 @@
         },
         {
           "title": "Print Pro · For busy stitching months",
-          "body": "Planned feature set. Print Pro is coming soon and cannot be purchased yet."
+          "body": "Monthly plan."
         },
         {
           "title": "Print Pro · Year-round stitching",
-          "body": "Planned feature set. Print Pro is coming soon and cannot be purchased yet."
+          "body": "Annual plan."
         }
       ]
     },
@@ -134,13 +134,13 @@
     {
       "id": "faq",
       "title": "Billing questions",
-      "body": "Print Pro is not currently available. When it is offered, this page will explain cancellation and refund terms."
+      "body": "When Print Pro is offered, this page will explain cancellation and refund terms."
     }
   ],
   "faq": [
     {
       "question": "When will Print Pro be available?",
-      "answer": "Print Pro is planned for a future launch. There is no checkout or purchase available now."
+      "answer": "No launch date has been announced."
     },
     {
       "question": "What is included in the planned Print Pro options?",
