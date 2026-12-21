@@ -103,3 +103,5 @@ main:has(.page-intro)>.ss-container{inline-size:100%;margin-inline:0}
 .analytics-choice>div:first-child{flex:1 1 42ch;max-width:72ch}
 .analytics-choice a{display:inline;text-decoration:underline}
 .analytics-choice .brushes button:not(.ss-primary){padding-inline:8px;font-size:14px}
+
+.compact-prose p{--ss-measure:49ch;max-inline-size:var(--ss-measure)}
