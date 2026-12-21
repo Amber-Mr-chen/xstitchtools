@@ -8,7 +8,7 @@
     {
       "id": "cookies",
       "title": "Cookies",
-      "body": "This site uses no non-essential cookies and no analytics or advertising services. The free tool may use your browser storage to keep local project settings and history. That data stays on your device until you clear it; it is not used to identify you. To clear it, use your browser settings or the tool’s clear-history control."
+      "body": "Choose Accept analytics to allow Plausible to count visits and Google Analytics 4 (GA4) to use cookies to measure visits, successful pattern generation and PDF downloads. We distinguish sample photos from uploads without sending photos, filenames, project names or contact messages. We do not use Clarity session replay. Choose Reject analytics to use all free features without these services. We remember your choice in local storage. To withdraw, open Analytics settings in the footer and choose Reject analytics. This clears this site’s analytics cookies and reloads the page without deleting saved patterns. The free tool may use your browser storage to keep local project settings and history. That data stays on your device until you clear it; it is not used to identify you. To clear it, use your browser settings or the tool’s clear-history control."
     },
     {
       "id": "non-affiliation",
