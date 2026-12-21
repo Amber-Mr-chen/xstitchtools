@@ -2,7 +2,7 @@
   "title": "XStitchTools Pricing | Free and Print Pro",
   "description": "Compare XStitchTools pricing for standard charts and Print Pro. Check monthly and yearly billing, advanced export limits and refund terms.",
   "h1": "XStitchTools Pricing",
-  "heroText": "Make and print standard charts for free. Print Pro is coming soon.",
+  "heroText": "Make and print standard charts for free. Print Pro is coming soon. Preview adjoining pages before stitching. Last updated December 21, 2026.",
   "ctas": [
     {
       "label": "Make a free chart",
@@ -11,6 +11,50 @@
     }
   ],
   "sections": [
+    {
+      "id": "edge-example",
+      "title": "Print Pro example: check a page join",
+      "body": "On paper, put columns 49\u201350 beside columns 51\u201352. Read row 20 across the join: the two crosses should touch. Slide the right page down one row to see how a misaligned print breaks the pair. This miniature illustrates the planned edge proof, not a paid export.",
+      "table": {
+        "caption": "Sample join · × is a stitch, · is blank",
+        "columns": [
+          "Row",
+          "Left \u00b7 49",
+          "Left \u00b7 50",
+          "Right \u00b7 51",
+          "Right \u00b7 52"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "19",
+              "\u00d7",
+              "\u00b7",
+              "\u00b7",
+              "\u00d7"
+            ]
+          },
+          {
+            "cells": [
+              "20",
+              "\u00b7",
+              "\u00d7",
+              "\u00d7",
+              "\u00b7"
+            ]
+          },
+          {
+            "cells": [
+              "21",
+              "\u00d7",
+              "\u00b7",
+              "\u00b7",
+              "\u00d7"
+            ]
+          }
+        ]
+      }
+    },
     {
       "id": "plans",
       "title": "Choose a print plan",
