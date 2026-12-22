@@ -1,61 +1,51 @@
 'use client';
 import {useEffect} from 'react';
-import siteConfig from '@/lib/site-config.json';
+import {usePathname} from 'next/navigation';
+import config from '@/lib/site-config.json';
 import {privacySignal} from '@/lib/shipsite-events';
+import mode, {firstPartyOnly} from '@/lib/shipsite-measure-mode';
 
-type Tags = {
-  ga4?: string;
-  clarity?: string;
-  gtm?: string;
-  cloudflare?: string;
-  plausible?: {src: string; domain: string};
-};
-type Queue = ((...args: unknown[]) => void) & {q?: IArguments[]};
-const publicPages = new Set(['/', '/about/', '/privacy/', '/cookies/', '/terms/', '/refund/']);
-let loaded = false;
+const pages = new Map([['/', 'home'], ['/pricing/', 'pricing'], ['/about/', 'about'], ['/privacy/', 'privacy'], ['/cookies/', 'cookies'], ['/terms/', 'terms'], ['/refund/', 'refund']]);
+type Success = 'pattern_generated' | 'pdf_download';
+let lastView = '';
+let client = '';
+let session = '';
 
-export default function Measurement({enabled}: {enabled: boolean}) {
+// No vendor code executes on the site. Build both wire formats from constants,
+// never from the DOM, a generic event payload or the current URL.
+function post(url: string, body: string) {
+  void fetch(url, {method:'POST', body, mode:'cors', credentials:'omit',
+    redirect:'error', referrerPolicy:'no-referrer', keepalive:true}).catch(() => undefined);
+}
+function send(name: Success | 'page_view', source?: 'sample' | 'upload') {
+  if (process.env.NEXT_PUBLIC_BUILD_ENV !== 'production' || mode === 'none' || firstPartyOnly || privacySignal()) return;
+  if (localStorage.getItem('xstitch.analytics.v3') !== 'accepted') return;
+  const path = location.pathname;
+  const category = pages.get(path);
+  if (!category || new URLSearchParams(location.search).has('pattern')) return;
+  if (name === 'page_view') {
+    if (lastView === category) return;
+    lastView = category;
+  } else if (category !== 'home' || (name !== 'pattern_generated' && name !== 'pdf_download') || (source !== 'sample' && source !== 'upload')) return;
+  const {ga4, plausible} = config.analyticsTags;
+  const page = 'https://xstitchtools.online' + path;
+  if (plausible?.domain && plausible.src) {
+    post(new URL('/api/event', plausible.src).href, JSON.stringify({n:name === 'page_view' ? 'pageview' : name, u:page, d:plausible.domain, r:null, p:source ? {source} : {}}));
+  }
+  if (ga4) {
+    session ||= String(Math.floor(Date.now()/1000));
+    client ||= `${crypto.getRandomValues(new Uint32Array(1))[0]}.${session}`;
+    const params = new URLSearchParams({v:'2',tid:ga4,cid:client,sid:session,dl:page,dt:category,en:name,npa:'1'});
+    if (source) params.set('ep.source',source);
+    post('https://www.google-analytics.com/g/collect?' + params, '');
+  }
+}
+export function sendSuccess(name: Success, source: 'sample' | 'upload') { send(name, source); }
+export default function Measurement({enabled}: {enabled:boolean}) {
+  const path = usePathname();
   useEffect(() => {
-    if (process.env.NEXT_PUBLIC_BUILD_ENV !== 'production' || !enabled || loaded || privacySignal()) return;
-    const path = location.pathname;
-    if (!publicPages.has(path) || location.href !== location.origin + path || document.referrer) return;
-    const {ga4, clarity, gtm, cloudflare, plausible}: Tags = siteConfig.analyticsTags ?? {};
-    const w = window as Window & {dataLayer?: unknown[]; gtag?: Queue; clarity?: Queue};
-    loaded = true;
-    const policy = document.createElement('meta');
-    policy.name = 'referrer';
-    policy.content = 'no-referrer';
-    document.head.append(policy);
-    function load(src: string, attributes: Record<string, string> = {}) {
-      const script = document.createElement('script');
-      script.async = true;
-      script.referrerPolicy = 'no-referrer';
-      for (const [name, value] of Object.entries(attributes)) script.setAttribute(name, value);
-      script.src = src;
-      document.head.appendChild(script);
-    }
-    if (ga4 || gtm) w.dataLayer ||= [];
-    if (ga4) {
-      w.gtag = function () { w.dataLayer!.push(arguments); };
-      w.gtag('consent','default',{analytics_storage:'granted', ad_storage:'denied', ad_user_data:'denied', ad_personalization:'denied'});
-      w.gtag('js', new Date());
-      w.gtag('config', ga4, {page_location: location.origin + location.pathname, page_referrer:'', allow_google_signals:false, allow_ad_personalization_signals:false});
-      load('https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(ga4));
-    }
-    if (clarity) {
-      w.clarity ||= function () { (w.clarity!.q ||= []).push(arguments); };
-      load('https://www.clarity.ms/tag/' + encodeURIComponent(clarity));
-    }
-    if (gtm) {
-      w.dataLayer!.push({'gtm.start': Date.now(), event: 'gtm.js'});
-      load('https://www.googletagmanager.com/gtm.js?id=' + encodeURIComponent(gtm));
-    }
-    if (cloudflare) load('https://static.cloudflareinsights.com/beacon.min.js', {'data-cf-beacon': JSON.stringify({token: cloudflare})});
-    if (plausible?.src && plausible.domain) {
-      try {
-        if (new URL(plausible.src).protocol === 'https:') load(plausible.src, {'data-domain': plausible.domain});
-      } catch { /* Skip invalid configuration. */ }
-    }
-  }, [enabled]);
+    if (!enabled || !pages.has(path)) { lastView = ''; client = ''; session = ''; return; }
+    try { send('page_view'); } catch { /* Storage unavailable: fail closed. */ }
+  }, [enabled,path]);
   return null;
 }

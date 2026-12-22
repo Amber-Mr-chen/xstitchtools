@@ -227,13 +227,6 @@ export function track(name: string, props: Readonly<Record<string, unknown>> = {
   (w.__shipsiteEvents ||= []).push({ name, path, at: new Date(now).toISOString(), props: body, ...(options.kit ? { kit: true } : {}) } satisfies Recorded);
   if (!mayReport()) return;
   if (firstPartyOnly && process.env.NEXT_PUBLIC_BUILD_ENV === "production" && body.probe) return;
-  // The production loaders own vendor page views. Sending another GA4
-  // page_view here doubles automatic views. Forward only custom actions.
-  if (!firstPartyOnly && name !== "page_view" && !name.startsWith("sample_share_") && process.env.NEXT_PUBLIC_BUILD_ENV === "production" && !body.probe) {
-    try { w.gtag?.("event", name, body); } catch { /* a vendor's failure is never the page's */ }
-    try { w.plausible?.(name, { props: body }); } catch { /* idem */ }
-    try { w.clarity?.("event", name); w.clarity?.("set", "funnel_step", name); } catch { /* idem */ }
-  }
   const sid = visitId();
   // A provider may return the reference even if the browser closed while
   // reporting the CTA. Keep it on the consenting view too, first-party only.
