@@ -3,6 +3,7 @@ import {useEffect, useState} from 'react';
 import config from '@/lib/site-config.json';
 
 import Measurement from './Measurement';
+import {allowMeasurement, privacySignal} from '@/lib/shipsite-events';
 
 const legacyKey = 'xstitch.analytics.v1';
 const key = 'xstitch.analytics.v2';
@@ -40,11 +41,13 @@ export default function Analytics() {
   const [open, setOpen] = useState(false);
   function apply(next: Choice | null) {
     setChoice(next);
-    setOpen(!next);
-    active = production && next === 'accepted';
+    setOpen(false);
+    const agreed = next === 'accepted' && !privacySignal();
+    allowMeasurement(agreed);
+    active = production && agreed;
     if (ga4) Object.assign(window, {['ga-disable-' + ga4]: !active});
     if (active) started = true;
-    else if (started) revoke();
+    else if (started) { started = false; revoke(); }
   }
   useEffect(() => {
     function sync() { apply(read()); }
@@ -63,14 +66,15 @@ export default function Analytics() {
   }, []);
   function choose(next: Choice) {
     try { localStorage.setItem(key, next); } catch { /* This page only. */ }
+    const needsReload = choice === 'accepted' && next === 'rejected' && !started;
     apply(next);
-    if (choice === 'accepted' && next === 'rejected' && !started) revoke();
+    if (needsReload) revoke();
   }
   return <>
     <Measurement enabled={choice === 'accepted'} />
     <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}>Analytics settings</button>
     {open && <section aria-label="Optional analytics" className="analytics-choice" data-intro={!choice && atTop}>
-      <div><strong>Optional analytics{choice ? ` · ${choice}` : ''}</strong> · Allow Plausible, Google Analytics 4 and Microsoft Clarity to use cookies, measure visits, patterns and PDF downloads, and record masked session replays? Change anytime in the footer. <a href="/cookies/">Cookie policy</a>
+      <div><strong>Optional analytics{choice ? ` · ${choice}` : ''}</strong> · Allow Plausible and Google Analytics 4 to measure public page visits using optional analytics cookies? Separate first-party counts do not link visits. Replay is off. Change anytime in the footer. <a href="/cookies/">Cookie policy</a>
       {!production && <small>Preview only. No vendor tracking.</small>}</div>
       <div className="brushes">
         <button type="button" onClick={() => choose('accepted')}>Accept analytics</button>

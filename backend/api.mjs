@@ -35,9 +35,16 @@ export async function api(req,env){
  await env.DB.prepare('INSERT INTO shipsite_contact_messages VALUES(?,?,?,?)').bind('msg_'+id.slice(0,16),'/contact/',JSON.stringify({name,email,message}),now).run()
  return json({ok:true})
  }
- const {name,path,sid='',props={}}=data||{}
- if(!/^[a-z][a-z_0-9]{1,64}$/.test(name||'')||['purchase','checkout_started','refund','checkout_completed'].includes(name)||typeof path!=='string'||typeof sid!=='string'||!props||typeof props!=='object')return json({error:'invalid'},400)
- const safe=Object.fromEntries(Object.entries(props).filter(([k,v])=>!/(email|file_name|photo|message)/i.test(k)&&(sid||!/(sid|attempt|checkout|order_id|session|reference)/i.test(k))&&['boolean','number','string'].includes(typeof v)))
- await env.DB.prepare('INSERT INTO shipsite_events(id,name,path,sid,props,occurred_at) VALUES(?,?,?,?,?,?)').bind('evt_'+id.slice(0,16),name,path.split(/[?#]/)[0],sid,JSON.stringify(safe),now).run()
+ if(req.headers.get('Sec-GPC')==='1'||req.headers.get('DNT')==='1')return json({ok:true})
+ const {name,path,props={}}=data||{}
+ const events=['page_view','cta_click','file_selected','task_start','task_complete','task_error','export','price_view','paywall_shown','pattern_generated','pdf_download']
+ const pages=['/','/about/','/contact/','/privacy/','/cookies/','/terms/','/refund/','/refunds/','/tools/','/my-patterns/','/pricing/']
+ if(!events.includes(name)||!pages.includes(path)||!props||typeof props!=='object')return json({error:'invalid'},400)
+ // This site's aggregate mode never associates two counts, even for older clients.
+ const safe={}
+ if(props.probe===1)safe.probe=1
+ for(const field of ['probe','entrance','retry','sample','demo'])if(typeof props[field]==='boolean')safe[field]=props[field]
+ if(typeof props.site_version_id==='string'&&/^ver_[a-zA-Z0-9_.-]{1,124}$/.test(props.site_version_id))safe.site_version_id=props.site_version_id
+ await env.DB.prepare('INSERT INTO shipsite_events(id,name,path,sid,props,occurred_at) VALUES(?,?,?,?,?,?)').bind('evt_'+id.slice(0,16),name,path,'',JSON.stringify(safe),now).run()
  return json({ok:true})
 }
