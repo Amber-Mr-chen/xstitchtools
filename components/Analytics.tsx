@@ -6,7 +6,8 @@ import Measurement from './Measurement';
 import {allowMeasurement, privacySignal} from '@/lib/shipsite-events';
 
 const legacyKey = 'xstitch.analytics.v1';
-const key = 'xstitch.analytics.v2';
+const previousKey = 'xstitch.analytics.v2';
+const key = 'xstitch.analytics.v3';
 const ga4 = config.analyticsTags?.ga4;
 const production = process.env.NEXT_PUBLIC_BUILD_ENV === 'production';
 type Choice = 'accepted' | 'rejected';
@@ -17,7 +18,7 @@ function read(): Choice | null {
   try {
     const value = localStorage.getItem(key);
     // Older consent did not cover replay. Continue honoring explicit refusals.
-    if (!value && localStorage.getItem(legacyKey) === 'rejected') return 'rejected';
+    if (!value && [previousKey, legacyKey].some(k => localStorage.getItem(k) === 'rejected')) return 'rejected';
     return value === 'accepted' || value === 'rejected' ? value : null;
   } catch { return null; }
 }
@@ -74,7 +75,7 @@ export default function Analytics() {
     <Measurement enabled={choice === 'accepted'} />
     <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}>Analytics settings</button>
     {open && <section aria-label="Optional analytics" className="analytics-choice" data-intro={!choice && atTop}>
-      <div><strong>Optional analytics{choice ? ` · ${choice}` : ''}</strong> · Allow Plausible and Google Analytics 4 to measure public page visits using optional analytics cookies? Separate first-party counts do not link visits. Replay is off. Change anytime in the footer. <a href="/cookies/">Cookie policy</a>
+      <div><strong>Optional analytics{choice ? ` · ${choice}` : ''}</strong> · Allow Plausible and Google Analytics 4 to count visits and Microsoft Clarity to record masked session replays, including clicks and scrolling, using optional analytics cookies? Separate first-party counts do not link visits. Change anytime in the footer. <a href="/cookies/">Cookie policy</a>
       {!production && <small>Preview only. No vendor tracking.</small>}</div>
       <div className="brushes">
         <button type="button" onClick={() => choose('accepted')}>Accept analytics</button>

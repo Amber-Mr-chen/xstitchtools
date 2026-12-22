@@ -32,7 +32,7 @@
       "items": [
         {
           "title": "Optional public page statistics",
-          "body": "Accept analytics allows Plausible and Google Analytics 4 (GA4) to count visits on selected public information pages. Google may use cookies. These providers receive network information such as your IP address. We exclude tools, saved projects, forms and private links. We do not send referral URLs, query strings, photos, filenames, project names or contact messages to analytics. Microsoft Clarity session replay is paused."
+          "body": "Accept analytics allows Plausible and Google Analytics 4 (GA4) to count visits on the pattern maker home page and selected public information pages. Microsoft Clarity may record masked session replays of clicks, scrolling and page changes. Google and Microsoft may use cookies. These providers receive network information such as your IP address. We exclude other tool pages, saved project pages, the contact form and private links. We do not send referral URLs, query strings, photos, filenames, project names or contact messages to analytics."
         },
         {
           "title": "Your choice",
