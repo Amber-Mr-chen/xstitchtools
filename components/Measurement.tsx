@@ -1,58 +1,43 @@
-"use client";
+'use client';
 import {useEffect} from 'react';
 import siteConfig from '@/lib/site-config.json';
+import {privacySignal} from '@/lib/shipsite-events';
 
-type Tags = {
-  ga4?: string; clarity?: string; gtm?: string; cloudflare?: string;
-  plausible?: {src: string; domain: string};
-};
-type Command = (...args: unknown[]) => void;
+const publicPages = new Set(['/about/', '/privacy/', '/cookies/', '/terms/', '/refund/']);
 let loaded = false;
 
+// No replay: a general statistics preference cannot authorize recording.
 export default function Measurement({enabled}: {enabled: boolean}) {
   useEffect(() => {
-    if (process.env.NEXT_PUBLIC_BUILD_ENV !== 'production' || !enabled || loaded) return;
-    const tags: Tags | undefined = siteConfig.analyticsTags;
-    if (!tags) return;
+    if (!enabled || loaded || process.env.NEXT_PUBLIC_BUILD_ENV !== 'production' || privacySignal()) return;
+    const path = location.pathname;
+    if (!publicPages.has(path) || location.href !== location.origin + path || document.referrer ||
+        document.querySelector('form,input,textarea,canvas,[contenteditable=true]')) return;
+    const {ga4, plausible} = siteConfig.analyticsTags;
+    if (location.protocol !== 'https:' || location.hostname !== plausible.domain) return;
     loaded = true;
-    const {ga4, clarity, gtm, cloudflare, plausible} = tags;
-    const w = window as unknown as Window & {
-      dataLayer: unknown[]; gtag: Command; clarity: Command & {q?: unknown[]};
-    };
-    function load(src: string, domain?: string, token?: string) {
+    const policy = document.createElement('meta');
+    policy.name = 'referrer';
+    policy.content = 'no-referrer';
+    document.head.append(policy);
+    function load(src: string, domain?: string) {
       const script = document.createElement('script');
       script.async = true;
       script.referrerPolicy = 'no-referrer';
-      if (domain) script.setAttribute('data-domain', domain);
-      if (token) script.setAttribute('data-cf-beacon', JSON.stringify({token}));
+      if (domain) script.dataset.domain = domain;
       script.src = src;
-      document.head.appendChild(script);
+      document.head.append(script);
     }
-    if (ga4 || gtm) w.dataLayer ||= [];
     if (ga4) {
-      w.gtag = function () { w.dataLayer.push(arguments); };
-      w.gtag('js', new Date());
-      w.gtag('config', ga4, {
-        page_location: location.origin + location.pathname, page_referrer: '',
-        allow_google_signals: false, allow_ad_personalization_signals: false,
-        allow_enhanced_conversions: false
-      });
+      const dataLayer: IArguments[] = [];
+      function gtag(..._args: unknown[]) { dataLayer.push(arguments); }
+      Object.assign(window, {dataLayer, gtag});
+      gtag('consent','default',{analytics_storage:'granted', ad_storage:'denied', ad_user_data:'denied', ad_personalization:'denied'});
+      gtag('js', new Date());
+      gtag('config', ga4, {page_location: location.origin + path, page_referrer:'', allow_google_signals:false, allow_ad_personalization_signals:false});
       load('https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(ga4));
     }
-    if (clarity) {
-      w.clarity ||= function () { (w.clarity.q ||= []).push(arguments); };
-      load('https://www.clarity.ms/tag/' + encodeURIComponent(clarity));
-    }
-    if (gtm) {
-      w.dataLayer.push({'gtm.start': Date.now(), event: 'gtm.js'});
-      load('https://www.googletagmanager.com/gtm.js?id=' + encodeURIComponent(gtm));
-    }
-    if (cloudflare) load('https://static.cloudflareinsights.com/beacon.min.js', undefined, cloudflare);
-    if (plausible?.domain) {
-      try {
-        if (new URL(plausible.src).protocol === 'https:') load(plausible.src, plausible.domain);
-      } catch { /* Ignore a malformed script URL. */ }
-    }
+    if (new URL(plausible.src).protocol === 'https:') load(plausible.src, plausible.domain);
   }, [enabled]);
   return null;
 }
