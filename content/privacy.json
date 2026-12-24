@@ -5,6 +5,7 @@
   "heroText": "XStitchTools processes your chart on your device and keeps your project information in your browser. No account is required for free use.",
   "ctas": [],
   "sections": [
+    {"id":"local-draft","title":"Pattern drafts","body":"The latest chart pair, name and progress are automatically stored in this browser. The original photo is excluded. Anyone using this browser profile can open the draft. Discard it on the maker homepage before sharing a device. Export a backup to keep a separate copy."},
     {
       "id": "photo",
       "title": "Photos and settings",

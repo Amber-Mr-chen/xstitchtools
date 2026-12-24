@@ -1,94 +1,451 @@
-'use client'
-import type {PatternSource} from '../Analytics'
-import {useState,useEffect} from 'react'
-import {stats,threads,type Chart} from '@/lib/chart'
-import {Field,Fields,Section} from '../Layout'
+"use client";
+import type { PatternSource } from "../Analytics";
+import { useState, useEffect } from "react";
+import { stats, threads, type Chart } from "@/lib/chart";
+import { Field, Fields, Section } from "../Layout";
 
-const prefix='xstitch:pattern:1:',logKey='xstitch:downloads:1'
-const storageError='Device storage is full or unavailable. Enable site storage or free up space. You can still download PDFs and export a backup from the maker.'
-export type Pattern={source?:PatternSource,name:string,charts:Chart[],count:number,which:number,progress:number,updated:number}
-export type Saved=Pattern & {id:string}
-const integer=(v:number,min:number,max:number)=>Number.isInteger(v)&&v>=min&&v<=max
-function validate(p:Pattern):Pattern{
- if(typeof p.name!=='string'||!p.name.trim()||p.name.length>64||!integer(p.which,0,1)||!integer(p.count,6,40)||!integer(p.progress,0,100)||!Array.isArray(p.charts)||p.charts.length!==2||!integer(p.updated,1,8640000000000000))throw Error()
- const charts=p.charts.map(({w,h,cells})=>{
- if(!integer(w,10,160)||!integer(h,1,240)||!Array.isArray(cells)||cells.length!==w*h||!cells.every(i=>integer(i,-1,threads.length-1))||stats({w,h,cells}).ids.length>48)throw Error()
- return {w,h,cells}
- })
- if(charts[0].w!==charts[1].w||charts[0].h!==charts[1].h)throw Error()
- return {source:p.source==='sample'||p.source==='upload'?p.source:undefined,charts,name:p.name.trim(),which:p.which,count:p.count,progress:p.progress,updated:p.updated}
+const prefix = "xstitch:pattern:1:",
+  logKey = "xstitch:downloads:1";
+const storageError =
+  "Device storage is full or unavailable. Enable site storage or free up space. You can still download PDFs and export a backup from the maker.";
+export type Pattern = {
+  source?: PatternSource;
+  name: string;
+  charts: Chart[];
+  count: number;
+  which: number;
+  progress: number;
+  updated: number;
+};
+export type Saved = Pattern & { id: string };
+const integer = (v: number, min: number, max: number) =>
+  Number.isInteger(v) && v >= min && v <= max;
+function validate(p: Pattern): Pattern {
+  if (
+    typeof p.name !== "string" ||
+    !p.name.trim() ||
+    p.name.length > 64 ||
+    !integer(p.which, 0, 1) ||
+    !integer(p.count, 6, 40) ||
+    !integer(p.progress, 0, 100) ||
+    !Array.isArray(p.charts) ||
+    p.charts.length !== 2 ||
+    !integer(p.updated, 1, 8640000000000000)
+  )
+    throw Error();
+  const charts = p.charts.map(({ w, h, cells, done }) => {
+    if (
+      !integer(w, 10, 160) ||
+      !integer(h, 1, 240) ||
+      !Array.isArray(cells) ||
+      cells.length !== w * h ||
+      !cells.every((i) => integer(i, -1, threads.length - 1)) ||
+      stats({ w, h, cells }).ids.length > 48
+    )
+      throw Error();
+    if (
+      done !== undefined &&
+      (!Array.isArray(done) ||
+        done.length > cells.length ||
+        !done.every((i) => integer(i, 0, cells.length - 1) && cells[i] >= 0))
+    )
+      throw Error();
+    return { w, h, cells, done: done ? Array.from(new Set(done)) : undefined };
+  });
+  if (charts[0].w !== charts[1].w || charts[0].h !== charts[1].h) throw Error();
+  return {
+    source:
+      p.source === "sample" || p.source === "upload" ? p.source : undefined,
+    charts,
+    name: p.name.trim(),
+    which: p.which,
+    count: p.count,
+    progress: p.progress,
+    updated: p.updated,
+  };
 }
-export function loadPattern(id:string):Saved{
- return {...validate(JSON.parse(localStorage.getItem(prefix+id)||'null')),id}
+export const draftKey = "xstitch:draft:1";
+export function readDraft() {
+  return validate(JSON.parse(localStorage.getItem(draftKey) || "null"));
 }
-function store(p:Pattern,id=crypto.randomUUID() as string){
- localStorage.setItem(prefix+id,JSON.stringify(validate(p)))
- return id
+export function loadPattern(id: string): Saved {
+  return {
+    ...validate(JSON.parse(localStorage.getItem(prefix + id) || "null")),
+    id,
+  };
 }
-function backup(p:Pattern){
- const data={format:'XStitchTools-1',...validate(p),charts:p.charts.map(c=>({...c,cells:c.cells.map(i=>threads[i]?.code??null)}))}
- const url=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}))
- const a=document.createElement('a');a.href=url;a.download=p.name+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)
+function store(p: Pattern, id = crypto.randomUUID() as string) {
+  localStorage.setItem(prefix + id, JSON.stringify(validate(p)));
+  return id;
 }
-function parseBackup(text:string){
- const p=JSON.parse(text)
- if(p.format!=='XStitchTools-1'||!Array.isArray(p.charts)||p.charts.length!==2)throw Error()
- const ids=new Map(threads.map((t,i)=>[t.code,i]))
- for(const c of p.charts)c.cells=c.cells.map((code:string|null)=>code===null?-1:ids.get(code))
- return validate(p)
+function backup(p: Pattern) {
+  const data = {
+    format: "XStitchTools-1",
+    ...validate(p),
+    charts: p.charts.map((c) => ({
+      ...c,
+      cells: c.cells.map((i) => threads[i]?.code ?? null),
+    })),
+  };
+  const url = URL.createObjectURL(
+    new Blob([JSON.stringify(data)], { type: "application/json" }),
+  );
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = p.name + ".json";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
 }
-function downloads():string[]{
- const list=JSON.parse(localStorage.getItem(logKey)||'[]')
- if(!Array.isArray(list)||!list.every(item=>typeof item==='string'))throw Error()
- return list
+function parseBackup(text: string) {
+  const p = JSON.parse(text);
+  if (
+    p.format !== "XStitchTools-1" ||
+    !Array.isArray(p.charts) ||
+    p.charts.length !== 2
+  )
+    throw Error();
+  const ids = new Map(threads.map((t, i) => [t.code, i]));
+  for (const c of p.charts)
+    c.cells = c.cells.map((code: string | null) =>
+      code === null ? -1 : ids.get(code),
+    );
+  return validate(p);
 }
-export function recordPdf(chart:Chart,which:number){
- const line=`${new Date().toLocaleString()} · Standard PDF · ${chart.w} × ${chart.h} · Palette ${which+1} · ${stats(chart).ids.length} colors`
- localStorage.setItem(logKey,JSON.stringify([line,...downloads()].slice(0,30)))
+function downloads(): string[] {
+  const list = JSON.parse(localStorage.getItem(logKey) || "[]");
+  if (!Array.isArray(list) || !list.every((item) => typeof item === "string"))
+    throw Error();
+  return list;
 }
-export function SavePattern({source,saved,charts,which,count}:{source?:PatternSource,saved?:Saved,charts:Chart[],which:number,count:number}){
- const [name,setName]=useState(saved?.name||''),[progress,setProgress]=useState(String(saved?.progress??0)),[active,setActive]=useState(saved),[message,setMessage]=useState('')
- useEffect(()=>setMessage(''),[charts[0],charts[1],which,name,progress])
- function save(action:'copy'|'update'|'backup'){
- if(!name.trim()||!progress||!integer(+progress,0,100)){setMessage('Enter a name and a whole percentage from 0 to 100.');return}
- const p={source,name:name.trim(),charts,count,which,progress:+progress,updated:Date.now()}
- if(action==='backup'){backup(p);return}
- try{
- if(action==='update'&&active){
- const previous=localStorage.getItem(prefix+active.id)
- if(!previous||JSON.parse(previous).updated!==active.updated){setMessage('This project changed or was deleted. Save as new to keep these edits.');return}
- }
- const id=store(p,action==='update'?active?.id:undefined);setActive({...p,id});setMessage('Saved on this device.')
- }catch{setMessage(storageError)}
- }
- return <details><summary>{active?'Save changes':'Save pattern'} · On this device</summary>
- <p>Save both edited charts, the selected palette and your stitching progress in this browser. No photo or undo history. Save again after editing.</p>
- <Fields columns={2}><Field htmlFor="pattern-name" label="Pattern name"><input id="pattern-name" maxLength={64} value={name} onChange={e=>setName(e.target.value)}/></Field><Field htmlFor="progress" label="Stitched (%)"><input id="progress" type="number" min={0} max={100} value={progress} onChange={e=>setProgress(e.target.value)}/></Field></Fields>
- <div className="brushes">{active&&<button onClick={()=>save('update')}>Update pattern</button>}<button onClick={()=>save('copy')}>{active?'Save as new':'Save on this device'}</button><button onClick={()=>save('backup')}>Export backup</button></div><p role="status">{message}</p><a href="/my-patterns/">My Patterns</a></details>
+export function recordPdf(chart: Chart, which: number) {
+  const line = `${new Date().toLocaleString()} · Standard PDF · ${chart.w} × ${chart.h} · Palette ${which + 1} · ${stats(chart).ids.length} colors`;
+  try {
+    localStorage.setItem(
+      logKey,
+      JSON.stringify([line, ...downloads()].slice(0, 30)),
+    );
+  } catch {
+    /* PDF download works without storage */
+  }
 }
-export function Library(){
- const [patterns,setPatterns]=useState<Saved[]>(),[log,setLog]=useState<string[]>([]),[message,setMessage]=useState('')
- function refresh(){
- try{
- const items:Saved[]=[];let damaged=false
- for(const key of Object.keys(localStorage))if(key.startsWith(prefix))try{items.push(loadPattern(key.slice(prefix.length)))}catch{damaged=true}
- setPatterns(items.sort((a,b)=>b.updated-a.updated));setLog(downloads());if(damaged)setMessage('Some saved data could not be read. Import a backup to restore it.')
- }catch{setMessage(storageError)}
- }
- useEffect(()=>{refresh();window.addEventListener('storage',refresh);window.addEventListener('pageshow',refresh);return()=>{window.removeEventListener('storage',refresh);window.removeEventListener('pageshow',refresh)}},[])
- async function restore(file:File){
- let p:Pattern
- try{if(file.size>1500000)throw Error();p=parseBackup(await file.text())}catch{setMessage('Invalid backup. Choose a JSON backup exported by XStitchTools.');return}
- try{store({...p,updated:Date.now()});setMessage('Imported as a new pattern.');refresh()}catch{setMessage(storageError)}
- }
- return <><Section title="On this device" id="library">
- <p>Only this browser can see these patterns. Clearing site data removes them. Export a backup before switching browsers or devices. Anyone with the JSON file can open both charts and see your project name and progress.</p>
- <Field label="Import backup as a new pattern" htmlFor="restore"><input id="restore" type="file" accept=".json" onChange={e=>{const f=e.target.files?.[0];e.target.value='';if(f)void restore(f)}}/></Field>
- <p role="status">{message}</p>
- {patterns?.length===0&&<p>No saved patterns yet. <a href="/#maker">Make a chart</a>, then choose Save pattern under the preview.</p>}
- {patterns?.map(p=>{const c=p.charts[p.which];return <article key={p.id} className="page-intro"><h3>{p.name}</h3><p>{c.w} × {c.h} stitches · {p.count} ct · Palette {p.which+1} · Saved {new Date(p.updated).toLocaleString()}</p>
- <p><progress value={p.progress} max={100} aria-label="Stitching progress"/> {p.progress}% stitched</p>
- <div className="brushes"><a className="ss-primary" href={'/?pattern='+encodeURIComponent(p.id)+'#maker'}>Continue editing</a><button onClick={()=>backup(p)}>Export backup</button><button onClick={()=>{if(confirm(`Delete “${p.name}” from this browser?`))try{localStorage.removeItem(prefix+p.id);setMessage('Pattern deleted.');refresh()}catch{setMessage(storageError)}}}>Delete</button></div></article>})}
- </Section><Section id="downloads" title="Download history"><p>Last 30 PDF downloads started in this browser. Files are not stored here.</p>{log.length?<><ol>{log.map((v,i)=><li key={i}>{v}</li>)}</ol><div className="brushes"><button onClick={()=>{try{localStorage.removeItem(logKey);refresh()}catch{setMessage(storageError)}}}>Clear history</button></div></>:<p>No downloads recorded.</p>}</Section>
- <Section id="services" title="Accounts and orders"><p>Google sign-in, profiles, cloud storage, orders and subscription management are not available yet. Nothing syncs automatically. The standard chart and thread list are free without an account.</p></Section></>
+export function SavePattern({
+  source,
+  saved,
+  charts,
+  which,
+  count,
+}: {
+  source?: PatternSource;
+  saved?: Saved;
+  charts: Chart[];
+  which: number;
+  count: number;
+}) {
+  const [name, setName] = useState(saved?.name || ""),
+    [progress, setProgress] = useState(String(saved?.progress ?? 0)),
+    [active, setActive] = useState(saved),
+    [message, setMessage] = useState("");
+  useEffect(
+    () => setMessage(""),
+    [charts[0], charts[1], which, name, progress],
+  );
+  const [note, setNote] = useState("");
+  const marks = charts[which].done;
+  const pct = marks
+    ? Math.round((100 * marks.length) / Math.max(1, stats(charts[which]).total))
+    : progress;
+  useEffect(() => {
+    const persist = () => {
+      try {
+        localStorage.setItem(
+          draftKey,
+          JSON.stringify({
+            source,
+            name: name.trim() || "Untitled draft",
+            charts,
+            count,
+            which,
+            progress: integer(+pct, 0, 100) ? +pct : 0,
+            updated: Date.now(),
+          }),
+        );
+        setNote("Draft saved in this browser · Photo excluded");
+      } catch {
+        setNote("Draft unavailable. Export a backup before leaving.");
+      }
+    };
+    if (
+      saved?.id &&
+      saved.charts[0] === charts[0] &&
+      saved.charts[1] === charts[1] &&
+      saved.which === which &&
+      saved.count === count &&
+      saved.name === name &&
+      saved.progress === +pct
+    ) {
+      setNote("Saved project · Photo excluded");
+      return;
+    }
+    let pending = true;
+    const flush = () => {
+      if (pending) {
+        persist();
+        pending = false;
+      }
+    };
+    const timer = setTimeout(flush, 150);
+    window.addEventListener("pagehide", flush);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("pagehide", flush);
+    };
+  }, [charts[0], charts[1], name, which, count, pct, source]);
+  function save(action: "copy" | "update" | "backup") {
+    if (!name.trim() || pct === "" || !integer(+pct, 0, 100)) {
+      setMessage("Enter a name and a whole percentage from 0 to 100.");
+      return;
+    }
+    const p = {
+      source,
+      name: name.trim(),
+      charts,
+      count,
+      which,
+      progress: +pct,
+      updated: Date.now(),
+    };
+    if (action === "backup") {
+      backup(p);
+      return;
+    }
+    try {
+      if (action === "update" && active) {
+        const previous = localStorage.getItem(prefix + active.id);
+        if (!previous || JSON.parse(previous).updated !== active.updated) {
+          setMessage(
+            "This project changed or was deleted. Save as new to keep these edits.",
+          );
+          return;
+        }
+      }
+      const id = store(p, action === "update" ? active?.id : undefined);
+      setActive({ ...p, id });
+      setMessage("Saved on this device.");
+    } catch {
+      setMessage(storageError);
+    }
+  }
+  return (
+    <>
+      <small>{note}</small>
+      <details>
+        <summary>
+          {active?.id ? "Save changes" : "Save pattern"} · On this device
+        </summary>
+        <p>
+          Save both edited charts, the selected palette and your stitching
+          progress in this browser. No photo or undo history. Save again after
+          editing.
+        </p>
+        <Fields columns={2}>
+          <Field htmlFor="pattern-name" label="Pattern name">
+            <input
+              id="pattern-name"
+              maxLength={64}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+            />
+          </Field>
+          <Field htmlFor="progress" label="Stitched (%)">
+            <input
+              id="progress"
+              type="number"
+              min={0}
+              max={100}
+              value={pct}
+              readOnly={!!marks}
+              onChange={(e) => setProgress(e.target.value)}
+            />
+          </Field>
+        </Fields>
+        <div className="brushes">
+          {active?.id && (
+            <button onClick={() => save("update")}>Update pattern</button>
+          )}
+          <button onClick={() => save("copy")}>
+            {active?.id ? "Save as new" : "Save on this device"}
+          </button>
+          <button onClick={() => save("backup")}>Export backup</button>
+        </div>
+        <p role="status">{message}</p>
+        <a href="/my-patterns/">My Patterns</a>
+      </details>
+    </>
+  );
+}
+export function Library() {
+  const [patterns, setPatterns] = useState<Saved[]>(),
+    [log, setLog] = useState<string[]>([]),
+    [message, setMessage] = useState("");
+  function refresh() {
+    try {
+      const items: Saved[] = [];
+      let damaged = false;
+      for (const key of Object.keys(localStorage))
+        if (key.startsWith(prefix))
+          try {
+            items.push(loadPattern(key.slice(prefix.length)));
+          } catch {
+            damaged = true;
+          }
+      setPatterns(items.sort((a, b) => b.updated - a.updated));
+      setLog(downloads());
+      if (damaged)
+        setMessage(
+          "Some saved data could not be read. Import a backup to restore it.",
+        );
+    } catch {
+      setMessage(storageError);
+    }
+  }
+  useEffect(() => {
+    refresh();
+    window.addEventListener("storage", refresh);
+    window.addEventListener("pageshow", refresh);
+    return () => {
+      window.removeEventListener("storage", refresh);
+      window.removeEventListener("pageshow", refresh);
+    };
+  }, []);
+  async function restore(file: File) {
+    let p: Pattern;
+    try {
+      if (file.size > 1500000) throw Error();
+      p = parseBackup(await file.text());
+    } catch {
+      setMessage(
+        "Invalid backup. Choose a JSON backup exported by XStitchTools.",
+      );
+      return;
+    }
+    try {
+      store({ ...p, updated: Date.now() });
+      setMessage("Imported as a new pattern.");
+      refresh();
+    } catch {
+      setMessage(storageError);
+    }
+  }
+  return (
+    <>
+      <Section title="On this device" id="library">
+        <p>
+          Only this browser can see these patterns. Clearing site data removes
+          them. Export a backup before switching browsers or devices. Anyone
+          with the JSON file can open both charts and see your project name and
+          progress.
+        </p>
+        <Field label="Import backup as a new pattern" htmlFor="restore">
+          <input
+            id="restore"
+            type="file"
+            accept=".json"
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              e.target.value = "";
+              if (f) void restore(f);
+            }}
+          />
+        </Field>
+        <p role="status">{message}</p>
+        {patterns?.length === 0 && (
+          <p>
+            No saved patterns yet. <a href="/#maker">Make a chart</a>, then
+            choose Save pattern under the preview.
+          </p>
+        )}
+        {patterns?.map((p) => {
+          const c = p.charts[p.which];
+          return (
+            <article key={p.id} className="page-intro">
+              <h3>{p.name}</h3>
+              <p>
+                {c.w} × {c.h} stitches · {p.count} ct · Palette {p.which + 1} ·
+                Saved {new Date(p.updated).toLocaleString()}
+              </p>
+              <p>
+                <progress
+                  value={p.progress}
+                  max={100}
+                  aria-label="Stitching progress"
+                />{" "}
+                {p.progress}% stitched
+              </p>
+              <div className="brushes">
+                <a
+                  className="ss-primary"
+                  href={"/?pattern=" + encodeURIComponent(p.id) + "#maker"}
+                >
+                  Continue editing
+                </a>
+                <button onClick={() => backup(p)}>Export backup</button>
+                <button
+                  onClick={() => {
+                    if (confirm(`Delete “${p.name}” from this browser?`))
+                      try {
+                        localStorage.removeItem(prefix + p.id);
+                        setMessage("Pattern deleted.");
+                        refresh();
+                      } catch {
+                        setMessage(storageError);
+                      }
+                  }}
+                >
+                  Delete
+                </button>
+              </div>
+            </article>
+          );
+        })}
+      </Section>
+      <Section id="downloads" title="Download history">
+        <p>
+          Last 30 PDF downloads started in this browser. Files are not stored
+          here.
+        </p>
+        {log.length ? (
+          <>
+            <ol>
+              {log.map((v, i) => (
+                <li key={i}>{v}</li>
+              ))}
+            </ol>
+            <div className="brushes">
+              <button
+                onClick={() => {
+                  try {
+                    localStorage.removeItem(logKey);
+                    refresh();
+                  } catch {
+                    setMessage(storageError);
+                  }
+                }}
+              >
+                Clear history
+              </button>
+            </div>
+          </>
+        ) : (
+          <p>No downloads recorded.</p>
+        )}
+      </Section>
+      <Section id="services" title="Accounts and orders">
+        <p>
+          Google sign-in, profiles, cloud storage, orders and subscription
+          management are not available yet. Nothing syncs automatically. The
+          standard chart and thread list are free without an account.
+        </p>
+      </Section>
+    </>
+  );
 }

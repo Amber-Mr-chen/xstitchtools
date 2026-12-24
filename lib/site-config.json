@@ -283,15 +283,15 @@
     {
       "path": "/tools/",
       "contentKey": "tools",
-      "title": "Tools | XStitchTools",
+      "title": "Cross Stitch Fabric & Floss Calculator and DMC Color Match | XStitchTools",
       "description": "Calculate fabric size and match a color to DMC thread before you make a pattern.",
-      "index": false,
+      "index": true,
       "canonical": "/tools/",
       "navLabel": "Tools",
       "role": "tool",
-      "indexPolicy": "noindex",
+      "indexPolicy": "index",
       "publicExposure": true,
-      "lastModified": "2026-12-20"
+      "lastModified": "2026-12-24"
     }
   ],
   "nav": [
