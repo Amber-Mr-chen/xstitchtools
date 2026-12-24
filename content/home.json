@@ -19,7 +19,7 @@
     {
       "id": "example",
       "title": "Size a pet portrait",
-      "body": "Start with a photo you have permission to use. Crop it before choosing the file. For a small portrait, let the face fill most of the frame so details like whiskers stand a chance of showing up.",
+      "body": "Choose a photo you have permission to use. Open Crop & transparency to frame the face. Leave room around the ears and whiskers. You can change the fabric count later without losing edits.",
       "steps": [
         {
           "title": "Frame the ears",
@@ -86,7 +86,7 @@
     },
     {
       "question": "Will a transparent background need thread?",
-      "answer": "Fully transparent cells stay blank. A white background with no transparency can produce white stitches."
+      "answer": "The default cutoff skips cells with opacity up to 8/255. Lower it to 0 to keep faint edges. Opaque white can produce white stitches."
     },
     {
       "question": "Why do both versions use fewer colors than expected?",
@@ -141,7 +141,7 @@
             "name": "Will a transparent background need thread?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "No. Fully transparent cells stay blank. An opaque white background can produce white stitches."
+              "text": "The default cutoff skips cells with opacity up to 8/255. Lower it to 0 to keep faint edges. Opaque white can produce white stitches."
             }
           },
           {

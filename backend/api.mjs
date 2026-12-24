@@ -7,7 +7,7 @@ export async function api(req,env){
   const labels=url.hostname.split('.')
   for(const pair of (req.headers.get('Cookie')||'').split(';')){
    const name=pair.trim().split('=')[0]
-   if(!/^_(?:ga|gid|gat|clck|clsk|(?:ga|gat|gac|gcl)_[a-zA-Z0-9_-]+)$/.test(name))continue
+   if(!/^_(?:ga|gid|gat|clck|clsk|cltk|(?:ga|gat|gac|gcl)_[a-zA-Z0-9_-]+)$/.test(name))continue
    const expired=`${name}=; Path=/; Max-Age=0; SameSite=Lax`
    headers.append('Set-Cookie',expired)
    for(let i=0;i<labels.length-1;i++)headers.append('Set-Cookie',expired+'; Domain='+labels.slice(i).join('.'))

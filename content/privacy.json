@@ -5,6 +5,7 @@
   "heroText": "XStitchTools processes your chart on your device and keeps your project information in your browser. No account is required for free use.",
   "ctas": [],
   "sections": [
+    {"id":"local-draft","title":"Pattern drafts","body":"The latest chart pair, name and progress are automatically stored in this browser. The original photo is excluded. Anyone using this browser profile can open the draft. Discard it on the maker homepage before sharing a device. Export a backup to keep a separate copy."},
     {
       "id": "photo",
       "title": "Photos and settings",
@@ -32,11 +33,11 @@
       "items": [
         {
           "title": "Optional public page statistics",
-          "body": "Accept analytics allows Plausible and Google Analytics 4 (GA4) to count visits on selected public information pages. Google may use cookies. These providers receive network information such as your IP address. We exclude tools, saved projects, forms and private links. We do not send referral URLs, query strings, photos, filenames, project names or contact messages to analytics. Microsoft Clarity session replay is paused."
+          "body": "Accept analytics lets Plausible and Google Analytics 4 (GA4) count visits to the home, pricing and selected public information pages. On the home page we also report successful pattern generation and PDF downloads, marked sample or upload. Providers receive network details such as your IP address, but no original referrer, query, fragment, photos, names, form entries, card details or project IDs. We do not use session replay. Cloudflare may load a separate performance script as part of hosting, independently of this choice."
         },
         {
           "title": "Your choice",
-          "body": "Reject analytics keeps all free features available. We store your choice in this browser until changed or cleared. Open Analytics settings in the footer at any time to change it. Rejecting after acceptance clears this site’s analytics cookies and reloads the page without deleting saved patterns."
+          "body": "Reject analytics keeps all free features available. We store your choice in this browser until changed or cleared. Open Analytics settings in the footer at any time to change it. Rejecting after acceptance clears this site’s analytics cookies and the legacy _cltk session entry, then reloads the page without deleting saved patterns."
         },
         {
           "title": "Retention and deletion",
