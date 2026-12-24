@@ -54,7 +54,7 @@ const base = process.argv[2] || "http://127.0.0.1:8096",
     for (let test of ["tall", "faint", "clear"]) {
       await start();
       await p.setInputFiles(".job input[type=file]", `/tmp/xsaud/${test}.png`);
-      if (test === "tall") await p.click(".xsPhoto [role=alert] button");
+      if (test === "tall") { await p.locator(".xsPhoto [role=alert]").waitFor(); await p.click(".xsPhoto [role=alert] button"); }
       await gen();
       assert(
         (await p.innerText(version)).includes(
