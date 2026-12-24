@@ -53,27 +53,7 @@ const base = process.argv[2] || "http://127.0.0.1:8096",
     };
     for (let test of ["tall", "faint", "clear"]) {
       await start();
-      let file = await p.evaluate((n) => {
-        const canvas = document.createElement("canvas");
-        canvas.width = 100;
-        canvas.height = n === "tall" ? 300 : 75;
-        const ctx = canvas.getContext("2d");
-        ctx.fillStyle =
-          n === "faint"
-            ? "rgba(0,0,0,0.004)"
-            : n === "tall"
-              ? "black"
-              : "transparent";
-        ctx.fillRect(0, 0, 100, 300);
-        ctx.fillStyle = "red";
-        ctx.fillRect(30, 25, 40, 25);
-        return canvas.toDataURL().split(",")[1];
-      }, test);
-      await p.setInputFiles(".job input[type=file]", {
-        name: test + ".png",
-        mimeType: "image/png",
-        buffer: Buffer.from(file, "base64"),
-      });
+      await p.setInputFiles(".job input[type=file]", `/tmp/xsaud/${test}.png`);
       if (test === "tall") await p.click(".xsPhoto [role=alert] button");
       await gen();
       assert(
