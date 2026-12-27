@@ -1,41 +1,39 @@
 {
-  "title": "XStitchTools Refunds and Cancellation | Print Pro",
-  "description": "Find out how to stop a Print Pro renewal, what happens if a paid feature isn't delivered and where to request a refund for a past charge.",
-  "h1": "Refunds and Cancellation",
-  "heroText": "Print Pro is not currently sold. If it opens in the future, use the support form to ask about cancellation or a refund; the policy below explains the intended approach.",
+  "title": "XStitchTools Refund Policy and Cancellation | Print Pro",
+  "description": "Read the formal intended cancellation and refund policy for Print Pro and use the separate request entry when a request is needed.",
+  "h1": "Refund Policy and Cancellation",
+  "heroText": "This is the formal policy page. Print Pro is not currently sold, so no current subscription or paid-print entitlement is being changed. If sales open in the future, this policy will explain the intended approach before sales begin.",
   "ctas": [],
   "sections": [
     {
-      "id": "renewal",
-      "title": "Cancel before renewal",
-      "body": "Print Pro is not currently available for purchase. If it opens in the future, contact [support](/contact/) to ask about stopping a renewal before the next billing date. The page will state the available cancellation process before sales begin."
+      "id": "status",
+      "title": "Current availability",
+      "body": "Print Pro is not currently available for purchase. Standard chart creation and the existing free printing capability remain free. No subscription, pricing, payment configuration or paid-print entitlement is active through this site."
     },
     {
-      "id": "delivery",
-      "title": "Missing paid features",
-      "body": "Print Pro is not currently available for purchase. If it opens in the future and a paid feature is not delivered, contact [support](/contact/) to report what was missing and request the remedy described in the policy."
+      "id": "renewal",
+      "title": "Cancellation before renewal",
+      "body": "If Print Pro opens in the future, contact [support](/contact/) or use the [refund request entry](/refund/) to ask about stopping a renewal before the next billing date. The purchase flow will state the available cancellation process before sales begin."
+    },
+    {
+      "id": "refund",
+      "title": "Refund terms",
+      "body": "If Print Pro goes on sale, a hosted payment provider will handle payments and this site will not see or store card details. Prices and applicable tax will be shown at checkout. Subscriptions will be billed in advance for the period selected and renew until cancelled. You can contact [support](/contact/) at any time to cancel; there will be no further charges and access will continue until the end of the period already paid for. Within 14 days of a charge, you can request a full refund if you have not used the paid allowance that charge covers. A period or allowance already used will not be refunded, except where the law requires it. If a fault of ours keeps a paid feature from working, you can ask for a proportional refund. Nothing here limits rights under the consumer law where you live."
+    },
+    {
+      "id": "request",
+      "title": "Separate request entry",
+      "body": "The [refund request entry](/refund/) is the practical starting point for a refund or cancellation request. It does not replace this formal policy and does not create a current paid product, subscription or entitlement. Include the order number, charge date and a concise description of the problem; never include card numbers or passwords."
+    },
+    {
+      "id": "non-affiliation",
+      "title": "Non-Affiliation",
+      "body": "This site is an independent, unofficial reference and is not affiliated with, sponsored by, or endorsed by any product or trademark holder it describes. All trademarks belong to their respective owners."
     }
   ],
   "schema": {
     "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "BreadcrumbList",
-        "itemListElement": [
-          {
-            "@type": "ListItem",
-            "position": 1,
-            "name": "XStitchTools",
-            "item": "https://site.example/"
-          },
-          {
-            "@type": "ListItem",
-            "position": 2,
-            "name": "Refunds and Cancellation",
-            "item": "https://site.example/refunds/"
-          }
-        ]
-      }
-    ]
+    "@type": "WebPage",
+    "name": "Refund Policy and Cancellation"
   }
 }

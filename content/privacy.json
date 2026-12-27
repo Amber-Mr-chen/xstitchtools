@@ -1,25 +1,45 @@
 {
   "title": "XStitchTools Privacy Policy",
-  "description": "Read how XStitchTools handles photos and local project data, and how to contact the operator.",
+  "description": "Read how XStitchTools handles local drafts, stitch progress, inventory, photos, backups and contact requests.",
   "h1": "XStitchTools Privacy Policy",
-  "heroText": "XStitchTools processes your chart on your device and keeps your project information in your browser. No account is required for free use.",
+  "heroText": "XStitchTools processes pattern work in the browser and keeps local project information on this device. No account is required for free use.",
   "ctas": [],
   "sections": [
-    {"id":"local-draft","title":"Pattern drafts","body":"The latest chart pair, name and progress are automatically stored in this browser. The original photo is excluded. Anyone using this browser profile can open the draft. Discard it on the maker homepage before sharing a device. Export a backup to keep a separate copy."},
+    {
+      "id": "local-draft",
+      "title": "Drafts, manual saves and stitch progress",
+      "body": "The maker automatically saves the current chart pair, project name, selected palette, hand-entered estimate and recorded stitch progress in this browser. The original photo is excluded from the draft. Anyone using this browser profile may be able to open the draft, so discard local work before sharing a device. Automatic draft saving is not a cloud backup; a closed tab or unavailable browser storage can leave unsaved changes unrecoverable.",
+      "items": [
+        {
+          "title": "Manual project saves",
+          "body": "Saving a project stores the edited charts, selected palette and progress on this device. It does not store the original photo or undo history. Save again after editing if you want the saved project to include those edits."
+        },
+        {
+          "title": "Stitch-cell records",
+          "body": "When stitch cells have been marked, the displayed actual progress is calculated from those recorded cells; blank and transparent cells are not counted as stitchable cells. A hand-entered percentage remains an estimate when no specific stitch-cell record exists and is not converted into made-up cell records."
+        }
+      ]
+    },
     {
       "id": "photo",
-      "title": "Photos and settings",
-      "body": "The [pattern maker](/) processes your photo and edits in your browser without uploading them. Project data lasts only for the task unless you save it; a saved print layout stays on your device until replaced or cleared and excludes the photo."
+      "title": "Photos and pattern settings",
+      "body": "The pattern maker processes the photo and chart edits in your browser without uploading the original photo as part of the pattern-making flow. Pattern settings and generated chart data may be kept in browser storage for the current task or saved project. A saved project and its backup exclude the original photo, but chart content, project name, palette and progress can still reveal information about your work."
+    },
+    {
+      "id": "inventory",
+      "title": "Inventory and shopping-list data",
+      "body": "Inventory values, units and shopping-list calculations are handled as project data in the browser. An exported backup or shopping-list file may contain project or inventory information that you choose to download or share. Treat those files as private copies; the site does not provide a cloud inventory account."
+    },
+    {
+      "id": "backup",
+      "title": "Backups and imports",
+      "body": "An exported JSON backup contains chart data, project name, selected palette and progress so it can be imported on another browser or device. It does not contain the original photo. Anyone who obtains the backup can open the included charts and project information. Clearing site data removes local projects and drafts from that browser; keep a backup before switching browsers or clearing storage."
     },
     {
       "id": "accounts",
       "title": "Accounts and payment (not currently enabled)",
       "body": "Free use does not require an account. Sign-in and paid checkout are not currently enabled, so XStitchTools does not collect account or payment details through this site. If sales open later, this notice will be updated before those services begin.",
       "items": [
-        {
-          "title": "Local project data",
-          "body": "Your photo and chart settings are processed in your browser. Project information stays in your browser's local storage until you clear it or replace it."
-        },
         {
           "title": "Future purchases",
           "body": "Paid checkout is not available at launch. If it is enabled later, the hosted payment provider's privacy terms and the updated notice will explain what payment and order information is handled."
@@ -29,36 +49,36 @@
     {
       "id": "measurement",
       "title": "Optional usage statistics",
-      "body": "Separately from optional analytics, we count page views and actions such as starting a pattern, getting a result and exporting a PDF on our own site. These basic counts continue if you reject optional analytics. They do not link actions to a visitor or session. We skip measurement when Global Privacy Control or Do Not Track is on.",
+      "body": "Separately from optional analytics, the site records aggregate page views and actions such as starting a pattern, getting a result and exporting a PDF. These basic counts are not linked to a visitor or session and continue independently of the optional analytics choice. Measurement is skipped when Global Privacy Control or Do Not Track is on.",
       "items": [
         {
           "title": "Optional public page statistics",
-          "body": "Accept analytics lets Plausible and Google Analytics 4 (GA4) count visits to the home, pricing and selected public information pages. On the home page we also report successful pattern generation and PDF downloads, marked sample or upload. Providers receive network details such as your IP address, but no original referrer, query, fragment, photos, names, form entries, card details or project IDs. We do not use session replay. Cloudflare may load a separate performance script as part of hosting, independently of this choice."
+          "body": "Accepting analytics lets Plausible and Google Analytics 4 (GA4) count visits to public pages and selected pattern and PDF events. Providers may receive network details such as an IP address, but the site does not send original photos, chart content, names, form entries, card details or project IDs for these events. The site does not use session replay. Cloudflare may load a separate hosting performance script independently of this choice."
         },
         {
           "title": "Your choice",
-          "body": "Reject analytics keeps all free features available. We store your choice in this browser until changed or cleared. Open Analytics settings in the footer at any time to change it. Rejecting after acceptance clears this site’s analytics cookies and the legacy _cltk session entry, then reloads the page without deleting saved patterns."
+          "body": "Rejecting analytics keeps the free features available. The choice is stored in this browser until changed or cleared. Open Analytics settings in the footer to change it. Rejecting after acceptance clears this site's analytics cookies and the legacy _cltk session entry, then reloads the page without deleting saved patterns."
         },
         {
           "title": "Retention and deletion",
-          "body": "Withdrawal stops future optional measurement, not past counts. Basic counts have no visitor identifier for individual deletion. We have no confirmed retention period for statistics. [Contact support](/contact/) with questions or deletion requests."
+          "body": "Withdrawing consent stops future optional measurement, not past aggregate counts. Basic counts have no visitor identifier for individual deletion, and the site has no confirmed retention period for statistics. [Contact support](/contact/) with questions or deletion requests."
         }
       ]
     },
     {
       "id": "requests",
       "title": "Messages and your rights",
-      "body": "The site stores form messages for the owner to handle your inquiry. [Contact support](/contact/) to request access, correction or deletion of your information, including past messages."
+      "body": "The contact form sends the information you enter to the site owner for handling your inquiry. Do not include passwords, card details or private photos. [Contact support](/contact/) to request access, correction or deletion of information in a message."
     },
     {
       "id": "cookies",
       "title": "Browser storage",
-      "body": "See the [cookie policy](/cookies/) for the browser storage used by the free tool and how to clear it."
+      "body": "See the [cookie policy](/cookies/) for browser storage used by the free tool and how to clear it."
     },
     {
       "id": "your-files",
-      "title": "Your Files",
-      "body": "Processing that runs on your device uploads no file. The site does not send your photo or chart content to a server."
+      "title": "Your files",
+      "body": "The pattern-making flow is intended to process the original photo on your device rather than upload it. Backups and exported files are created only when you choose to download them; they are separate files under your control."
     }
   ],
   "schema": {

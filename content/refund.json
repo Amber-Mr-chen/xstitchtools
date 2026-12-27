@@ -1,25 +1,29 @@
 {
-  "title": "Refund Policy — XStitchTools",
-  "description": "Refund Policy for XStitchTools: data practices, commitments, and how to reach the operator.",
-  "h1": "Refund Policy",
-  "heroText": "Print Pro is not currently sold. If it opens in the future, contact support about a refund; the policy below explains the intended approach.",
+  "title": "XStitchTools Refund Request | Report a Print Pro Charge",
+  "description": "Use the separate refund request entry to prepare a request about a Print Pro charge or cancellation; the formal policy remains on the refunds page.",
+  "h1": "Refund Request",
+  "heroText": "This is the request entry, not the formal policy. Print Pro is not currently sold. Read the [formal refund policy](/refunds/) first, then use the [support form](/contact/) to send the request if you need help with a past or future eligible charge.",
   "ctas": [],
   "sections": [
     {
-      "id": "refund",
-      "title": "Refund",
-      "body": "If Print Pro goes on sale, a hosted payment provider will handle payments. This site will never see or store your card details. Prices and any applicable tax will be shown at checkout. Subscriptions will be billed in advance for the period you choose and renew until you cancel. You can contact [support](/contact/) at any time to cancel. There will be no further charges, and access will continue until the end of the period already paid for. Within 14 days of a charge, you can contact support for a full refund if you have not used the paid allowance that charge covers. A period or allowance already used will not be refunded, except where the law requires it. If a fault of ours keeps a paid feature from working, you can ask for a proportional refund. Nothing here limits your rights under the consumer law of where you live."
+      "id": "request",
+      "title": "Prepare a request",
+      "body": "Include the order number, charge date and a short description of the missing feature, cancellation issue or other problem. Do not include card numbers, passwords or private photos. The support form is the available submission route: [contact XStitchTools support](/contact/)."
     },
     {
-      "id": "non-affiliation",
-      "title": "Non-Affiliation",
-      "body": "This site is an independent, unofficial reference and is not affiliated with, sponsored by, or endorsed by any product or trademark holder it describes. All trademarks belong to their respective owners."
+      "id": "policy",
+      "title": "Read the formal policy",
+      "body": "The [formal refund policy and cancellation page](/refunds/) states the intended refund window, unused-allowance condition, cancellation treatment and proportional remedy for a paid feature fault. This request entry does not change those terms, subscription rules, pricing or printing rights."
+    },
+    {
+      "id": "availability",
+      "title": "Current availability",
+      "body": "Print Pro is not currently sold and no current subscription or paid-print order process is active. Existing free chart and printing functionality is unchanged."
     }
   ],
   "schema": {
     "@context": "https://schema.org",
     "@type": "WebPage",
-    "name": "Refund Policy",
-    "dateModified": "2026-12-20"
+    "name": "Refund Request"
   }
 }
