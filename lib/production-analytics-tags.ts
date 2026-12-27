@@ -77,7 +77,9 @@ function loadClarity(): void {
 
   if (!window.clarity) {
     const queue: unknown[][] = [];
-    const clarity = ((...args: unknown[]) => queue.push(args)) as typeof window.clarity;
+    const clarity: NonNullable<Window["clarity"]> = (...args: unknown[]) => {
+      queue.push(args);
+    };
     clarity.q = queue;
     window.clarity = clarity;
   }
