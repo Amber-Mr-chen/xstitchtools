@@ -1,0 +1,16 @@
+{
+  "width": 83,
+  "height": 103,
+  "pageWidth": 40,
+  "pageHeight": 50,
+  "palette": [0, 1, 2, 3, 4, 5],
+  "rows": [
+    { "repeat": 1, "runs": [{ "id": 0, "count": 11 }, { "id": 1, "count": 17 }, { "id": 2, "count": 19 }, { "id": 3, "count": 23 }, { "id": 4, "count": 13 }] },
+    { "repeat": 48, "runs": [{ "id": 0, "count": 7 }, { "id": 2, "count": 18 }, { "id": 1, "count": 9 }, { "id": 4, "count": 21 }, { "id": 3, "count": 28 }] },
+    { "repeat": 1, "runs": [{ "id": 5, "count": 83 }] },
+    { "repeat": 1, "runs": [{ "id": 3, "count": 40 }, { "id": 0, "count": 1 }, { "id": 1, "count": 42 }] },
+    { "repeat": 49, "runs": [{ "id": 4, "count": 16 }, { "id": 2, "count": 27 }, { "id": 5, "count": 8 }, { "id": 0, "count": 32 }] },
+    { "repeat": 1, "runs": [{ "id": 1, "count": 82 }, { "id": 5, "count": 1 }] },
+    { "repeat": 1, "runs": [{ "id": 2, "count": 83 }] }
+  ]
+}

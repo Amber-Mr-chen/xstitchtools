@@ -2,10 +2,17 @@ import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 import { stats, threads, type Chart } from "./chart";
 import type { uiStringsFor } from "./ui-strings";
 
+export type SymbolPdfMode = "standard" | "large" | "high-contrast";
+
+export type SymbolPdfOptions = {
+  mode?: SymbolPdfMode;
+};
+
 export async function symbolPdf(
   chart: Chart,
   count: number,
   s: ReturnType<typeof uiStringsFor>,
+  options: SymbolPdfOptions = {},
 ) {
   const doc = await PDFDocument.create(),
     font = await doc.embedFont(StandardFonts.Helvetica),
@@ -14,6 +21,9 @@ export async function symbolPdf(
     { ids, counts, total } = stats(chart);
   const symbols =
     "ABCDEFGHJKLMNPQRSTUVWXYZ23456789@#$%&*+?=<>{}[]/abcdefghijklmnopqrstuvwxyz";
+  const mode = options.mode ?? "standard";
+  const largeSymbols = mode === "large";
+  const highContrast = mode === "high-contrast";
   const symbol = (id: number) => symbols[ids.indexOf(id)];
   if (ids.length > symbols.length) throw Error("palette");
   function sheet(title: string) {
@@ -42,11 +52,11 @@ export async function symbolPdf(
         y: y - 3,
         width: 26,
         height: 16,
-        color: rgb(r, g, b),
+        color: highContrast ? rgb(1, 1, 1) : rgb(r, g, b),
         borderWidth: 0.4,
         borderColor: rgb(0.35, 0.35, 0.35),
       });
-      page.drawText(symbol(id), { x: 79, y, font: mono, size: 14 });
+      page.drawText(symbol(id), { x: 79, y, font: mono, size: largeSymbols ? 16 : 14, color: highContrast ? rgb(0, 0, 0) : undefined });
       page.drawText(`DMC ${t.code}     ${t.name}`, { x: 110, y, size: 11 });
       page.drawText(`${counts.get(id)} ${s.stitches}`, { x: 451, y, size: 11 });
     });
@@ -73,7 +83,9 @@ export async function symbolPdf(
             y: Y,
             width: 20,
             height: 12,
-            color: active ? rgb(0.1, 0.1, 0.1) : rgb(0.94, 0.94, 0.94),
+            color: highContrast
+              ? (active ? rgb(0, 0, 0) : rgb(1, 1, 1))
+              : active ? rgb(0.1, 0.1, 0.1) : rgb(0.94, 0.94, 0.94),
             borderColor: rgb(0.35, 0.35, 0.35),
             borderWidth: 0.5,
           });
@@ -119,7 +131,8 @@ export async function symbolPdf(
               x: X(x) + 3,
               y: Y(y) - 9.7,
               font: mono,
-              size: 11,
+              size: largeSymbols ? 14 : 11,
+              color: highContrast ? rgb(0, 0, 0) : undefined,
             });
         }
       }
