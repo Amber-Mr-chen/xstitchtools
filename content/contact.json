@@ -1,24 +1,29 @@
 {
   "title": "Contact XStitchTools Support",
-  "description": "Report a chart error, suggest a print feature or ask about a charge or data deletion through the XStitchTools support form.",
+  "description": "Report a chart error, suggest a print feature, ask about a charge or request help with local data through the XStitchTools support form.",
   "h1": "Contact XStitchTools Support",
-  "heroText": "Use this form to write to the site owner. Leave out passwords, card details and private photos.",
+  "heroText": "Use this form to write to the site owner. Leave out passwords, card details and private photos. The form is the available contact route; no additional mailbox is displayed until official-domain receipt has been confirmed.",
   "ctas": [],
   "sections": [
     {
       "id": "chart",
       "title": "Chart errors and suggestions",
-      "body": "For a [pattern maker](/) error, include the image dimensions, stitch width, color limits, affected square and the result you expected instead. For a feature request, describe the step you couldn't finish."
+      "body": "For a [pattern maker](/) error, include the image dimensions, stitch width, color limits, affected square and the result you expected instead. For a feature request, describe the step you could not finish. Do not attach or paste a private photo unless it is necessary and you are comfortable sharing it through the form."
     },
     {
-      "id": "account",
-      "title": "Billing and privacy",
-      "body": "For [refunds](/refunds/) or billing questions, include your order number and charge date. For a [privacy request](/privacy/), identify your account and the records you want to access, correct or delete."
+      "id": "refunds",
+      "title": "Refunds, cancellation and billing",
+      "body": "Read the [formal refund policy](/refunds/) for the intended cancellation and refund terms. Use the [refund request entry](/refund/) to prepare a request, or use this support form with your order number, charge date and a short description of the issue. Print Pro is not currently sold, so no current paid order or subscription process is being changed by these pages."
+    },
+    {
+      "id": "privacy",
+      "title": "Privacy and local data",
+      "body": "Read the [privacy policy](/privacy/) for the current explanation of drafts, manual saves, stitch-cell records, inventory, browser storage, photos and backups. To ask about a submitted message or another data request, identify the records you want to access, correct or delete."
     },
     {
       "id": "scope",
-      "title": "Lost work",
-      "body": "Support can't recover an unsaved chart from a closed browser tab."
+      "title": "Lost local work",
+      "body": "Support cannot recover an unsaved chart from a closed browser tab or unavailable browser storage. Export a backup before clearing site data or moving to another device."
     }
   ],
   "schema": {
