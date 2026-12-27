@@ -42,8 +42,11 @@ export const SANCTIONED_SCRIPT_URL_PREFIXES = Object.freeze([
 // When in doubt a host goes ON this list — data reporting must never be
 // impaired by CSP.
 export const CSP_EXTRA_SCRIPT_HOSTS = Object.freeze([
+  // Production analytics script, beacon, and reporting origins.
+  "https://www.googletagmanager.com",
   "https://*.google-analytics.com",
   "https://www.google-analytics.com",
+  "https://region1.google-analytics.com",
   "https://*.googletagmanager.com",
   "https://*.googlesyndication.com",
   "https://*.doubleclick.net",
@@ -52,6 +55,10 @@ export const CSP_EXTRA_SCRIPT_HOSTS = Object.freeze([
   "https://*.adtrafficquality.google",
   "https://fundingchoicesmessages.google.com",
   "https://*.clarity.ms",
+  "https://www.clarity.ms",
+  "https://scripts.clarity.ms",
+  "https://c.clarity.ms",
+  "https://e.clarity.ms",
   // Cloudflare Web Analytics' beacon (the owner's analyticsTags.cloudflare).
   "https://static.cloudflareinsights.com",
   "https://plausible.shipsolo.io",
