@@ -2,6 +2,7 @@
 import type { PatternSource } from "../Analytics";
 import { useState, useEffect } from "react";
 import { stats, threads, type Chart } from "@/lib/chart";
+import { stitchProgress, normalizeDone } from "@/lib/stitch-progress";
 import { Field, Fields, Section } from "../Layout";
 
 const prefix = "xstitch:pattern:1:",
@@ -50,7 +51,12 @@ function validate(p: Pattern): Pattern {
         !done.every((i) => integer(i, 0, cells.length - 1) && cells[i] >= 0))
     )
       throw Error();
-    return { w, h, cells, done: done ? Array.from(new Set(done)) : undefined };
+    return normalizeDone({
+      w,
+      h,
+      cells,
+      done: done === undefined ? undefined : Array.from(new Set(done)),
+    });
   });
   if (charts[0].w !== charts[1].w || charts[0].h !== charts[1].h) throw Error();
   return {
@@ -151,9 +157,8 @@ export function SavePattern({
   );
   const [note, setNote] = useState("");
   const marks = charts[which].done;
-  const pct = marks
-    ? Math.round((100 * marks.length) / Math.max(1, stats(charts[which]).total))
-    : progress;
+  const actual = stitchProgress(charts[which]);
+  const pct = actual.hasRecord ? actual.percent : progress;
   useEffect(() => {
     const persist = () => {
       try {
@@ -256,14 +261,14 @@ export function SavePattern({
               onChange={(e) => setName(e.target.value)}
             />
           </Field>
-          <Field htmlFor="progress" label="Stitched (%)">
+          <Field htmlFor="progress" label={actual.hasRecord ? "Actual stitched (%)" : "Estimated progress (%)"}>
             <input
               id="progress"
               type="number"
               min={0}
               max={100}
               value={pct}
-              readOnly={!!marks}
+              readOnly={actual.hasRecord}
               onChange={(e) => setProgress(e.target.value)}
             />
           </Field>
@@ -278,6 +283,13 @@ export function SavePattern({
           <button onClick={() => save("backup")}>Export backup</button>
         </div>
         <p role="status">{message}</p>
+        {actual.hasRecord ? (
+          <p>
+            Actual stitch-cell record: {actual.completed} completed, {actual.remaining} remaining, {actual.percent}%.
+          </p>
+        ) : (
+          <p>No specific stitch-cell record; this is a hand-entered estimate.</p>
+        )}
         <a href="/my-patterns/">My Patterns</a>
       </details>
     </>
@@ -366,6 +378,8 @@ export function Library() {
         )}
         {patterns?.map((p) => {
           const c = p.charts[p.which];
+          const actual = stitchProgress(c);
+          const displayed = actual.hasRecord ? actual.percent : p.progress;
           return (
             <article key={p.id} className="page-intro">
               <h3>{p.name}</h3>
@@ -375,11 +389,16 @@ export function Library() {
               </p>
               <p>
                 <progress
-                  value={p.progress}
+                  value={displayed}
                   max={100}
-                  aria-label="Stitching progress"
+                  aria-label={actual.hasRecord ? "Actual stitching progress" : "Estimated stitching progress"}
                 />{" "}
-                {p.progress}% stitched
+                {displayed}% {actual.hasRecord ? "actual stitching progress" : "estimated progress"}
+              </p>
+              <p>
+                {actual.hasRecord
+                  ? `${actual.completed} completed · ${actual.remaining} remaining stitch cells`
+                  : "No specific stitch-cell record; estimate only."}
               </p>
               <div className="brushes">
                 <a
