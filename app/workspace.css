@@ -1,0 +1,621 @@
+/* Keep the maker on one paper surface. */
+body[data-composition] header.top {
+  background: #faf9f6 !important;
+  border-bottom: 1px solid #e6e5df;
+  box-shadow: none;
+}
+.top nav a {
+  font-size: 15px;
+  text-decoration: none;
+  font-weight: 500;
+  color: #526058;
+}
+.top nav a[aria-current="page"] {
+  color: #164c3a;
+  font-weight: 700;
+}
+body[data-composition] footer {
+  background: #f1f0eb !important;
+  font-size: 14px;
+}
+footer .groups {
+  gap: 24px 64px;
+}
+footer .groups a {
+  font-size: 14px;
+  min-height: 32px;
+  text-decoration: none;
+}
+footer a:hover,
+.top a:hover {
+  text-decoration: underline;
+}
+#main:has(.home-tool) > .ss-container {
+  width: min(1120px, 100% - 72px);
+  max-width: 1120px;
+  padding-inline: 0;
+  margin-inline: auto;
+}
+#main .home-tool {
+  text-align: left;
+  padding: 44px 0;
+}
+#main .home-tool :is(.ss-tool, .job, .comparison) {
+  background: transparent;
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+  border-radius: 0;
+  text-align: left;
+  margin: 0;
+  min-width: 0;
+}
+#main .home-tool .job {
+  gap: 0;
+  justify-items: stretch;
+}
+#main .home-tool .job .ss-primary {
+  width: 100%;
+}
+#main .studioStart .job > small {
+  order: 1;
+  margin: 0 0 12px;
+  text-align: center;
+}
+#main .studioStart .job > details {
+  order: 2;
+}
+#main > .ss-container:has(.home-tool) > :is(.tutorial, .stock) {
+  border: 0;
+  border-top: 1px solid #e0e2db;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  padding: 0;
+  margin: 0;
+}
+#main > .ss-container:has(.home-tool) > .stock > summary {
+  font-size: 17px;
+  font-weight: 550;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  text-decoration: none;
+  padding: 13px 0;
+  line-height: 1.4;
+  text-align: left;
+  gap: 12px;
+  color: #304c40;
+  list-style: none;
+  min-height: 62px;
+}
+#main > .ss-container:has(.home-tool) > .stock > summary:after {
+  content: "+";
+  font: 400 20px/1 system-ui;
+  color: #62796e;
+}
+#main > .ss-container:has(.home-tool) > .stock[open] > summary:after {
+  content: "−";
+}
+#main > .ss-container:has(.home-tool) > p.ss-container {
+  font-size: 14px;
+  color: #647069;
+  margin: 22px 0 0;
+  width: 100%;
+  text-align: left;
+}
+#main .studioStart .job > details[hidden] {
+  display: none;
+}
+#main .home-tool .loupe > .brushes:nth-child(2) label {
+  display: flex;
+  align-items: center;
+  flex: 0 1 auto;
+  gap: 8px;
+  white-space: nowrap;
+}
+#main .home-tool .loupe > .brushes:nth-child(2) select {
+  width: auto;
+  max-width: 145px;
+}
+#main .studioWork .comparison .loupe .brushes:first-child button {
+  border: 0;
+  background: #f1f0eb;
+}
+#main .studioWork .comparison .versions button span:last-child {
+  font-variant-numeric: tabular-nums;
+}
+#main .studioStart {
+  display: grid;
+  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+  column-gap: clamp(36px, 6vw, 92px);
+  align-items: start;
+  padding-block: clamp(48px, 5.6vw, 88px);
+}
+#main .studioStart > * {
+  grid-column: 1;
+  min-width: 0;
+}
+#main .home-tool h1 {
+  margin: 0 0 24px;
+  text-align: left;
+  font-size: clamp(30px, 3vw, 40px) !important;
+  letter-spacing: -0.03em;
+  max-width: none;
+}
+#main .studioStart h1 {
+  font-size: clamp(36px, 3.55vw, 52px) !important;
+  line-height: 1.09 !important;
+  margin: 0 0 18px;
+  font-weight: 400;
+  text-wrap: pretty;
+}
+#main .studioStart h1 span {
+  color: #387158;
+  display: block;
+}
+#main .studioStart .xsIntro {
+  font-size: 17px;
+  line-height: 1.6;
+  text-align: left;
+  text-wrap: pretty;
+  margin: 0 0 24px;
+  color: #58665f;
+}
+#main .studioStart .live-sample {
+  grid-column: 2;
+  grid-row: 1/6;
+  width: 100%;
+  margin: 4px 0 0;
+  padding: 0;
+  background: none;
+  text-align: left;
+  min-width: 0;
+}
+#main .proof {
+  aspect-ratio: 100/67;
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px;
+  background: #ece9e1;
+  isolation: isolate;
+}
+#main .proof :is(canvas, img, input) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  object-fit: cover;
+  display: block;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+}
+#main .proof input {
+  appearance: none;
+  opacity: 0;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+#main .proof:focus-within {
+  outline: 3px solid #be6029;
+  outline-offset: 3px;
+}
+.splitLine {
+  position: absolute;
+  inset-block: 0;
+  width: 2px;
+  background: #fff;
+  box-shadow: 0 0 6px #0003;
+}
+.splitLine b {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: #fff;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  color: #244736;
+  font: 600 23px/1 system-ui;
+  white-space: nowrap;
+  box-shadow: 0 3px 16px #2e21152b;
+}
+#main .live-sample figcaption {
+  padding: 0;
+  margin: 14px 0 0;
+  text-align: left;
+}
+.sampleChoices,
+.sampleInfo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 16px;
+  font-weight: 650;
+}
+.sampleInfo {
+  color: #606e65;
+  font-size: 13px;
+  font-weight: 400;
+  margin-top: 8px;
+}
+.sampleInfo a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+.sampleChoices > div {
+  background: #edece6;
+  border-radius: 20px;
+  padding: 3px;
+  display: flex;
+}
+#main .sampleChoices button {
+  font-size: 13px;
+  min-height: 32px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 18px;
+  color: #44554d;
+  background: none;
+  font-weight: 600;
+}
+#main .sampleChoices button[aria-pressed="true"] {
+  background: white !important;
+  color: #163d30 !important;
+  box-shadow: 0 1px 5px #1f382519;
+}
+#main .studioStart .photo-drop {
+  padding: 22px 12px;
+  gap: 10px;
+  border: 1.5px dashed #98aa9c;
+  background: #f3f5ef;
+  min-height: 0;
+}
+#main .studioStart .photo-drop[data-over] {
+  background: #dfeddf;
+  border-color: #1b5441;
+}
+#main .studioStart .photo-drop strong {
+  font:
+    500 15px/1.4 "DM Sans Variable",
+    sans-serif;
+  color: #506156;
+}
+#main .home-tool .ss-file {
+  font-size: 16px;
+  font-weight: 600;
+  min-height: 46px;
+  padding: 10px 24px;
+  background: #20583f;
+  color: white;
+  border: 0;
+  border-radius: 10px;
+}
+#main .studioStart .job > .sample {
+  justify-self: center;
+  color: #26553f;
+  font-size: 15px;
+  padding: 6px 12px;
+  margin: 6px 0;
+  text-decoration-thickness: 1px;
+}
+#main .job > small {
+  font-size: 13px;
+  line-height: 1.5;
+  color: #68756e;
+  margin-top: 14px;
+  text-align: left;
+}
+#main .home-tool summary,
+#main .tutorial > summary {
+  font-size: 15px;
+  font-weight: 550;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  text-decoration: none;
+  padding: 13px 0;
+  line-height: 1.4;
+  text-align: left;
+  gap: 12px;
+  color: #304c40;
+  list-style: none;
+}
+#main summary::-webkit-details-marker {
+  display: none;
+}
+#main :is(.home-tool, .tutorial) summary:after {
+  content: "+";
+  font: 400 20px/1 system-ui;
+  color: #62796e;
+}
+#main :is(.home-tool, .tutorial) details[open] > summary:after,
+#main .tutorial[open] > summary:after {
+  content: "−";
+}
+#main .job > details,
+#main .comparison details,
+#main .tutorial {
+  background: none;
+  border: 0;
+  border-top: 1px solid #e0e2db;
+  border-radius: 0;
+  box-shadow: none;
+  margin: 0;
+  padding: 0;
+}
+#main .home-tool details[open] {
+  padding-bottom: 14px;
+}
+#main .home-tool details[open] > summary {
+  color: #1b6444;
+}
+#main .tutorial > summary {
+  min-height: 62px;
+  font-size: 17px;
+}
+#main .studioSetup {
+  max-width: 640px;
+  margin: auto;
+}
+#main .home-tool:not(.studioStart) .photo-drop {
+  background: #fff;
+  border: 1px solid #dde2db;
+  gap: 10px;
+  display: flex;
+  flex-flow: row wrap;
+  padding: 14px;
+  margin-bottom: 16px;
+  justify-content: flex-start;
+}
+#main .home-tool:not(.studioStart) .photo-drop strong {
+  font-size: 15px;
+  flex: 1;
+  min-width: 86px;
+}
+#main .home-tool:not(.studioStart) .photo-drop img {
+  border-radius: 8px;
+}
+#main .home-tool:not(.studioStart) .ss-file {
+  font-size: 14px;
+  min-height: 40px;
+  background: #ecf2ea;
+  color: #174f39;
+  padding: 9px 14px;
+}
+#main .job .setup,
+#main .job .useStock,
+#main .job .xsPhoto {
+  margin: 0 0 12px;
+}
+#main .job .xsPhoto {
+  background: transparent;
+  padding: 0;
+}
+#main .job .xsPhoto b {
+  font-weight: 500;
+  color: #627166;
+}
+#main .job .xsPhoto details {
+  margin: 10px 0 -12px;
+  border-top: 1px solid #e0e2db;
+}
+#main .job .ss-primary {
+  margin-top: 16px;
+}
+#main .job h2 {
+  font:
+    650 18px/1.3 "DM Sans Variable",
+    sans-serif !important;
+  margin: 0 0 16px;
+}
+#main .studioWork .ss-tool-body {
+  display: grid;
+  grid-template-columns: minmax(280px, 31%) minmax(0, 1fr);
+  gap: clamp(30px, 4.5vw, 68px);
+}
+#main .studioWork .ss-tool-part:has(.job) {
+  border-right: 1px solid #dfe1da;
+  padding-right: 24px;
+}
+#main .studioWork .comparison {
+  scroll-margin: 20px;
+}
+#main .comparison .versions {
+  gap: 12px;
+}
+#main .comparison .versions button {
+  background: transparent;
+  border: 1px solid #d8ded8;
+  align-items: flex-start;
+  color: #526259;
+  padding: 12px 16px;
+  gap: 7px;
+  line-height: 1.3;
+  font-size: 13px;
+  font-weight: 450;
+}
+#main .comparison .versions strong {
+  font-size: 15px;
+  font-weight: 650;
+  color: #213e30;
+}
+#main .comparison .versions button[aria-checked="true"] {
+  border-color: #33654d;
+  box-shadow: inset 0 0 0 1px #33654d;
+  background: #f1f5ee;
+}
+.paletteStrip {
+  display: flex;
+  width: 100%;
+  max-width: 190px;
+  height: 8px;
+  border-radius: 5px;
+  overflow: hidden;
+}
+.paletteStrip i {
+  flex: 1;
+}
+#main .comparison .loupe:not(.expanded) {
+  background: none;
+  margin: 16px 0 0;
+}
+#main .loupe > .brushes:first-child {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) repeat(3, 44px) auto;
+  gap: 3px;
+  align-items: center;
+  margin: 0;
+}
+#main .loupe > .brushes:first-child button,
+#main .loupe > .brushes:first-child select,
+#main .loupe > .brushes:nth-child(2) select {
+  font-size: 14px;
+  font-weight: 550;
+  border: 0;
+  background: transparent;
+  color: #224c39;
+  min-height: 42px;
+  padding: 6px;
+}
+#main .loupe > .brushes:first-child select {
+  max-width: 210px;
+  width: 100%;
+  padding-left: 0;
+}
+#main .loupe > .brushes:nth-child(2) {
+  margin: 0;
+  font-size: 14px;
+  color: #59685f;
+}
+#main .loupe > .brushes:nth-child(2) label {
+  padding: 0;
+}
+#main .loupe > .brushes:nth-child(2) input {
+  min-width: 92px;
+  width: 35%;
+  accent-color: #246348;
+}
+#main .loupe .lens {
+  border-radius: 12px;
+  margin: 6px 0 10px;
+  max-height: 65vh;
+}
+#main .expanded .lens {
+  margin-inline: auto;
+  max-height: 72dvh;
+}
+#main .loupe small {
+  font-size: 13px;
+  color: #55685d;
+}
+#main .comparison p {
+  font-size: 15px;
+  line-height: 1.55;
+}
+#main .comparison .brushes button:not(.ss-primary, [aria-pressed="true"]) {
+  border: 1px solid #d2dcd4;
+  background: transparent;
+  color: #2c503e;
+  font-weight: 550;
+}
+#main .comparison > .brushes {
+  margin: 16px 0;
+}
+#main .comparison > .brushes button {
+  flex: auto;
+  font-size: 15px;
+  padding-inline: 10px;
+}
+#main .studioWork > p {
+  text-align: center;
+  font-size: 14px;
+  margin-top: 28px;
+}
+@media (max-width: 900px) {
+  #main:has(.home-tool) > .ss-container {
+    width: min(100%, 650px);
+  }
+  #main .studioStart h1 span {
+    display: inline;
+  }
+  #main > .ss-container:has(.home-tool) > .stock > summary {
+    min-height: 52px;
+    font-size: 15px;
+  }
+  #main .studioStart .job > details {
+    order: 2;
+  }
+  #main .home-tool .studioStart .job > small {
+    font-size: 12px;
+  }
+  #main .studioStart,
+  #main .studioWork .ss-tool-body {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  #main .studioStart .live-sample {
+    order: 6;
+    margin-top: 28px;
+  }
+  #main .home-tool {
+    padding-block: 30px;
+  }
+  #main .studioStart h1 {
+    font-size: clamp(32px, 8.5vw, 44px) !important;
+    max-width: 21ch;
+    margin-bottom: 12px;
+  }
+  #main .studioStart .xsIntro {
+    font-size: 16px;
+    line-height: 1.5;
+    margin: 0 0 18px;
+  }
+  #main .studioWork .ss-tool-part:has(.job) {
+    order: 2;
+    border: 0;
+    border-top: 1px solid #ddd;
+    padding: 22px 0 0;
+  }
+  #main .studioWork .ss-tool-body {
+    gap: 24px;
+  }
+  #main .studioWork h1 {
+    margin-bottom: 18px;
+  }
+  #main .comparison .versions button {
+    padding: 10px;
+    gap: 6px;
+    font-size: 12px;
+  }
+  #main .comparison .versions strong {
+    font-size: 14px;
+  }
+  #main .loupe > .brushes:first-child {
+    grid-template-columns: minmax(0, 1fr) repeat(3, 36px) auto;
+  }
+  #main .loupe > .brushes:first-child button,
+  #main .loupe > .brushes:first-child select {
+    padding-inline: 3px;
+    font-size: 13px;
+  }
+  #main .home-tool .ss-tool-part {
+    width: 100%;
+  }
+  #main .sampleChoices button {
+    padding-inline: 8px;
+  }
+  #main .tutorial > summary {
+    min-height: 52px;
+    font-size: 15px;
+  }
+}

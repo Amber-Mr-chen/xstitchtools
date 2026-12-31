@@ -369,22 +369,17 @@ export function Comparison({
                   setBrush(-2);
                 }}
               >
-                <span>
-                  {a.isolated < stats(hist[1 - i].current).isolated
-                    ? "Fewer isolated stitches"
-                    : a.ids.length > stats(hist[1 - i].current).ids.length
-                      ? "More shades"
-                      : "Palette " + (i + 1)}
-                </span>
                 <strong>
-                  {i + 1}: {a.ids.length}{" "}
+                  Palette {i + 1} · {a.ids.length}{" "}
                   {a.ids.length === 1 ? "color" : s.colors}
                 </strong>
-                <span>
-                  {a.total} {s.stitches}
+                <span className="paletteStrip" aria-hidden>
+                  {a.ids.slice(0, 8).map((id) => (
+                    <i key={id} style={{ background: threads[id].hex }} />
+                  ))}
                 </span>
                 <span>
-                  {a.isolated} {s.isolated}
+                  {a.total} {s.stitches} · {a.isolated} isolated
                 </span>
               </button>
             );
@@ -827,13 +822,17 @@ export function Comparison({
           {cells.every((id, i) => id === alt.cells[i])
             ? "Both palettes match. Edit either copy independently."
             : delta
-              ? `Palette ${delta > 0 ? which + 1 : 2 - which} has ${Math.abs(delta)} fewer isolated ${Math.abs(delta) === 1 ? "stitch" : "stitches"}. An isolated stitch has no same-color neighbor touching its sides or corners within the chart. Fewer scattered stitches can mean fewer thread changes. Compare small details like eye highlights before choosing.`
+              ? `Palette ${delta > 0 ? which + 1 : 2 - which} has ${Math.abs(delta)} fewer isolated ${Math.abs(delta) === 1 ? "stitch" : "stitches"}. Check small details before choosing.`
               : "Both versions have the same number of isolated stitches."}
         </p>
       )}
       {!locked && !!info.isolated && (
         <details className="xsClean">
           <summary>Clean up isolated stitches</summary>
+          <p>
+            An isolated stitch has no matching color in the eight squares around
+            it. Reducing these stitches can save thread changes.
+          </p>
           <label>
             Strength{" "}
             <select value={strength} onChange={(e) => level(+e.target.value)}>

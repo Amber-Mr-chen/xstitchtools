@@ -277,23 +277,29 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
         <Container>
           <section
             id="tool"
-            className="home-tool"
+            className={`home-tool ${charts ? "studioWork" : file ? "studioSetup" : "studioStart"}`}
             data-capability="stitch-pair"
             data-operation="stitch-pair"
             data-state={state}
           >
             <h1>
-              {charts
-                ? "Your stitch studio"
-                : "Turn a photo into a cross stitch pattern"}
+              {charts ? (
+                "Your pattern"
+              ) : file ? (
+                "Set up your pattern"
+              ) : (
+                <>
+                  Photo to <span>cross stitch</span>
+                </>
+              )}
             </h1>
             {!charts && !file && (
               <p className="xsIntro">
-                Compare two thread palettes, see what to buy and download a free
-                printable PDF. No sign-in needed. Your photo stays on this
-                device.
+                Make a printable pattern with a DMC thread list. Free, with no
+                sign-in. Your photo stays on this device.
               </p>
             )}
+            {!charts && !file && <LiveSample s={s} />}
             {!charts && draft && (
               <div className="xsResume">
                 <button onClick={reopen}>Resume last draft</button>
@@ -316,6 +322,7 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
               error={error ? "image_error" : undefined}
               input={
                 <div className="job">
+                  {charts && <h2>Pattern settings</h2>}
                   <div
                     onDragOver={(e) => {
                       e.preventDefault();
@@ -457,7 +464,7 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
                       </small>
                     </div>
                   )}
-                  <MyFloss stock={inventory} />
+                  {(file || charts) && <MyFloss stock={inventory} />}
                   {file && (
                     <label className="useStock">
                       <input
@@ -482,9 +489,7 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
                       photo to generate a new pair.
                     </p>
                   )}
-                  <div hidden={!!file || !!charts}>
-                    <LiveSample s={s} />
-                  </div>
+
                   {file && thumbnail && size[0] > 0 && (
                     <div className="xsPhoto">
                       <b>
@@ -567,7 +572,7 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
                       </details>
                     </div>
                   )}
-                  <details ref={options}>
+                  <details hidden={!file && !charts} ref={options}>
                     <summary>{s.more}</summary>
                     <Fields columns={2}>
                       {(["width", "first", "second", "count"] as const).map(
@@ -648,6 +653,7 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
               </p>
             )}
           </section>
+          {!file && !charts && <MyFloss stock={inventory} />}
           <details className="tutorial">
             <summary>Photo tips, printing help &amp; FAQs</summary>
             {content.sections.map((section: any, index) => {
@@ -689,7 +695,12 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
               );
             })}
           </details>
-          {!charts && <GuideLinks />}
+          {!charts && (
+            <details className="tutorial">
+              <summary>Calculators &amp; more tools</summary>
+              <GuideLinks />
+            </details>
+          )}
           {route.lastModified && (
             <p className="ss-container">
               <small>
