@@ -3,6 +3,7 @@ import { successEvent, type PatternSource } from "../Analytics";
 import { rich } from "./PageParts";
 import LiveSample from "./LiveSample";
 import { Samples } from "./Samples";
+import { FabricPreview, PrintPreview, PhotoMark } from "./MakerSections";
 import React, { useEffect, useRef, useState } from "react";
 import type { NativeRouteProps } from "./registry";
 import { SiteHeader, SiteFooter } from "../site/SiteChrome";
@@ -182,8 +183,53 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
       : charts
         ? "success"
         : "idle";
+  const pending = useRef<File | null>(null);
+  // Sample without smoothing so a hard-edged logo doesn't acquire extra shades.
+  function flatArtwork(img: HTMLImageElement) {
+    const c = document.createElement("canvas");
+    c.width = c.height = 64;
+    const ctx = c.getContext("2d");
+    if (!ctx) return false;
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(img, 0, 0, 64, 64);
+    const data = ctx.getImageData(0, 0, 64, 64).data;
+    const shades = new Set<number>();
+    for (let i = 0; i < data.length; i += 4) {
+      if (data[i + 3] < 8) continue;
+      shades.add((data[i] << 16) | (data[i + 1] << 8) | data[i + 2]);
+      if (shades.size > 32) return false;
+    }
+    return shades.size > 0;
+  }
+  const sampleRequest = useRef(false);
+  async function tryPhoto() {
+    if (sampleRequest.current || busy) return;
+    sampleRequest.current = true;
+    try {
+      const res = await fetch("/images/chelsea.png");
+      if (!res.ok) throw Error();
+      const blob = await res.blob();
+      if (sampleRequest.current)
+        pick(
+          new File([blob], s.sampleFile + ".png", { type: "image/png" }),
+          "sample",
+        );
+    } catch {
+      if (sampleRequest.current) {
+        explain("Sample unavailable. Choose a photo or try again.");
+        setError(true);
+      }
+    } finally {
+      sampleRequest.current = false;
+    }
+  }
   function pick(f?: File, origin: PatternSource = "upload") {
     if (!f || busy) return;
+    sampleRequest.current = false;
+    pending.current = charts ? null : f;
+    setThumbnail(undefined);
+    if (!charts)
+      document.getElementById("tool")?.scrollIntoView({ block: "start" });
     setSource(origin);
     setFile(f);
     measure([0, 0]);
@@ -191,6 +237,11 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
     explain("");
     setError(false);
   }
+  useEffect(() => {
+    if (!file || file !== pending.current || !size[0] || busy) return;
+    pending.current = null;
+    if (!charts && height > 0 && height <= 240) void run();
+  }, [file, size, busy]);
   async function run() {
     if (busy) return;
     if (!file) {
@@ -286,20 +337,24 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
               {charts ? (
                 "Your pattern"
               ) : file ? (
-                "Set up your pattern"
+                busy ? (
+                  "Making your pattern…"
+                ) : (
+                  "Set up your pattern"
+                )
               ) : (
                 <>
-                  Photo to <span>cross stitch</span>
+                  Photo to <span>cross stitch</span> pattern
                 </>
               )}
             </h1>
             {!charts && !file && (
               <p className="xsIntro">
-                Make a printable pattern with a DMC thread list. Free, with no
-                sign-in. Your photo stays on this device.
+                Choose a photo to get a free printable chart and DMC thread
+                list.
               </p>
             )}
-            {!charts && !file && <LiveSample s={s} />}
+
             {!charts && draft && (
               <div className="xsResume">
                 <button onClick={reopen}>Resume last draft</button>
@@ -324,6 +379,15 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
                 <div className="job">
                   {charts && <h2>Pattern settings</h2>}
                   <div
+                    className="uploadTarget"
+                    onClick={(e) => {
+                      if (
+                        !file &&
+                        !charts &&
+                        !(e.target as Element).closest("label,input")
+                      )
+                        input.current?.click();
+                    }}
                     onDragOver={(e) => {
                       e.preventDefault();
                       setOver(true);
@@ -346,7 +410,10 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
                           data-tool-input="photo"
                           accept="image/jpeg,image/png,image/webp"
                           disabled={busy}
-                          onChange={(e) => pick(e.target.files?.[0])}
+                          onChange={(e) => {
+                            pick(e.target.files?.[0]);
+                            e.target.value = "";
+                          }}
                         />
                       }
                     >
@@ -360,53 +427,41 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
                             );
                             setError(true);
                           }}
-                          onLoad={(e) =>
+                          onLoad={(e) => {
+                            if (
+                              file &&
+                              pending.current === file &&
+                              source === "upload" &&
+                              style === "Photo" &&
+                              flatArtwork(e.currentTarget)
+                            )
+                              choose("Illustration");
                             measure([
                               e.currentTarget.naturalWidth,
                               e.currentTarget.naturalHeight,
-                            ])
-                          }
+                            ]);
+                          }}
                           width={90}
                           height={60}
                           style={{ objectFit: "contain" }}
                           alt="Selected photo"
                         />
                       )}
+                      {!file && !charts && <PhotoMark />}
                       <strong>{file?.name || s.drop}</strong>
+                      {!file && !charts && <small>JPEG, PNG or WebP</small>}
                     </Dropzone>
                   </div>
                   {!file && (
                     <button
                       data-shipsite-example="photo"
                       className="sample"
-                      onClick={async () => {
-                        try {
-                          const res = await fetch("/images/chelsea.png");
-                          if (!res.ok) throw Error();
-                          pick(
-                            new File(
-                              [await res.blob()],
-                              s.sampleFile + ".png",
-                              { type: "image/png" },
-                            ),
-                            "sample",
-                          );
-                        } catch {
-                          setError(true);
-                        }
-                      }}
+                      onClick={tryPhoto}
                     >
                       {s.sample}
                     </button>
                   )}
-                  {!file && !charts && (
-                    <Samples
-                      onPick={(f, style) => {
-                        pick(f, "sample");
-                        choose(style);
-                      }}
-                    />
-                  )}
+
                   {warning && <p role="alert">{warning}</p>}
                   {file && (
                     <div className="setup">
@@ -621,7 +676,13 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
                     </PrimaryAction>
                   )}
                   {error && <p role="alert">{reason || s.error}</p>}
-                  {!charts && <small>{s.rights}</small>}
+                  {!charts && (
+                    <small>
+                      {file
+                        ? s.rights
+                        : "No sign-in. Your photo stays on this device."}
+                    </small>
+                  )}
                 </div>
               }
               result={
@@ -653,6 +714,35 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
               </p>
             )}
           </section>
+          {!file && !charts && (
+            <div className="makerSections">
+              <section className="exampleRow">
+                <div>
+                  <h2>See the stitches up close</h2>
+                  <p>
+                    Slide across the photo to see the pattern. Switch between 12
+                    and 24 colors to compare the detail in the eyes and fur.
+                  </p>
+                  <p className="tip">
+                    For a clear result, choose a close-up with good lighting and
+                    a simple background.
+                  </p>
+                  <button className="textAction" onClick={tryPhoto}>
+                    Make this pattern <span aria-hidden>→</span>
+                  </button>
+                </div>
+                <LiveSample s={s} />
+              </section>
+              <Samples
+                onPick={(f, style) => {
+                  pick(f, "sample");
+                  choose(style);
+                }}
+              />
+              <PrintPreview />
+              <FabricPreview />
+            </div>
+          )}
           {!file && !charts && <MyFloss stock={inventory} />}
           <details className="tutorial">
             <summary>Photo tips, printing help &amp; FAQs</summary>

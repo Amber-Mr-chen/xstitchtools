@@ -39,9 +39,18 @@ with sync_playwright() as p, TemporaryDirectory() as work:
             assert page.evaluate('document.documentElement.scrollWidth')==width, page.url
         go(); fit()
         assert page.locator('.live-sample canvas:visible').count()==2
+        drop = page.locator('.photo-drop').bounding_box()
+        example = page.locator('.proof').bounding_box()
+        assert drop['width'] >= min(1000,width*.8) and drop['height']>=240
+        assert example['y'] > drop['y']+drop['height']
+        click('24 colors')
+        page.get_by_label('Slide to compare photo and stitches').fill('66')
+        assert '573 isolated' in page.locator('.live-sample').inner_text()
+        click('18 ct');click('cm')
+        assert '14.11 × 9.45 cm' in page.locator('.measurePanel').inner_text()
         requests.clear()
         click('Analytics settings'); click('Reject analytics');go()
-        click('Try a sample photo');click('Compare patterns');page.locator('.lens canvas').wait_for();fit()
+        click('Try a sample photo');page.locator('.lens canvas').wait_for();fit()
         assert not any(re.search('clarity|google-analytics|plausible|googletagmanager',h) for h in requests)
         click('Full screen');page.get_by_label('Zoom in',exact=True).click();click('Close')
         click('Calculate fabric and thread');fit()

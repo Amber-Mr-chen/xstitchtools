@@ -29,6 +29,7 @@ function bounds({ w, h, cells }: Chart) {
   return { l, t, width: r - l + 1, height: b - t + 1 };
 }
 export function Loupe({
+  exportAction,
   alternate,
   meters,
   chart,
@@ -43,6 +44,7 @@ export function Loupe({
 }: {
   chart: Chart;
   alternate: Chart;
+  exportAction: React.ReactNode;
   meters: Record<string, number>;
   photo?: string;
   crop: typeof defaults;
@@ -370,6 +372,7 @@ export function Loupe({
               ? "Showing DMC " + threads[src].code
               : "Simulated colors. Check real floss in daylight."}
       </small>
+      {exportAction}
       <div className="brushes">
         <button
           aria-pressed={pin}

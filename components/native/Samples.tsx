@@ -112,8 +112,9 @@ export function Samples({
     ref.current?.querySelectorAll("canvas").forEach(draw);
   }, []);
   return (
-    <details>
-      <summary>Try a design · flowers, sunset or pixel art</summary>
+    <section className="patternGallery">
+      <h2>Pick a pattern to try</h2>
+      <p>Open a design to change colors, mark stitches or print your chart.</p>
       <div ref={ref} className="designs">
         {designs.map((title, i) => (
           <button
@@ -130,10 +131,15 @@ export function Samples({
             }
           >
             <canvas width={300} height={300} aria-hidden />
-            {title}
+            <span>
+              {title} <span aria-hidden>→</span>
+            </span>
+            <small>
+              {["Floral illustration", "Landscape", "Pixel art"][i]}
+            </small>
           </button>
         ))}
       </div>
-    </details>
+    </section>
   );
 }

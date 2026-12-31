@@ -319,6 +319,16 @@ export function Comparison({
       setBusy(false);
     }
   }
+  const exportAction = (
+    <button
+      className="ss-primary directPdf"
+      disabled={disabled}
+      aria-busy={busy}
+      onClick={() => download()}
+    >
+      {busy ? "…" : s.pdf}
+    </button>
+  );
   return (
     <div className="comparison" data-tool-output="stitch-pair">
       {locked && (
@@ -667,6 +677,7 @@ export function Comparison({
       {!edit && (
         <>
           <Loupe
+            exportAction={exportAction}
             alternate={alt}
             meters={inventory.meters}
             chart={current}
@@ -724,14 +735,7 @@ export function Comparison({
             Stitch mode
           </button>
         )}
-        <button
-          className="ss-primary"
-          disabled={disabled}
-          aria-busy={busy}
-          onClick={() => download()}
-        >
-          {busy ? "…" : s.pdf}
-        </button>
+        {edit && exportAction}
       </div>
       {error && <p role="alert">{s.error}</p>}
       <details>
