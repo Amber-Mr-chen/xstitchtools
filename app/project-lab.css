@@ -1,3 +1,24 @@
+#main .projectLab [hidden] {
+  display: none !important;
+}
+#main .projectLab .labNote:not(:empty) {
+  padding: 12px 14px;
+  background: #eef5e9;
+  border-radius: 10px;
+  font-weight: 600;
+}
+#main .projectLab .shadeLocks i {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  box-shadow: 0 0 0 1px #999;
+  border-radius: 50%;
+  vertical-align: middle;
+  margin-right: 8px;
+}
+#main .projectLab .labChoices button[aria-pressed="true"] {
+  border-left: 6px solid #dcb771;
+}
 #main .projectLab {
   min-width: 0;
   width: 100%;

@@ -11,6 +11,10 @@ import {
 import { type Floss, quantity } from "./Floss";
 import { parseInventoryInput } from "@/lib/inventory";
 export function Supplies({
+  speed,
+  pace,
+  daily,
+  hours,
   strands,
   setStrands,
   extra,
@@ -30,9 +34,11 @@ export function Supplies({
   setExtra: (n: number) => void;
   price: string;
   priceAt: (p: string) => void;
+  speed: string;
+  pace: (s: string) => void;
+  daily: string;
+  hours: (s: string) => void;
 }) {
-  const [speed, pace] = useState("100"),
-    [daily, hours] = useState("1");
   const [margin, setMargin] = useState(3),
     [unit, setUnit] = useState<InventoryUnit>("skeins"),
     [draft, setDraft] = useState<Record<number, string>>({});

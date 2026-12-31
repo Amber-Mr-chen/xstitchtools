@@ -1,4 +1,7 @@
+import { parseOxs, oxs } from "@/lib/chart-exchange";
+import { saveVariant, parseBackup } from "./Patterns";
 function Repair({ m }: { m: Materials }) {
+  const [protectedIds, protect] = useState<number[]>([]);
   const [chart, set] = useState<Chart>(),
     [error, warn] = useState(""),
     [mode, choose] = useState("easy");
@@ -7,19 +10,32 @@ function Repair({ m }: { m: Materials }) {
     () =>
       chart &&
       stitchPlans(
-        chart,
+        protectedIds.length
+          ? {
+              ...chart,
+              pins: [
+                ...new Set([
+                  ...(chart.pins || []),
+                  ...chart.cells.flatMap((id, i) =>
+                    protectedIds.includes(id) ? [i] : [],
+                  ),
+                ]),
+              ],
+            }
+          : chart,
         m.meters,
         metersPerStitch(m.count, m.strands, m.extra),
       ),
-    [chart, m],
+    [chart, m, protectedIds],
   );
   const item = options?.[mode as "easy" | "budget" | "current"];
   return (
     <>
       <p>
-        Use a CSV grid you have permission to edit. One DMC code per stitch, a
-        dot for blank fabric, no header. Up to 160 columns, 240 rows and 48
-        colors. PDF scans are not supported.
+        Import a full-cross DMC chart you can edit. Choose OXS, a single
+        XStitchTools JSON backup or CSV (one DMC code per stitch, dots for
+        blanks, no header). Up to 160 × 240 and 48 colors. No scans, blends or
+        fractional stitches. Check fabric count and credits separately.
       </p>
       <button
         onClick={() =>
@@ -41,7 +57,7 @@ function Repair({ m }: { m: Materials }) {
         Open DMC grid
         <input
           type="file"
-          accept=".csv"
+          accept=".csv,.oxs,.json"
           onChange={async (e) => {
             const f = e.target.files?.[0];
             if (!f) return;
@@ -50,9 +66,24 @@ function Repair({ m }: { m: Materials }) {
             set(undefined);
             warn("");
             try {
-              if (f.size > 1000000) throw Error("CSV must be under 1 MB.");
-              const chart = parseGrid(await f.text());
-              if (seq.current === id) set(chart);
+              if (f.size > 5000000) throw Error("Choose a chart under 5 MB.");
+              const text = await f.text();
+              let chart: Chart;
+              if (/\.oxs$/i.test(f.name)) chart = parseOxs(text);
+              else if (/\.json$/i.test(f.name)) {
+                try {
+                  const project = parseBackup(text);
+                  chart = project.charts[project.which];
+                  if (!stats(chart).total) throw Error();
+                } catch {
+                  throw Error("Choose a single project backup with stitches.");
+                }
+              } else chart = parseGrid(text);
+              if (seq.current === id) {
+                protect([]);
+                choose("easy");
+                set(chart);
+              }
             } catch (ex) {
               if (seq.current === id) warn((ex as Error).message);
             }
@@ -81,6 +112,42 @@ function Repair({ m }: { m: Materials }) {
               );
             })}
           </div>
+          <details>
+            <summary>
+              Protect DMC shades · {protectedIds.length} selected
+            </summary>
+            <p>
+              Keep all stitches in these shades. Completed stitches stay fixed.
+            </p>
+            <div className="shadeLocks">
+              {stats(chart!).ids.map((id) => (
+                <button
+                  key={id}
+                  aria-pressed={protectedIds.includes(id)}
+                  onClick={() =>
+                    protect(
+                      protectedIds.includes(id)
+                        ? protectedIds.filter((x) => x !== id)
+                        : [...protectedIds, id],
+                    )
+                  }
+                >
+                  <i style={{ background: threads[id].hex }} />
+                  {threads[id].code}
+                </button>
+              ))}
+            </div>
+          </details>
+          {item.changed > 0 && (
+            <details>
+              <summary>Review replacements</summary>
+              {item.changes.map(([pair, n]) => (
+                <div key={pair}>
+                  {pair} · {n} stitches
+                </div>
+              ))}
+            </details>
+          )}
           <Output c={item.chart} m={m} />
         </>
       )}
@@ -122,6 +189,7 @@ function Batch({ m }: { m: Materials }) {
       const { zipSync, strToU8 } = await import("fflate");
       const output: Record<string, Uint8Array> = {};
       const failures: string[] = [];
+      const completed: Chart[] = [];
       let ok = 0;
       for (const [i, file] of files.entries()) {
         if (token.current !== id) return;
@@ -138,6 +206,8 @@ function Batch({ m }: { m: Materials }) {
           );
           output[name + "-grid.csv"] = strToU8(chartCSV(c));
           output[name + "-report.csv"] = strToU8(analysis(c, m));
+          output[name + ".oxs"] = strToU8(oxs(c, m.count, m.strands));
+          completed.push(c);
           ok++;
         } catch (e) {
           failures.push(`${file.name}: ${(e as Error).message}`);
@@ -147,13 +217,24 @@ function Batch({ m }: { m: Materials }) {
       }
       if (token.current !== id) return;
       if (failures.length) output["skipped.txt"] = strToU8(failures.join("\n"));
+      const list = combinedList(completed, m);
+      output["combined-shopping.csv"] = strToU8(
+        [
+          "DMC,Total stitches,Estimated meters,Stock meters,Buy skeins",
+          ...list.map((l) =>
+            [l.code, l.n, l.needed.toFixed(3), l.stock, l.buy].join(","),
+          ),
+        ].join("\n"),
+      );
       if (ok)
         bundle(
           new Blob([new Uint8Array(zipSync(output, { level: 1 }))], {
             type: "application/zip",
           }),
         );
-      set(`${ok} of ${files.length} charts ready. ${failures.join(" ")}`);
+      set(
+        `${ok} of ${files.length} charts ready. ${ok ? `Combined estimate · ${list.reduce((n, x) => n + x.buy, 0)} skeins to buy. ` : ""}${failures.join(" ")}`,
+      );
     } catch {
       set("Could not package these charts. Try fewer files.");
     } finally {
@@ -163,8 +244,9 @@ function Batch({ m }: { m: Materials }) {
   return (
     <>
       <p>
-        Up to six JPEG, PNG or WebP photos. Each gets an A4 PDF, DMC grid and
-        thread report. Inventory is estimated independently per chart.
+        Up to six JPEG, PNG or WebP photos. Each gets an A4 PDF, OXS, DMC grid
+        and thread report. Use combined-shopping.csv to count your inventory
+        once across all charts.
       </p>
       <fieldset disabled={busy}>
         <label>
@@ -321,7 +403,77 @@ function Report({ c, m }: { c: Chart; m: Materials }) {
     </>
   );
 }
-function Output({ c, m }: { c: Chart; m: Materials }) {
+function ChartActions({ c, m }: { c: Chart; m: Materials }) {
+  const [error, warn] = useState("");
+  return (
+    <>
+      {!c.design && (
+        <>
+          <button onClick={() => csv(chartCSV(c), "DMC-grid")}>
+            Export DMC grid
+          </button>
+          <button
+            onClick={() =>
+              save(
+                new Blob([oxs(c, m.count, m.strands)], {
+                  type: "application/xml",
+                }),
+                "chart.oxs",
+              )
+            }
+          >
+            Export OXS
+          </button>
+        </>
+      )}
+      {c.w >= 10 && stats(c).ids.length <= 48 && (
+        <button
+          onClick={() => {
+            try {
+              const id = saveVariant(
+                c,
+                m.count,
+                `Copy · ${c.w} × ${c.h} · ${new Date().toLocaleDateString()}`,
+              );
+              location.assign("/?pattern=" + id + "#maker");
+            } catch {
+              warn(
+                "Unable to save. Export your chart before clearing storage.",
+              );
+            }
+          }}
+        >
+          Save & edit a copy
+        </button>
+      )}
+      <p>
+        Editing a copy saves your existing draft to My Patterns. Photos stay out
+        of saved files.
+      </p>
+      {error && <p role="alert">{error}</p>}
+    </>
+  );
+}
+type Limits = {
+  candidates: Chart[];
+  price: string;
+  budget: string;
+  cap: number | null;
+  speed: number;
+  width: number;
+  colors: number;
+};
+function Output({
+  limits,
+  c,
+  m,
+  lettering = true,
+}: {
+  c: Chart;
+  m: Materials;
+  lettering?: boolean;
+  limits?: Limits;
+}) {
   const [state, set] = useState("");
   return (
     <div className="labOutput">
@@ -342,22 +494,37 @@ function Output({ c, m }: { c: Chart; m: Materials }) {
       >
         Download this PDF
       </button>
-      {!c.design && (
-        <button onClick={() => csv(chartCSV(c), "DMC-grid")}>
-          Export DMC grid
-        </button>
+      <ChartActions c={c} m={m} />
+      {lettering && (
+        <details>
+          <summary>Add a name or date to this version</summary>
+          <Caption c={c} m={m} limits={limits} />
+        </details>
       )}
       <span role="status">{state}</span>
     </div>
   );
 }
-function Caption({ c, m }: { c: Chart; m: Materials }) {
+function Caption({
+  c,
+  m,
+  limits,
+}: {
+  c: Chart;
+  m: Materials;
+  limits?: Limits;
+}) {
   const [text, change] = useState(""),
+    [fit, refit] = useState(false),
     [border, frame] = useState(false),
     ids = stats(c).ids,
     [ink, pick] = useState(ids[0]);
   const colors = Array.from(
-    new Set([...ids, threads.findIndex((t) => t.code === "310")]),
+    new Set(
+      ids.length < 48
+        ? [...ids, threads.findIndex((t) => t.code === "310")]
+        : ids,
+    ),
   );
   let result: Chart | undefined,
     error = "";
@@ -365,6 +532,34 @@ function Caption({ c, m }: { c: Chart; m: Materials }) {
     result = personalize(c, text, colors.includes(ink) ? ink : ids[0], border);
   } catch (e) {
     error = (e as Error).message;
+  }
+  if (
+    fit &&
+    limits &&
+    (text.trim() || border) &&
+    (!result || assess(result, m, limits).exceeded.length)
+  ) {
+    result = undefined;
+    for (const candidate of limits.candidates) {
+      try {
+        const option = personalize(
+          { ...candidate, design: c.design },
+          text,
+          colors.includes(ink) ? ink : ids[0],
+          border,
+        );
+        if (!assess(option, m, limits).exceeded.length) {
+          result = option;
+          error = "Using another tested size or palette for this lettering.";
+          break;
+        }
+      } catch {
+        continue;
+      }
+    }
+    if (!result)
+      error =
+        "No tested chart fits with this lettering. Shorten it, remove the frame or adjust your limits.";
   }
   return (
     <>
@@ -395,38 +590,113 @@ function Caption({ c, m }: { c: Chart; m: Materials }) {
         />{" "}
         Add a stitched frame
       </label>
+      {limits && (
+        <label>
+          <input
+            type="checkbox"
+            checked={fit}
+            onChange={(e) => refit(e.target.checked)}
+          />{" "}
+          Refit with lettering within my limits
+        </label>
+      )}
       <p role="status">{error}</p>
-      {result && result !== c && <Output c={result} m={m} />}
+      {result && result !== c && (
+        <>
+          {limits && <LimitCheck c={result} m={m} limits={limits} />}
+          <Output c={result} m={m} lettering={false} />
+        </>
+      )}
     </>
   );
 }
+import { availableHours, combinedList, type Focus } from "@/lib/project-lab";
+function LimitCheck({
+  c,
+  m,
+  limits: l,
+}: {
+  c: Chart;
+  m: Materials;
+  limits: Limits;
+}) {
+  const { time, cost, exceeded } = assess(c, m, l);
+  return (
+    <p className="labNote" role="status">
+      Personalized chart · {time.toFixed(1)} h{" "}
+      {l.price && `· ${cost.toFixed(2)} in floss`}.{" "}
+      {exceeded.length
+        ? `Over limit for ${exceeded.join(", ")}.`
+        : "Within your limits."}
+    </p>
+  );
+}
+function assess(c: Chart, m: Materials, l: Limits) {
+  const r = report(c, m),
+    time = r.total / l.speed,
+    cost = Math.round(r.buy * +l.price * 100) / 100;
+  const exceeded = [
+    l.budget !== "" && cost > +l.budget && "budget",
+    l.cap !== null && time > l.cap && "time",
+    c.w > l.width && "width",
+    r.ids.length > l.colors && "color count",
+  ].filter(Boolean);
+  return { time, cost, exceeded };
+}
+type Schedule = {
+  price: string;
+  P: (s: string) => void;
+  speed: string;
+  S: (s: string) => void;
+  daily: string;
+  D: (s: string) => void;
+};
 function Finder({
   url,
   crop,
   m,
   c,
-  initial,
+  schedule: { price, P, speed, S, daily, D },
 }: {
   url: string;
   crop: typeof defaults;
   m: Materials;
   c: Chart;
-  initial: string;
+  schedule: Schedule;
 }) {
   const [mode, choose] = useState("Photo"),
     [focus, move] = useState({ x: 0.5, y: 0.5, radius: 0.32 }),
     [width, W] = useState("120"),
     [colors, C] = useState("24"),
     [budget, B] = useState(""),
-    [price, P] = useState(initial),
+    [deadline, finish] = useState(""),
+    [reserve, R] = useState("15"),
+    [strength, intensity] = useState(100),
+    [others, add] = useState<Focus[]>([]),
     [hours, H] = useState(""),
-    [speed, S] = useState("100");
+    [goal, prioritize] = useState("Balanced");
+  const now = new Date(),
+    today = new Date(now.getTime() - now.getTimezoneOffset() * 60000)
+      .toISOString()
+      .slice(0, 10);
+  let capacity: number | null = null;
+  if (deadline)
+    try {
+      capacity = availableHours(today, deadline, +daily, +reserve);
+    } catch {
+      capacity = -1;
+    }
+  const cap = hours === "" ? capacity : Math.min(+hours, capacity ?? Infinity);
   const [busy, wait] = useState(false),
     [error, warn] = useState(""),
     [results, set] = useState<Awaited<ReturnType<typeof recommend>>>([]),
     [index, select] = useState(0);
   const token = useRef(0);
   const key = JSON.stringify([
+    deadline,
+    capacity,
+    others,
+    strength,
     url,
     crop,
     m,
@@ -459,9 +729,12 @@ function Finder({
       (+price <= 0 && (budget !== "" || price !== "")) ||
       Math.abs(+price * 100 - Math.round(+price * 100)) > 1e-7 ||
       +speed < 1 ||
+      (cap !== null && cap <= 0) ||
       (hours !== "" && +hours <= 0)
     ) {
-      warn("Check limits. A budget needs a positive price per skein.");
+      warn(
+        "Use 10–160 stitches, 2–48 colors, a future or current date and a positive pace. Budgets need a price with up to two decimals.",
+      );
       return;
     }
     const id = ++token.current;
@@ -476,12 +749,14 @@ function Finder({
         m,
         {
           focus,
+          others,
+          strength: strength / 100,
           mode,
           maxWidth: +width,
           maxColors: +colors,
           budget: budget === "" ? null : +budget,
           price: +price || 1,
-          hours: hours === "" ? null : +hours,
+          hours: cap,
           speed: +speed,
         },
         () => id !== token.current,
@@ -490,7 +765,11 @@ function Finder({
       const picks = list.filter(
         (v, i) =>
           list.findIndex(
-            (x) => x.c.w === v.c.w && x.r.ids.length === v.r.ids.length,
+            (x) =>
+              x.c.w === v.c.w &&
+              x.r.ids.length === v.r.ids.length &&
+              x.r.buy === v.r.buy &&
+              x.r.isolated === v.r.isolated,
           ) === i,
       );
       if (!picks.length) throw Error("No visible stitches. Change the crop.");
@@ -502,7 +781,22 @@ function Finder({
       if (token.current === id) wait(false);
     }
   }
-  const active = results[index];
+  const ranked = useMemo(() => {
+    const metric = (x: (typeof results)[number]) =>
+      goal === "Lowest cost"
+        ? x.r.buy
+        : goal === "Fastest"
+          ? x.time
+          : goal === "Closest colors"
+            ? x.error
+            : goal === "Fewer stray stitches"
+              ? x.r.isolated
+              : x.score;
+    return [...results].sort(
+      (a, b) => a.over - b.over || metric(a) - metric(b) || a.score - b.score,
+    );
+  }, [results, goal]);
+  const active = ranked[index];
   return (
     <>
       <p>
@@ -549,6 +843,19 @@ function Finder({
                 top: `${(-100 * crop.top) / (100 - crop.top - crop.bottom)}%`,
               }}
             />
+            {others.map((a, i) => (
+              <i
+                key={i}
+                style={{
+                  boxShadow: "none",
+                  borderColor: "#ffd874",
+                  zIndex: 1,
+                  left: a.x * 100 + "%",
+                  top: a.y * 100 + "%",
+                  width: 200 * a.radius * Math.min(1, c.h / c.w) + "%",
+                }}
+              />
+            ))}
             <i
               style={{
                 left: focus.x * 100 + "%",
@@ -557,6 +864,39 @@ function Finder({
               }}
             />
           </div>
+          <button
+            disabled={others.length >= 2}
+            onClick={() => {
+              add([...others, focus]);
+              move({ ...focus, x: focus.x < 0.5 ? 0.7 : 0.3 });
+            }}
+          >
+            Add focus area
+          </button>
+          {others.length > 0 && (
+            <button
+              onClick={() => {
+                move(others[others.length - 1]);
+                add(others.slice(0, -1));
+              }}
+            >
+              Remove last area
+            </button>
+          )}
+          <p>
+            Move the white circle. Gold circles stay fixed. High-contrast points
+            inside these areas are pinned during cleanup.
+          </p>
+          <label>
+            Effect strength · {strength}%
+            <input
+              type="range"
+              min="0"
+              max="100"
+              value={strength}
+              onChange={(e) => intensity(+e.target.value)}
+            />
+          </label>
           {(["x", "y", "radius"] as const).map((k) => (
             <label key={k}>
               Focus {k}
@@ -595,6 +935,47 @@ function Finder({
           </label>
         ))}
       </div>
+      <label>
+        Finish by (optional)
+        <input
+          type="date"
+          min={today}
+          value={deadline}
+          onChange={(e) => finish(e.target.value)}
+        />
+      </label>
+      {deadline && (
+        <>
+          <div className="labFields">
+            <label>
+              Daily stitching hours
+              <input
+                type="number"
+                min="0.1"
+                max="24"
+                step="0.1"
+                value={daily}
+                onChange={(e) => D(e.target.value)}
+              />
+            </label>
+            <label>
+              Reserve for breaks (%)
+              <input
+                type="number"
+                min="0"
+                max="90"
+                value={reserve}
+                onChange={(e) => R(e.target.value)}
+              />
+            </label>
+          </div>
+          <p>
+            {cap !== null && cap > 0
+              ? `${cap.toFixed(2)} stitching hours available including today, after limits and reserve.`
+              : "Check the date and available hours."}
+          </p>
+        </>
+      )}
       <button className="ss-primary" disabled={busy} onClick={run}>
         {busy ? "Comparing…" : "Find my best fit"}
       </button>
@@ -602,16 +983,36 @@ function Finder({
       {active && (
         <>
           <strong>
-            {results[0].over
+            {ranked[0].over
               ? "No tested chart meets all limits. Closest options below."
-              : "Recommended by color similarity, isolated stitches and effort"}
+              : `${ranked.filter((x) => !x.over).length} options within limits`}
           </strong>
           <p>
             Time uses stitch count only. Allow extra time for thread changes.
             Costs exclude fabric.
           </p>
-          <div className="labChoices">
-            {results.map(({ c, r, time, cost, over }, i) => (
+          <label>
+            Prioritize
+            <select
+              value={goal}
+              onChange={(e) => {
+                prioritize(e.target.value);
+                select(0);
+              }}
+            >
+              {[
+                "Balanced",
+                "Lowest cost",
+                "Fastest",
+                "Closest colors",
+                "Fewer stray stitches",
+              ].map((x) => (
+                <option key={x}>{x}</option>
+              ))}
+            </select>
+          </label>
+          <div className="labChoices" key={goal}>
+            {ranked.map(({ c, r, time, cost, over }, i) => (
               <button
                 key={i}
                 aria-pressed={i === index}
@@ -621,11 +1022,38 @@ function Finder({
                 {c.w} × {c.h} · {r.ids.length}{" "}
                 {r.ids.length === 1 ? "color" : "colors"} · {time.toFixed(1)} h
                 · {r.buy} skeins {price ? `· ${cost.toFixed(2)}` : ""}
+                {` · ${r.isolated} isolated`}
                 {over ? " · Over limit" : ""}
               </button>
             ))}
           </div>
-          <Output c={{ ...active.c, design: c.design }} m={m} />
+          <p className="labNote">
+            {budget !== "" &&
+              (active.cost > +budget
+                ? `${(active.cost - +budget).toFixed(2)} over budget. `
+                : `${(+budget - active.cost).toFixed(2)} left in budget. `)}
+            {cap !== null &&
+              (active.time > cap
+                ? `${Math.ceil((active.time - cap) * 60)} min over time. `
+                : `${Math.floor((cap - active.time) * 60)} min to spare. `)}
+            {active.c.pins?.length
+              ? `${active.c.pins.length} contrast points protected.`
+              : ""}
+          </p>
+          <Output
+            key={goal + index}
+            limits={{
+              candidates: ranked.map((v) => v.c),
+              price,
+              budget,
+              cap,
+              speed: +speed,
+              width: +width,
+              colors: +colors,
+            }}
+            c={{ ...active.c, design: c.design }}
+            m={m}
+          />
         </>
       )}
     </>
@@ -636,21 +1064,20 @@ export function ProjectLab({
   m,
   url,
   crop,
-  price,
+  schedule,
 }: {
   c: Chart;
   m: Materials;
   url?: string;
   crop: typeof defaults;
-  price: string;
+  schedule: Schedule;
 }) {
   const [tab, open] = useState("");
   return (
     <div className="projectLab">
       <details
         onToggle={(e) => {
-          if (!e.currentTarget.open) open("");
-          else open("Quality report");
+          if (e.currentTarget.open && !tab) open("Quality report");
         }}
       >
         <summary>Quality report, custom fit & lettering</summary>
@@ -668,25 +1095,23 @@ export function ProjectLab({
                 </button>
               ))}
             </div>
-            {tab === "Quality report" ? (
-              <>
-                <Report c={c} m={m} />
-                {!c.design && (
-                  <button onClick={() => csv(chartCSV(c), "DMC-grid")}>
-                    Export DMC grid
-                  </button>
-                )}
-              </>
-            ) : tab === "Name & date" ? (
+            <div hidden={tab !== "Quality report"}>
+              <Report c={c} m={m} />
+              <ChartActions c={c} m={m} />
+            </div>
+            <div hidden={tab !== "Name & date"}>
               <Caption c={c} m={m} />
-            ) : url ? (
-              <Finder c={c} m={m} url={url} crop={crop} initial={price} />
-            ) : (
-              <p>
-                Choose your photo again to compare sizes. Backups exclude
-                photos.
-              </p>
-            )}
+            </div>
+            <div hidden={tab !== "Size & budget"}>
+              {url ? (
+                <Finder c={c} m={m} url={url} crop={crop} schedule={schedule} />
+              ) : (
+                <p>
+                  Choose your photo again to compare sizes. Backups exclude
+                  photos.
+                </p>
+              )}
+            </div>
           </>
         )}
       </details>

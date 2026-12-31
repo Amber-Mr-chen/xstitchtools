@@ -173,6 +173,7 @@ export function compare(
   c = defaults,
   crisp = false,
   stock: number[] = [],
+  importance?: (x: number, y: number) => number,
 ) {
   const a = image.naturalWidth,
     b = image.naturalHeight,
@@ -202,10 +203,15 @@ export function compare(
       : lab([data[i * 4], data[i * 4 + 1], data[i * 4 + 2]]),
   );
   const weights = new Map<number, number>();
-  for (const p of pixels)
+  const priority = importance
+    ? pixels.map((_, i) =>
+        importance(((i % w) + 0.5) / w, (Math.floor(i / w) + 0.5) / h),
+      )
+    : undefined;
+  for (const [i, p] of pixels.entries())
     if (p) {
       const id = nearest(p);
-      weights.set(id, (weights.get(id) || 0) + 1);
+      weights.set(id, (weights.get(id) || 0) + (priority?.[i] ?? 1));
     }
   if (!weights.size) throw Error("empty");
   return limits.map((limit, index) => {
@@ -214,10 +220,10 @@ export function compare(
     const remaining = new Map(weights);
     if (choices !== all) {
       remaining.clear();
-      for (const p of pixels)
+      for (const [i, p] of pixels.entries())
         if (p) {
           const id = nearest(p, choices);
-          remaining.set(id, (remaining.get(id) || 0) + 1);
+          remaining.set(id, (remaining.get(id) || 0) + (priority?.[i] ?? 1));
         }
     }
     while (ids.length < limit && remaining.size) {
@@ -238,12 +244,13 @@ export function compare(
     }
     for (let round = 0; round < 6; round++) {
       const sums = new Map<number, number[]>();
-      for (const p of pixels)
+      for (const [i, p] of pixels.entries())
         if (p) {
           const k = nearest(p, ids),
             sum = sums.get(k) || [0, 0, 0, 0];
-          for (let j = 0; j < 3; j++) sum[j] += p[j];
-          sum[3]++;
+          const factor = priority?.[i] ?? 1;
+          for (let j = 0; j < 3; j++) sum[j] += p[j] * factor;
+          sum[3] += factor;
           sums.set(k, sum);
         }
       const next = Array.from(

@@ -1,5 +1,10 @@
 // npx tsx checks/project-lab.ts
 import assert from 'node:assert/strict';
+import {availableHours,combinedList} from '../lib/project-lab';
+assert.equal(availableHours('2028-02-28','2028-03-01',2,25),4.5);
+assert.equal(availableHours('2027-01-01','2027-03-31',1,20),72);
+assert.throws(()=>availableHours('2027-01-02','2027-01-01',1,0));
+assert.throws(()=>availableHours('2027-01-02','2027-01-02',25,0));
 import {chartCSV,parseGrid,report} from '../lib/project-lab';
 import {threads} from '../lib/chart';
 import {stitchPlans} from '../lib/stitch-planner';
@@ -10,6 +15,9 @@ assert.equal(chart.cells[2],-1);
 assert.equal(threads[chart.cells[0]].code,'310');
 const materials = {meters:{'310':8},count:14,strands:2,extra:20};
 const info = report(chart,materials);
+const solid=parseGrid(Array(20).fill(Array(100).fill('310').join(',')).join('\n'));
+assert.equal(report(solid,materials).buy,0);
+assert.equal(combinedList([solid,solid],materials)[0].buy,1);
 assert.equal(info.buy,1);
 assert.equal(info.isolated,1);
 assert.equal(info.total,4);

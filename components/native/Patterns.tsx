@@ -133,7 +133,36 @@ function downloadJson(data: unknown, name: string) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 30000);
 }
-function parseBackup(text: string) {
+export function saveVariant(c: Chart, count: number, name: string) {
+  const draft = localStorage.getItem(draftKey);
+  if (draft) {
+    const original = readDraft();
+    let exists = false;
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (
+        k?.startsWith(prefix) &&
+        localStorage.getItem(k) === JSON.stringify(original)
+      ) {
+        exists = true;
+        break;
+      }
+    }
+    if (!exists) store(original);
+  }
+  return store({
+    name,
+    charts: [c, c],
+    count,
+    which: 0,
+    progress: Math.round(
+      ((c.done?.length || 0) * 100) / Math.max(1, stats(c).total),
+    ),
+    updated: Date.now(),
+    source: c.design ? "sample" : "upload",
+  });
+}
+export function parseBackup(text: string) {
   const p = JSON.parse(text);
   if (
     p.format !== "XStitchTools-1" ||

@@ -65,6 +65,8 @@ export function Comparison({
   const [strands, setStrands] = useState(2),
     [extra, setExtra] = useState(20),
     [price, priceAt] = useState("");
+  const [speed, pace] = useState("100"),
+    [daily, hours] = useState("1");
   const per = metersPerStitch(count, strands, extra);
   const [readOnly, freeze] = useState(false),
     [continuous, drag] = useState(false),
@@ -726,7 +728,7 @@ export function Comparison({
               m={{ meters: inventory.meters, count, strands, extra }}
               url={photo}
               crop={crop}
-              price={price}
+              schedule={{ price, P: priceAt, speed, S: pace, daily, D: hours }}
             />
           )}
           {past.length > 0 && (
@@ -923,7 +925,18 @@ export function Comparison({
             chart={current}
             count={count}
             inventory={inventory}
-            {...{ strands, setStrands, extra, setExtra, price, priceAt }}
+            {...{
+              strands,
+              setStrands,
+              extra,
+              setExtra,
+              price,
+              priceAt,
+              speed,
+              pace,
+              daily,
+              hours,
+            }}
           />
         </>
       </div>

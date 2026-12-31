@@ -47,6 +47,17 @@ export function report(c: Chart, m: Materials) {
     where,
   };
 }
+export function combinedList(charts: Chart[], m: Materials) {
+  const sums = new Map<string, number>();
+  for (const c of charts)
+    for (const { code, n } of report(c, m).lines)
+      sums.set(code, (sums.get(code) || 0) + n);
+  return [...sums].map(([code, n]) => {
+    const needed = n * metersPerStitch(m.count, m.strands, m.extra),
+      stock = m.meters[code] || 0;
+    return { code, n, needed, stock, buy: purchaseSkeins(needed, stock) };
+  });
+}
 export function chartCSV(c: Chart) {
   return Array.from({ length: c.h }, (_, y) =>
     c.cells
@@ -122,7 +133,18 @@ export function personalize(
     w,
     h,
     done: c.done?.map(move),
-    pins: c.pins?.map(move),
+    pins: [
+      ...(c.pins || []).map(move),
+      ...cells.flatMap((id, i) => {
+        const x = i % w,
+          y = Math.floor(i / w),
+          left = Math.floor((w - c.w) / 2);
+        return id >= 0 &&
+          (x < left || x >= left + c.w || y < pad || y >= pad + c.h)
+          ? [i]
+          : [];
+      }),
+    ],
     focus: undefined,
   };
 }
@@ -135,6 +157,39 @@ export async function decodePhoto(url: string) {
   return img;
 }
 export type Focus = { x: number; y: number; radius: number };
+function focusDistance(
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  areas: Focus[],
+) {
+  let d = Infinity;
+  for (const f of areas)
+    d = Math.min(
+      d,
+      Math.hypot(x - f.x * w, y - f.y * h) / (f.radius * Math.min(w, h)),
+    );
+  return d;
+}
+export function availableHours(
+  today: string,
+  deadline: string,
+  daily: number,
+  reserve: number,
+) {
+  const days = 1 + (Date.parse(deadline) - Date.parse(today)) / 86400000;
+  if (
+    !Number.isInteger(days) ||
+    days < 1 ||
+    daily <= 0 ||
+    daily > 24 ||
+    reserve < 0 ||
+    reserve > 90
+  )
+    throw Error("Check the finish date, daily hours and time reserve.");
+  return (days * daily * (100 - reserve)) / 100;
+}
 // Manual focus avoids guessing faces. Smooth similar tones while preserving
 // strong edges, or sharpen local luminance for eyes and fur.
 export async function prepare(
@@ -142,6 +197,8 @@ export async function prepare(
   crop: typeof defaults,
   mode: string,
   f: Focus,
+  others: Focus[] = [],
+  strength = 1,
 ) {
   const cw = (img.naturalWidth * (100 - crop.left - crop.right)) / 100,
     ch = (img.naturalHeight * (100 - crop.top - crop.bottom)) / 100;
@@ -161,14 +218,14 @@ export async function prepare(
     w,
     h,
   );
+  const areas = [f, ...others];
   const data = ctx.getImageData(0, 0, w, h),
     p = data.data;
   if (mode !== "Photo") {
     const raw = p.slice();
     for (let y = 0; y < h; y++)
       for (let x = 0; x < w; x++) {
-        const d =
-          Math.hypot(x - f.x * w, y - f.y * h) / (f.radius * Math.min(w, h));
+        const d = focusDistance(x, y, w, h, areas);
         if (d >= 1) continue;
         const i = (y * w + x) * 4;
         if (raw[i + 3] <= crop.alpha) continue;
@@ -191,7 +248,7 @@ export async function prepare(
             for (let k = 0; k < 3; k++) sums[k] += raw[j + k];
             n++;
           }
-        const amount = Math.min(1, (1 - d) * 4);
+        const amount = Math.min(1, (1 - d) * 4) * strength;
         for (let k = 0; k < 3; k++)
           p[i + k] +=
             amount *
@@ -209,6 +266,8 @@ export type Request = {
   price: number;
   mode: string;
   focus: Focus;
+  others?: Focus[];
+  strength?: number;
   hours: number | null;
   speed: number;
 };
@@ -219,7 +278,21 @@ export async function recommend(
   req: Request,
   cancel: () => boolean,
 ) {
-  const { photo, p, w, h } = await prepare(img, crop, req.mode, req.focus);
+  const { photo, p, w, h } = await prepare(
+    img,
+    crop,
+    req.mode,
+    req.focus,
+    req.others,
+    req.strength,
+  );
+  const areas = [req.focus, ...(req.others || [])];
+  const importance =
+    req.mode === "Photo"
+      ? undefined
+      : (x: number, y: number) =>
+          1 +
+          3 * Math.max(0, 1 - focusDistance(x * w, y * h, w, h, areas) ** 2);
   const max = Math.min(160, req.maxWidth, Math.floor((w * 240) / h));
   if (max < 10) throw Error("Allow more width or crop the photo.");
   const results: {
@@ -229,6 +302,7 @@ export async function recommend(
     time: number;
     over: number;
     score: number;
+    error: number;
   }[] = [];
   const widths = new Set(
     [0.55, 0.78, 1].map((f) => Math.max(10, Math.floor(max * f))),
@@ -261,7 +335,16 @@ export async function recommend(
     ];
     let charts: Chart[];
     try {
-      charts = compare(photo, width, limits, 240, cropForPhoto(crop.alpha));
+      charts = compare(
+        photo,
+        width,
+        limits,
+        240,
+        cropForPhoto(crop.alpha),
+        false,
+        [],
+        importance,
+      );
       if (owned.length && req.budget !== null) {
         const stash = compare(
           photo,
@@ -271,6 +354,7 @@ export async function recommend(
           cropForPhoto(crop.alpha),
           false,
           owned,
+          importance,
         );
         if (stats(stash[1]).ids.length > 1) charts.push(stash[1]);
       }
@@ -279,6 +363,28 @@ export async function recommend(
       throw e;
     }
     for (const chart of charts) {
+      if (importance) {
+        // Keep selected eyes, catchlights and silhouette edges out of automatic swaps.
+        const lum = threads.map(
+          (t) => t.rgb[0] * 0.213 + t.rgb[1] * 0.715 + t.rgb[2] * 0.072,
+        );
+        chart.pins = chart.cells.flatMap((id, i) => {
+          const x = i % chart.w,
+            y = Math.floor(i / chart.w);
+          if (
+            id < 0 ||
+            importance((x + 0.5) / chart.w, (y + 0.5) / chart.h) <= 1
+          )
+            return [];
+          const edges = [
+            x ? i - 1 : -1,
+            x + 1 < chart.w ? i + 1 : -1,
+            i - chart.w,
+            i + chart.w,
+          ].filter((j) => Math.abs(lum[id] - lum[chart.cells[j]]) > 52);
+          return edges.length >= 2 ? [i] : [];
+        });
+      }
       const plans = stitchPlans(
         chart,
         m.meters,
@@ -299,12 +405,7 @@ export async function recommend(
                   Math.floor((y * c.h) / h) * c.w + Math.floor((x * c.w) / w)
                 ];
             if (p[i + 3] <= crop.alpha && id < 0) continue;
-            const weight =
-              req.mode !== "Photo" &&
-              Math.hypot(x - req.focus.x * w, y - req.focus.y * h) <
-                req.focus.radius * Math.min(w, h)
-                ? 3
-                : 1;
+            const weight = importance?.(x / w, y / h) ?? 1;
             n += weight;
             error +=
               weight *
@@ -324,6 +425,7 @@ export async function recommend(
           cost,
           time,
           over,
+          error: error / Math.max(1, n),
           score:
             error / Math.max(1, n) +
             (r.isolated / r.total) * 40 +
