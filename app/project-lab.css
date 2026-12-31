@@ -1,0 +1,140 @@
+#main .projectLab {
+  min-width: 0;
+  width: 100%;
+  color: #204939;
+  text-align: left;
+  margin: 18px auto;
+  overflow-wrap: anywhere;
+  font-size: 15px;
+  line-height: 1.5;
+}
+#main .fileLab {
+  max-width: 860px;
+  margin-block: clamp(64px, 8vw, 120px);
+}
+#main .projectLab details {
+  min-width: 0;
+  border: 1px solid #ccdacc;
+  background: #fff;
+  border-radius: 16px;
+  padding: 16px;
+  margin-block: 12px;
+}
+#main .projectLab summary {
+  cursor: pointer;
+  font-weight: 650;
+  font-size: 17px;
+  line-height: 1.4;
+}
+#main .projectLab p {
+  margin: 12px 0;
+  color: #445d50;
+  font-size: 15px;
+}
+#main .projectLab input[type="file"] {
+  position: static;
+  clip-path: none;
+  opacity: 1;
+  block-size: auto;
+  box-sizing: border-box;
+  inline-size: 100%;
+  cursor: pointer;
+}
+#main .projectLab fieldset {
+  border: none;
+  min-width: 0;
+  padding: 0;
+}
+#main .projectLab label {
+  display: block;
+  min-width: 0;
+  font-weight: 550;
+  font-size: 14px;
+  margin-block: 10px;
+}
+#main .projectLab :is(input:not([type="checkbox"]), select) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  padding: 8px;
+  border: 1px solid #bccfc2;
+  border-radius: 8px;
+  font-size: 16px;
+  min-height: 42px;
+  background: white;
+  color: #203d33;
+}
+#main .projectLab input[type="checkbox"] {
+  width: 18px;
+  min-height: 0;
+  height: 18px;
+  vertical-align: middle;
+}
+#main .projectLab button {
+  min-height: 44px;
+  white-space: normal;
+  line-height: 1.4;
+  margin: 4px 4px 4px 0;
+  padding: 9px 13px;
+  max-width: 100%;
+  font-size: 14px;
+  border-radius: 10px;
+}
+#main .projectLab button:not(.ss-primary) {
+  background: #eef4ee;
+  color: #20583f;
+  border: 1px solid #bdcfc0;
+}
+#main .projectLab button:is([aria-pressed="true"], .ss-primary) {
+  background: #20583f;
+  color: white;
+}
+#main .projectLab .labFields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+  column-gap: 14px;
+}
+#main .projectLab .labChoices {
+  max-height: 184px;
+  overflow: auto;
+  margin-bottom: 16px;
+}
+#main .projectLab .labChoices button {
+  display: block;
+  text-align: left;
+  width: 100%;
+}
+#main .projectLab .labOutput canvas {
+  display: block;
+  max-width: 100%;
+  max-height: 410px;
+  width: auto;
+  height: auto;
+  margin: 16px auto;
+  background: #faf8f0;
+  image-rendering: pixelated;
+}
+#main .projectLab .focusBox {
+  position: relative;
+  max-width: 420px;
+  max-height: 480px;
+  overflow: hidden;
+  cursor: crosshair;
+  margin: auto;
+}
+#main .projectLab .focusBox img {
+  max-width: none;
+  max-height: none;
+  position: absolute;
+  object-fit: fill;
+  border-radius: 0;
+}
+.focusBox i {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  aspect-ratio: 1;
+  border: 2px dashed white;
+  border-radius: 50%;
+  box-shadow: 0 0 0 700px #00190966;
+}

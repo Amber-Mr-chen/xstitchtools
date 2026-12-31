@@ -10,6 +10,7 @@ import "./globals.css";
 import './studio.css';
 import './workspace.css';
 import './maker-sections.css';
+import './project-lab.css';
 // Analytics.tsx owns consent. Measurement sends only allow-listed fields.
 
 export const metadata = {

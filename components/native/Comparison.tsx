@@ -15,6 +15,7 @@ import { stats, threads, type Chart } from "@/lib/chart";
 import type { UiStrings } from "@/lib/ui-strings";
 
 type History = { past: Chart[]; current: Chart; future: Chart[] };
+import { ProjectLab } from "./ProjectLab";
 export function Comparison({
   inventory,
   photo,
@@ -700,6 +701,7 @@ export function Comparison({
       {!edit && (
         <>
           <Loupe
+            price={price}
             strands={strands}
             extra={extra}
             exportAction={exportAction}
@@ -717,6 +719,16 @@ export function Comparison({
             photo={photo}
             crop={crop}
           />
+          {!locked && !!info.total && (
+            <ProjectLab
+              key={which}
+              c={current}
+              m={{ meters: inventory.meters, count, strands, extra }}
+              url={photo}
+              crop={crop}
+              price={price}
+            />
+          )}
           {past.length > 0 && (
             <button
               onClick={() =>

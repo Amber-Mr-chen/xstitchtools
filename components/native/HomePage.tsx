@@ -28,6 +28,7 @@ import { reduceSingles, trimAlpha } from "@/lib/chart";
 import { defaults, rows } from "@/lib/chart";
 import { readDraft, draftKey } from "./Patterns";
 import "./stitch.css";
+import { FileLab } from "./ProjectLab";
 export default function HomePage({ config, content, route }: NativeRouteProps) {
   const inventory = useFloss();
   const [style, choose] = useState("Photo"),
@@ -753,7 +754,12 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
               <FabricPreview />
             </div>
           )}
-          {!file && !charts && <MyFloss stock={inventory} />}
+          {!file && !charts && (
+            <>
+              <FileLab meters={inventory.meters} />
+              <MyFloss stock={inventory} />
+            </>
+          )}
           <details className="tutorial">
             <summary>Photo tips, printing help &amp; FAQs</summary>
             {content.sections.map((section: any, index) => {
