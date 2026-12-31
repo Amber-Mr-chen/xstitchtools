@@ -5,7 +5,10 @@ const { chromium } = require("playwright"),
 const base = process.argv[2] || "http://127.0.0.1:8096",
   out = process.env.XS_OUTPUT || "/tmp";
 (async () => {
-  const browser = await chromium.launch({ args: ["--no-sandbox"] });
+  const browser = await chromium.launch({
+    executablePath: process.env.CHROME_BIN,
+    args: ["--no-sandbox"],
+  });
   try {
     const p = await browser.newPage({ viewport: { width: 390, height: 844 } });
     p.setDefaultTimeout(12000);
@@ -40,7 +43,6 @@ const base = process.argv[2] || "http://127.0.0.1:8096",
       await p.waitForTimeout(650);
     };
     const gen = async () => {
-      await p.click("[data-tool-run]");
       await p.waitForSelector(version);
       console.log((await p.innerText(version)).replaceAll("\n", " "));
     };
@@ -53,8 +55,26 @@ const base = process.argv[2] || "http://127.0.0.1:8096",
     };
     for (let test of ["tall", "faint", "clear"]) {
       await start();
-      await p.setInputFiles(".job input[type=file]", `/tmp/xsaud/${test}.png`);
-      if (test === "tall") { await p.locator(".xsPhoto [role=alert]").waitFor(); await p.click(".xsPhoto [role=alert] button"); }
+      const encoded = await p.evaluate((kind) => {
+        const canvas = document.createElement("canvas");
+        canvas.width = 100;
+        canvas.height = kind === "tall" ? 300 : 100;
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = kind === "faint" ? "rgba(144,65,70,0.75)" : "#904146";
+        if (kind === "tall") ctx.fillRect(0, 0, 100, 300);
+        else ctx.fillRect(0, 25, 100, 10);
+        return canvas.toDataURL().split(",")[1];
+      }, test);
+      await p.setInputFiles("[data-tool-input=photo]", {
+        name: `${test}.png`,
+        mimeType: "image/png",
+        buffer: Buffer.from(encoded, "base64"),
+      });
+      if (test === "tall") {
+        await p.locator(".xsPhoto [role=alert]").waitFor();
+        await p.click(".xsPhoto [role=alert] button");
+        await p.click("[data-tool-run]");
+      }
       await gen();
       assert(
         (await p.innerText(version)).includes(
@@ -99,10 +119,10 @@ const base = process.argv[2] || "http://127.0.0.1:8096",
     await click("Apply cleanup");
     let cleaned = await p.locator(version).nth(1).innerText();
     console.log("Cleaned", cleaned);
-    assert(!cleaned.includes("573 isolated"));
+    assert(!cleaned.includes("363 isolated"));
     await click("Undo last change");
     assert(
-      (await p.locator(version).nth(1).innerText()).includes("573 isolated"),
+      (await p.locator(version).nth(1).innerText()).includes("363 isolated"),
     );
     await click("Clean up isolated stitches");
     await fit();

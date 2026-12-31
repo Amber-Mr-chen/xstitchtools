@@ -165,6 +165,7 @@ function nearest(c: number[], ids = all) {
 export function closestThread(id: number, ids: number[]) {
   return nearest(palette[id], ids);
 }
+import { samplePhoto } from "./resample";
 export function compare(
   image: HTMLImageElement,
   w: number,
@@ -183,20 +184,22 @@ export function compare(
   canvas.width = w;
   canvas.height = h;
   const ctx = canvas.getContext("2d")!;
-  ctx.imageSmoothingQuality = "high";
-  ctx.imageSmoothingEnabled = !crisp;
-  ctx.drawImage(
-    image,
-    (a * c.left) / 100,
-    (b * c.top) / 100,
-    (a * (100 - c.left - c.right)) / 100,
-    (b * (100 - c.top - c.bottom)) / 100,
-    0,
-    0,
-    w,
-    h,
-  );
-  const data = ctx.getImageData(0, 0, w, h).data;
+  ctx.imageSmoothingEnabled = false;
+  if (crisp)
+    ctx.drawImage(
+      image,
+      (a * c.left) / 100,
+      (b * c.top) / 100,
+      (a * (100 - c.left - c.right)) / 100,
+      (b * (100 - c.top - c.bottom)) / 100,
+      0,
+      0,
+      w,
+      h,
+    );
+  const data = crisp
+    ? ctx.getImageData(0, 0, w, h).data
+    : samplePhoto(image, w, h, c);
   const pixels = Array.from({ length: w * h }, (_, i) =>
     data[i * 4 + 3] <= c.alpha
       ? null

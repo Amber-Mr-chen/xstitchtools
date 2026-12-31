@@ -5,6 +5,7 @@ import { stats, threads, type Chart } from "@/lib/chart";
 import { Field, Fields, Section } from "../Layout";
 import { stockKey, validateStock, useFloss, MyFloss } from "./Floss";
 import { metersPerStitch } from "@/lib/optimize";
+import { purchaseSkeins } from "@/lib/inventory";
 import { ids as designIds } from "@/lib/designs";
 
 const prefix = "xstitch:pattern:1:",
@@ -12,6 +13,8 @@ const prefix = "xstitch:pattern:1:",
 const storageError =
   "Device storage is full or unavailable. Enable site storage or free up space. You can still download PDFs and export a backup from the maker.";
 export type Pattern = {
+  strands?: number;
+  extra?: number;
   source?: PatternSource;
   name: string;
   charts: Chart[];
@@ -92,6 +95,8 @@ function validate(p: Pattern): Pattern {
     name: p.name.trim(),
     which: p.which,
     count: p.count,
+    strands: integer(p.strands ?? 0, 1, 6) ? p.strands : 2,
+    extra: [10, 20, 30, 40, 50].includes(p.extra ?? 0) ? p.extra : 20,
     progress: p.progress,
     updated: p.updated,
   };
@@ -133,7 +138,14 @@ function downloadJson(data: unknown, name: string) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 30000);
 }
-export function saveVariant(c: Chart, count: number, name: string) {
+export function saveVariant(
+  c: Chart,
+  count: number,
+  name: string,
+  strands: number,
+  extra: number,
+) {
+  window.dispatchEvent(new Event("xstitch:flush"));
   const draft = localStorage.getItem(draftKey);
   if (draft) {
     const original = readDraft();
@@ -153,6 +165,8 @@ export function saveVariant(c: Chart, count: number, name: string) {
   return store({
     name,
     charts: [c, c],
+    strands,
+    extra,
     count,
     which: 0,
     progress: Math.round(
@@ -195,6 +209,8 @@ export function recordPdf(chart: Chart, which: number, mode: string) {
   }
 }
 export function SavePattern({
+  strands,
+  extra,
   source,
   saved,
   charts,
@@ -203,6 +219,8 @@ export function SavePattern({
 }: {
   source?: PatternSource;
   saved?: Saved;
+  strands: number;
+  extra: number;
   charts: Chart[];
   which: number;
   count: number;
@@ -213,7 +231,7 @@ export function SavePattern({
     [message, setMessage] = useState("");
   useEffect(
     () => setMessage(""),
-    [charts[0], charts[1], which, name, progress],
+    [charts[0], charts[1], which, name, progress, count, strands, extra],
   );
   const [note, setNote] = useState("");
   const marks = charts[which].done;
@@ -228,6 +246,8 @@ export function SavePattern({
           JSON.stringify({
             source,
             name: name.trim() || "Untitled draft",
+            strands,
+            extra,
             charts,
             count,
             which,
@@ -246,6 +266,8 @@ export function SavePattern({
       saved.charts[1] === charts[1] &&
       saved.which === which &&
       saved.count === count &&
+      saved.strands === strands &&
+      saved.extra === extra &&
       saved.name === name &&
       saved.progress === +pct
     ) {
@@ -261,11 +283,13 @@ export function SavePattern({
     };
     const timer = setTimeout(flush, 150);
     window.addEventListener("pagehide", flush);
+    window.addEventListener("xstitch:flush", flush);
     return () => {
       clearTimeout(timer);
       window.removeEventListener("pagehide", flush);
+      window.removeEventListener("xstitch:flush", flush);
     };
-  }, [charts[0], charts[1], name, which, count, pct, source]);
+  }, [charts[0], charts[1], name, which, count, pct, source, strands, extra]);
   function save(action: "copy" | "update" | "backup") {
     if (!name.trim() || pct === "" || !integer(+pct, 0, 100)) {
       setMessage("Enter a name and a whole percentage from 0 to 100.");
@@ -273,6 +297,8 @@ export function SavePattern({
     }
     const p = {
       source,
+      strands,
+      extra,
       name: name.trim(),
       charts,
       count,
@@ -390,10 +416,12 @@ export function Library() {
     if (!selected.includes(p.id)) continue;
     const c = p.charts[p.which],
       done = new Set(c.done);
+    const counts = new Map<number, number>();
     c.cells.forEach((v, i) => {
-      if (v >= 0 && !done.has(i))
-        needs.set(v, (needs.get(v) || 0) + metersPerStitch(p.count));
+      if (v >= 0 && !done.has(i)) counts.set(v, (counts.get(v) || 0) + 1);
     });
+    const per = metersPerStitch(p.count, p.strands ?? 2, p.extra ?? 20);
+    counts.forEach((n, id) => needs.set(id, (needs.get(id) || 0) + n * per));
   }
   async function importLibrary(file: File) {
     const added: string[] = [];
@@ -513,9 +541,9 @@ export function Library() {
           <details>
             <summary>Plan floss across projects</summary>
             <p>
-              Combines remaining crosses using two strands and 20% extra. Stock
-              is counted once per shade. This estimate does not change your
-              inventory.
+              Uses each project’s fabric, strands and extra floss. Stitches
+              marked complete are excluded. Stock is counted once per shade.
+              This estimate does not change your inventory.
             </p>
             {patterns.map((p) => (
               <label key={p.id} style={{ display: "block" }}>
@@ -530,7 +558,8 @@ export function Library() {
                     )
                   }
                 />{" "}
-                {p.name}
+                {p.name} · {p.count} ct · {p.strands}{" "}
+                {p.strands === 1 ? "strand" : "strands"} · {p.extra}% extra
               </label>
             ))}
             {!!needs.size && (
@@ -552,7 +581,7 @@ export function Library() {
                         <td>{code}</td>
                         <td>{n.toFixed(2)}</td>
                         <td>{v}</td>
-                        <td>{Math.max(0, Math.ceil((n - v) / 8))}</td>
+                        <td>{purchaseSkeins(n, v)}</td>
                       </tr>
                     );
                   })}

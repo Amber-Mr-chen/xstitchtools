@@ -136,6 +136,75 @@
   background: #faf8f0;
   image-rendering: pixelated;
 }
+#main .projectLab .detailCheck {
+  margin: 16px auto 8px;
+  padding: 14px;
+  background: #f8f6ef;
+  border-radius: 14px;
+  max-width: 560px;
+}
+#main .projectLab .closeups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+#main .projectLab .closeups > div > :is(div, svg) {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 1;
+  display: block;
+  width: 100%;
+  border-radius: 8px;
+  margin-top: 4px;
+}
+#main .projectLab .closeups img {
+  position: absolute;
+  max-width: none;
+  max-height: none;
+  object-fit: fill;
+  border-radius: 0;
+}
+#main .projectLab :focus-visible {
+  outline: 3px solid #936320;
+  outline-offset: 2px;
+}
+#main .projectLab .labChoices button {
+  margin-right: 0;
+}
+@media (max-width: 600px) {
+  #main .projectLab details {
+    padding: 12px;
+  }
+  #main .projectLab .labFields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 10px;
+    align-items: end;
+  }
+  #main .projectLab .labFields label {
+    font-size: 13px;
+    margin-block: 5px;
+  }
+  #main .projectLab .labTabs {
+    display: flex;
+    align-items: stretch;
+    gap: 4px;
+  }
+  #main .projectLab .labTabs button {
+    font-size: 13px;
+    padding: 7px 4px;
+    flex: 1;
+    margin: 0;
+    min-width: 0;
+  }
+  #main .projectLab .detailCheck {
+    padding: 9px;
+  }
+  #main .projectLab input[type="date"] {
+    min-inline-size: 0;
+    box-sizing: border-box;
+  }
+}
 #main .projectLab .focusBox {
   position: relative;
   max-width: 420px;

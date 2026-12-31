@@ -45,7 +45,7 @@ with sync_playwright() as p, TemporaryDirectory() as work:
         assert example['y'] > drop['y']+drop['height']
         click('24 colors')
         page.get_by_label('Slide to compare photo and stitches').fill('66')
-        assert '573 isolated' in page.locator('.live-sample').inner_text()
+        assert '363 isolated' in page.locator('.live-sample').inner_text()
         click('18 ct');click('cm')
         assert '14.11 × 9.45 cm' in page.locator('.measurePanel').inner_text()
         requests.clear()
@@ -54,11 +54,17 @@ with sync_playwright() as p, TemporaryDirectory() as work:
         assert not any(re.search('clarity|google-analytics|plausible|googletagmanager',h) for h in requests)
         click('Full screen');page.get_by_label('Zoom in',exact=True).click();click('Close')
         click('Calculate fabric and thread');fit()
-        page.get_by_label('Stock 433 in skeins').fill('0.5')
+        assert '363 isolated' in page.locator('.versions [role=radio]').last.inner_text()
+        stock=page.locator('.xsSupply input[aria-label^="Stock "]').first.get_attribute('aria-label')
+        page.get_by_label(stock,exact=True).fill('0.5')
         page.locator('.xsSupply input[type=radio]').last.check()
-        assert page.get_by_label('Stock 433 in meters').input_value()=='4'
+        assert page.get_by_label(stock.replace('skeins','meters'),exact=True).input_value()=='4'
+        page.locator('.xsSupply').get_by_label('Strands').select_option('4')
+        page.locator('.xsSupply').get_by_label('Extra floss').select_option('40')
         page.wait_for_timeout(600);go();click('Resume last draft');click('Calculate fabric and thread')
-        assert page.get_by_label('Stock 433 in skeins').input_value()=='0.5'
+        assert page.get_by_label(stock,exact=True).input_value()=='0.5'
+        assert page.locator('.xsSupply').get_by_label('Strands').input_value()=='4'
+        assert page.locator('.xsSupply').get_by_label('Extra floss').input_value()=='40'
         if width==390:
             page.get_by_label('Compare with',exact=True).select_option('Other palette')
             page.get_by_label('Comparison divider').fill('40')

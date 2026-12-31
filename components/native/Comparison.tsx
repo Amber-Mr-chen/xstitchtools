@@ -1,6 +1,6 @@
 "use client";
 import { successEvent, type PatternSource } from "../Analytics";
-import { useState, useEffect, useLayoutEffect, useRef } from "react";
+import { useState, useEffect, useLayoutEffect, useRef, useMemo } from "react";
 import { SavePattern, recordPdf, type Saved } from "./Patterns";
 import { Supplies } from "./Supplies";
 import { Loupe } from "./Loupe";
@@ -62,8 +62,8 @@ export function Comparison({
     alt = hist[1 - which].current,
     delta = stats(alt).isolated - info.isolated;
   const guard = new Set(current.pins);
-  const [strands, setStrands] = useState(2),
-    [extra, setExtra] = useState(20),
+  const [strands, setStrands] = useState(saved?.strands ?? 2),
+    [extra, setExtra] = useState(saved?.extra ?? 20),
     [price, priceAt] = useState("");
   const [speed, pace] = useState("100"),
     [daily, hours] = useState("1");
@@ -129,7 +129,19 @@ export function Comparison({
     [anchor, corner] = useState(-1),
     [dim, shade] = useState(false),
     [preview, proof] = useState("");
-  const clean = reduceSingles(current, strength, guard);
+  const clean = useMemo(
+    () => reduceSingles(current, strength, new Set(current.pins)),
+    [current, strength],
+  );
+  useEffect(() => {
+    corner(-1);
+    stroke.current = null;
+    locate("");
+    highlight(-1);
+  }, [which, locked]);
+  useEffect(() => {
+    if (focus >= 0 && !cells.includes(focus)) highlight(-1);
+  }, [focus, cells]);
   const canDraw =
     continuous &&
     tool === "paint" &&
@@ -915,6 +927,8 @@ export function Comparison({
       <div hidden={locked}>
         <>
           <SavePattern
+            strands={strands}
+            extra={extra}
             source={source}
             saved={saved}
             charts={hist.map((v) => v.current)}

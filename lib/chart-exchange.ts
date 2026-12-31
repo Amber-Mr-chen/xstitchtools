@@ -22,7 +22,9 @@ function integer(el: Element, key: string, max: number) {
     throw Error(`Invalid OXS ${key}. Check dimensions and stitch coordinates.`);
   return +v;
 }
-export function parseOxs(text: string): Chart {
+export function parseOxs(
+  text: string,
+): Chart & { fabric?: number; strandCount?: number } {
   if (/<!DOCTYPE|<!ENTITY/i.test(text))
     throw Error("Use plain OXS XML without a document type.");
   const doc = new DOMParser().parseFromString(text, "application/xml");
@@ -51,6 +53,7 @@ export function parseOxs(text: string): Chart {
     h = integer(props, "chartheight", 240);
   if (!w || !h) throw Error("Empty chart dimensions.");
   const ids = new Map<number, number>();
+  const strands = new Set<number>();
   for (const el of Array.from(
     root.querySelectorAll("palette > palette_item"),
   )) {
@@ -73,6 +76,9 @@ export function parseOxs(text: string): Chart {
         `Check palette entry ${key}. Only single DMC colors are supported.`,
       );
     ids.set(key, id);
+    const amount = Number(el.getAttribute("strands"));
+    if (Number.isInteger(amount) && amount > 0 && amount <= 6)
+      strands.add(amount);
   }
   const cells: number[] = Array(w * h).fill(-1),
     done: number[] = [];
@@ -86,10 +92,16 @@ export function parseOxs(text: string): Chart {
     if (id == null || cells[pos] !== -1)
       throw Error("Missing palette entry or overlapping OXS stitches.");
     cells[pos] = id;
-    if (["1", "true"].includes(el.getAttribute("marked") || "")) done.push(pos);
+    if (["1", "true"].includes((el.getAttribute("marked") || "").toLowerCase()))
+      done.push(pos);
   }
   const c = { w, h, cells, done };
   const n = stats(c).ids.length;
   if (!n || n > 48) throw Error("Use 1–48 DMC shades.");
-  return c;
+  const ct = Number(props.getAttribute("stitchesperinch"));
+  return {
+    ...c,
+    fabric: Number.isInteger(ct) && ct >= 6 && ct <= 40 ? ct : undefined,
+    strandCount: strands.size === 1 ? [...strands][0] : undefined,
+  };
 }

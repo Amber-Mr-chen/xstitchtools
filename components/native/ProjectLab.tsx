@@ -1,6 +1,14 @@
 import { parseOxs, oxs } from "@/lib/chart-exchange";
+import { DetailCheck } from "./DetailCheck";
 import { saveVariant, parseBackup } from "./Patterns";
-function Repair({ m }: { m: Materials }) {
+function Repair({ m: defaults }: { m: Materials }) {
+  const [count, setCount] = useState(defaults.count),
+    [extra, setExtra] = useState(defaults.extra),
+    [strands, setStrands] = useState(defaults.strands);
+  const m = useMemo(
+    () => ({ ...defaults, count, strands, extra }),
+    [defaults, count, strands, extra],
+  );
   const [protectedIds, protect] = useState<number[]>([]);
   const [chart, set] = useState<Chart>(),
     [error, warn] = useState(""),
@@ -69,10 +77,20 @@ function Repair({ m }: { m: Materials }) {
               if (f.size > 5000000) throw Error("Choose a chart under 5 MB.");
               const text = await f.text();
               let chart: Chart;
-              if (/\.oxs$/i.test(f.name)) chart = parseOxs(text);
-              else if (/\.json$/i.test(f.name)) {
+              let allowance = defaults.extra;
+              let ct = defaults.count,
+                amount = defaults.strands;
+              if (/\.oxs$/i.test(f.name)) {
+                const { fabric, strandCount, ...grid } = parseOxs(text);
+                chart = grid;
+                ct = fabric ?? ct;
+                amount = strandCount ?? amount;
+              } else if (/\.json$/i.test(f.name)) {
                 try {
                   const project = parseBackup(text);
+                  ct = project.count;
+                  allowance = project.extra ?? allowance;
+                  amount = project.strands ?? amount;
                   chart = project.charts[project.which];
                   if (!stats(chart).total) throw Error();
                 } catch {
@@ -80,6 +98,9 @@ function Repair({ m }: { m: Materials }) {
                 }
               } else chart = parseGrid(text);
               if (seq.current === id) {
+                setCount(ct);
+                setExtra(allowance);
+                setStrands(amount);
                 protect([]);
                 choose("easy");
                 set(chart);
@@ -93,6 +114,43 @@ function Repair({ m }: { m: Materials }) {
       <p role="alert">{error}</p>
       {options && item && (
         <>
+          <div className="labFields">
+            <label>
+              Extra floss
+              <select value={extra} onChange={(e) => setExtra(+e.target.value)}>
+                {[10, 20, 30, 40, 50].map((n) => (
+                  <option key={n} value={n}>
+                    {n}%
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Chart fabric count
+              <select value={count} onChange={(e) => setCount(+e.target.value)}>
+                {Array.from({ length: 35 }, (_, i) => (
+                  <option key={i} value={i + 6}>
+                    {i + 6} ct
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Strands per stitch
+              <select
+                value={strands}
+                onChange={(e) => setStrands(+e.target.value)}
+              >
+                {[1, 2, 3, 4, 5, 6].map((n) => (
+                  <option key={n}>{n}</option>
+                ))}
+              </select>
+            </label>
+          </div>
+          <p>
+            Check these values before exporting. One strand setting applies to
+            all shades. Save a project backup to retain pins and progress.
+          </p>
           <p>
             Isolated stitches {options.current.isolated} → {item.isolated} ·
             Purchases {options.current.buy} → {item.buy} skeins · {item.changed}{" "}
@@ -304,7 +362,7 @@ export function FileLab({ meters }: { meters: Materials["meters"] }) {
   return (
     <div className="projectLab fileLab">
       <h2>More pattern tools</h2>
-      <p>Local processing · 14 ct · 2 strands · 20% extra</p>
+      <p>Local processing · Defaults: 14 ct, 2 strands, 20% extra</p>
       <details>
         <summary>Repair a DMC chart</summary>
         <Repair m={m} />
@@ -434,6 +492,8 @@ function ChartActions({ c, m }: { c: Chart; m: Materials }) {
                 c,
                 m.count,
                 `Copy · ${c.w} × ${c.h} · ${new Date().toLocaleDateString()}`,
+                m.strands,
+                m.extra,
               );
               location.assign("/?pattern=" + id + "#maker");
             } catch {
@@ -475,6 +535,13 @@ function Output({
   limits?: Limits;
 }) {
   const [state, set] = useState("");
+  const pending = useRef(0);
+  useEffect(() => {
+    set("");
+    return () => {
+      pending.current++;
+    };
+  }, [c.cells, m.count]);
   return (
     <div className="labOutput">
       <Preview c={c} />
@@ -484,11 +551,15 @@ function Output({
         disabled={state === "Preparing…"}
         onClick={async () => {
           set("Preparing…");
+          const token = ++pending.current;
           try {
-            save(await pdf(c, m), "pattern.pdf");
+            const file = await pdf(c, m);
+            if (token !== pending.current) return;
+            save(file, "pattern.pdf");
             set("");
           } catch {
-            set("Could not export. Try a smaller chart.");
+            if (token === pending.current)
+              set("Could not export. Try a smaller chart.");
           }
         }}
       >
@@ -574,7 +645,10 @@ function Caption({
       </label>
       <label>
         Letter & frame color
-        <select value={ink} onChange={(e) => pick(+e.target.value)}>
+        <select
+          value={colors.includes(ink) ? ink : ids[0]}
+          onChange={(e) => pick(+e.target.value)}
+        >
           {colors.map((id) => (
             <option key={id} value={id}>
               DMC {threads[id].code} · {threads[id].name}
@@ -726,7 +800,8 @@ function Finder({
       +colors < 2 ||
       +colors > 48 ||
       +budget < 0 ||
-      (+price <= 0 && (budget !== "" || price !== "")) ||
+      (price === "" && budget !== "") ||
+      +price < 0 ||
       Math.abs(+price * 100 - Math.round(+price * 100)) > 1e-7 ||
       +speed < 1 ||
       (cap !== null && cap <= 0) ||
@@ -755,13 +830,17 @@ function Finder({
           maxWidth: +width,
           maxColors: +colors,
           budget: budget === "" ? null : +budget,
-          price: +price || 1,
+          price: price === "" ? 1 : +price,
           hours: cap,
           speed: +speed,
         },
         () => id !== token.current,
+        (step, total) => {
+          if (id === token.current) warn(`Checking size ${step} of ${total}…`);
+        },
       );
       if (id !== token.current) return;
+      warn("");
       const picks = list.filter(
         (v, i) =>
           list.findIndex(
@@ -801,8 +880,8 @@ function Finder({
     <>
       <p>
         Compare new charts from the cropped photo. Your edits and progress stay
-        in the original. Purchases use your inventory, {m.strands} strands and{" "}
-        {m.extra}% extra.
+        in the original. Purchases use your inventory, {m.strands}{" "}
+        {m.strands === 1 ? "strand" : "strands"} and {m.extra}% extra.
       </p>
       <label>
         Photo treatment
@@ -823,7 +902,10 @@ function Finder({
           </p>
           <div
             className="focusBox"
-            style={{ aspectRatio: `${c.w}/${c.h}` }}
+            style={{
+              aspectRatio: `${c.w}/${c.h}`,
+              width: `min(100%, ${(480 * c.w) / c.h}px)`,
+            }}
             onClick={(e) => {
               const b = e.currentTarget.getBoundingClientRect();
               move({
@@ -902,7 +984,7 @@ function Finder({
               Focus {k}
               <input
                 type="range"
-                min={k === "radius" ? 10 : 0}
+                min={k === "radius" ? 5 : 0}
                 max={k === "radius" ? 60 : 100}
                 value={focus[k] * 100}
                 onChange={(e) => move({ ...focus, [k]: +e.target.value / 100 })}
@@ -914,21 +996,25 @@ function Finder({
       <div className="labFields">
         {(
           [
-            ["Max width in stitches", width, W],
-            ["Max colors", colors, C],
-            ["Price per skein", price, P],
-            ["Floss budget", budget, B],
-            ["Max hours", hours, H],
-            ["Stitches per hour", speed, S],
+            ["Max width in stitches", width, W, 10, 160],
+            ["Max colors", colors, C, 2, 48],
+            ["Price per skein", price, P, 0, undefined],
+            ["Floss budget", budget, B, 0, undefined],
+            ["Max hours", hours, H, 0, undefined],
+            ["Stitches per hour", speed, S, 1, undefined],
           ] as const
-        ).map(([name, value, update]) => (
+        ).map(([name, value, update, min, max]) => (
           <label key={name}>
             {name}
             <input
               type="number"
-              min="0"
-              step="any"
-              placeholder="Optional"
+              min={min}
+              max={max}
+              inputMode={max ? "numeric" : "decimal"}
+              step={max ? 1 : "any"}
+              placeholder={
+                max ? `${min}–${max}` : min ? "Required" : "Optional"
+              }
               value={value}
               onChange={(e) => update(e.target.value)}
             />
@@ -979,6 +1065,17 @@ function Finder({
       <button className="ss-primary" disabled={busy} onClick={run}>
         {busy ? "Comparing…" : "Find my best fit"}
       </button>
+      {busy && (
+        <button
+          onClick={() => {
+            token.current++;
+            wait(false);
+            warn("Comparison stopped. Your chart is unchanged.");
+          }}
+        >
+          Stop comparison
+        </button>
+      )}
       <p role="status">{error}</p>
       {active && (
         <>
@@ -1011,7 +1108,12 @@ function Finder({
               ))}
             </select>
           </label>
-          <div className="labChoices" key={goal}>
+          <div
+            className="labChoices"
+            key={goal}
+            aria-label="Chart options"
+            role="group"
+          >
             {ranked.map(({ c, r, time, cost, over }, i) => (
               <button
                 key={i}
@@ -1021,12 +1123,21 @@ function Finder({
                 {i === 0 && !over ? "Best fit · " : ""}
                 {c.w} × {c.h} · {r.ids.length}{" "}
                 {r.ids.length === 1 ? "color" : "colors"} · {time.toFixed(1)} h
-                · {r.buy} skeins {price ? `· ${cost.toFixed(2)}` : ""}
+                · {r.buy} {r.buy === 1 ? "skein" : "skeins"}{" "}
+                {price ? `· ${cost.toFixed(2)}` : ""}
                 {` · ${r.isolated} isolated`}
                 {over ? " · Over limit" : ""}
               </button>
             ))}
           </div>
+          {mode !== "Photo" && (
+            <DetailCheck
+              chart={active.c}
+              crop={crop}
+              url={url}
+              areas={[...others, focus]}
+            />
+          )}
           <p className="labNote">
             {budget !== "" &&
               (active.cost > +budget
@@ -1041,7 +1152,6 @@ function Finder({
               : ""}
           </p>
           <Output
-            key={goal + index}
             limits={{
               candidates: ranked.map((v) => v.c),
               price,

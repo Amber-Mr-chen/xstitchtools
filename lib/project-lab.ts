@@ -1,4 +1,5 @@
 import { type Chart, stats, threads, compare, defaults, rows } from "./chart";
+import { samplePhoto } from "./resample";
 import { metersPerStitch } from "./optimize";
 import { purchaseSkeins } from "./inventory";
 import { stitchPlans } from "./stitch-planner";
@@ -207,20 +208,10 @@ export async function prepare(
     h = (canvas.height = Math.round((ch / cw) * w));
   if (h > 2400 || h < 2) throw Error("Crop to a less extreme aspect ratio.");
   const ctx = canvas.getContext("2d")!;
-  ctx.drawImage(
-    img,
-    (img.naturalWidth * crop.left) / 100,
-    (img.naturalHeight * crop.top) / 100,
-    cw,
-    ch,
-    0,
-    0,
-    w,
-    h,
-  );
   const areas = [f, ...others];
-  const data = ctx.getImageData(0, 0, w, h),
+  const data = ctx.createImageData(w, h),
     p = data.data;
+  p.set(samplePhoto(img, w, h, crop));
   if (mode !== "Photo") {
     const raw = p.slice();
     for (let y = 0; y < h; y++)
@@ -277,6 +268,7 @@ export async function recommend(
   m: Materials,
   req: Request,
   cancel: () => boolean,
+  progress?: (step: number, total: number) => void,
 ) {
   const { photo, p, w, h } = await prepare(
     img,
@@ -317,7 +309,10 @@ export async function recommend(
     widths.add(Math.max(10, fit));
   }
   const owned = threads.flatMap((t, i) => (m.meters[t.code] > 0 ? [i] : []));
+  let step = 0;
   for (const width of widths) {
+    if (cancel()) return [];
+    progress?.(++step, widths.size);
     await new Promise((r) => setTimeout(r, 15));
     if (cancel()) return [];
     const limits = [
@@ -327,7 +322,7 @@ export async function recommend(
           12,
           24,
           req.maxColors,
-          ...(req.budget === null
+          ...(req.budget === null || req.price === 0
             ? []
             : [Math.max(2, Math.floor(req.budget / req.price + 1e-8))]),
         ].map((x) => Math.min(x, req.maxColors)),
@@ -363,6 +358,8 @@ export async function recommend(
       throw e;
     }
     for (const chart of charts) {
+      await new Promise((r) => setTimeout(r, 0));
+      if (cancel()) return [];
       if (importance) {
         // Keep selected eyes, catchlights and silhouette edges out of automatic swaps.
         const lum = threads.map(
@@ -417,7 +414,7 @@ export async function recommend(
                   ) / 3);
           }
         const over =
-          Math.max(0, cost - (req.budget ?? Infinity)) / req.price +
+          Math.max(0, cost - (req.budget ?? Infinity)) / (req.price || 1) +
           Math.max(0, time - (req.hours ?? Infinity));
         results.push({
           c,

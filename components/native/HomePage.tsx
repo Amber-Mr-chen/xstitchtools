@@ -129,7 +129,9 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
     settings.width === snapshot.settings.width &&
     settings.first === snapshot.settings.first &&
     settings.second === snapshot.settings.second &&
-    crop === (snapshot.crop ?? defaults) &&
+    (Object.keys(defaults) as (keyof typeof defaults)[]).every(
+      (k) => crop[k] === (snapshot.crop ?? defaults)[k],
+    ) &&
     Number.isInteger(+settings.count) &&
     +settings.count >= 6 &&
     +settings.count <= 40;
@@ -229,6 +231,14 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
   function pick(f?: File, origin: PatternSource = "upload") {
     if (!f || busy) return;
     sampleRequest.current = false;
+    if (
+      !["image/jpeg", "image/webp", "image/png"].includes(f.type) &&
+      !(f.type === "" && /\.(jpe?g|webp|png)$/i.test(f.name))
+    ) {
+      explain("Choose a JPEG, PNG or WebP image.");
+      setError(true);
+      return;
+    }
     pending.current = charts ? null : f;
     setThumbnail(undefined);
     if (!charts)
@@ -251,7 +261,12 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
       input.current?.click();
       return;
     }
-    const values = Object.values(settings).map(Number),
+    const values = [
+        settings.width,
+        settings.first,
+        settings.second,
+        settings.count,
+      ].map(Number),
       [width, a, b, ct] = values;
     if (
       !values.every(Number.isInteger) ||
