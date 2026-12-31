@@ -433,7 +433,7 @@ export function Comparison({
           {cells.every((id, i) => id === alt.cells[i])
             ? "Both palettes match. Edit either copy independently."
             : delta
-              ? `Palette ${delta > 0 ? which + 1 : 2 - which} has ${Math.abs(delta)} fewer isolated stitches. Check fine details before choosing.`
+              ? `Palette ${delta > 0 ? which + 1 : 2 - which} has ${Math.abs(delta)} fewer isolated ${Math.abs(delta) === 1 ? "stitch" : "stitches"}. Fewer scattered stitches can mean fewer thread changes. Compare small details like eye highlights before choosing.`
               : "Both versions have the same number of isolated stitches."}
         </p>
       )}
