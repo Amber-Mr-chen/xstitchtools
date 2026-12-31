@@ -9,7 +9,7 @@
     {
       "id": "photo",
       "title": "Photos and settings",
-      "body": "The [pattern maker](/) processes your photo and edits in your browser without uploading them. Project data lasts only for the task unless you save it; a saved print layout stays on your device until replaced or cleared and excludes the photo."
+      "body": "The [pattern maker](/) processes photos locally. This browser stores the last draft, named charts, pinned stitches, recent progress, download history and floss inventory until replaced, removed or cleared. Exported library files contain project names, charts, progress and inventory. Keep them private. Source photos are excluded."
     },
     {
       "id": "accounts",

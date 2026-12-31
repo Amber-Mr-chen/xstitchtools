@@ -1,0 +1,305 @@
+body[data-composition] {
+  background: #faf9f6 !important;
+  color: #20332c;
+  --accent: #29654f;
+  --accent-soft: #eaf3ec;
+}
+body[data-composition] header:not(.page-intro),
+body[data-composition] footer {
+  background: #edf4ed !important;
+}
+#main h1 {
+  font-size: clamp(1.85rem, 3.6vw, 3.4rem) !important;
+  line-height: 1.12 !important;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+  color: #163d30;
+}
+#main h2 {
+  font-size: clamp(1.35rem, 2.25vw, 2rem) !important;
+  line-height: 1.22;
+}
+#main .home-tool h1 {
+  margin: 22px auto 12px;
+  text-align: center;
+  max-width: 25ch;
+}
+#main .xsIntro {
+  font-size: 1rem;
+  line-height: 1.55;
+  text-align: center;
+  max-width: 58ch;
+  margin: 0 auto 24px;
+  color: #496156;
+}
+#main .ss-tool-body {
+  gap: clamp(12px, 2vw, 28px);
+  align-items: start;
+}
+#main :is(.job, .comparison, .tutorial, .xsSupply[open], .xsClean[open]) {
+  background: #fff;
+  border: 1px solid #dae5de;
+  border-radius: 18px;
+  padding: clamp(12px, 1.6vw, 22px);
+  min-width: 0;
+  box-shadow: 0 6px 25px #21443508;
+}
+#main .job {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+#main .photo-drop {
+  background: #f5faf6;
+  border: 2px dashed #8db29e;
+  border-radius: 14px;
+}
+#main
+  :is(
+    button,
+    input:not([type="radio"], [type="checkbox"]),
+    select,
+    .ss-primary
+  ) {
+  border-radius: 10px;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  font-size: 16px;
+  line-height: 1.28;
+}
+#main :is(button, summary, select) {
+  cursor: pointer;
+}
+#main button:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+#main :is(.ss-primary, [aria-pressed="true"]) {
+  background: #20583f !important;
+  color: white !important;
+}
+#main summary {
+  padding: 12px 0;
+  color: #24513d;
+  font-weight: 650;
+  min-height: 44px;
+  overflow-wrap: anywhere;
+}
+#main .tutorial {
+  margin-block: 28px;
+  padding: 6px 20px;
+}
+#main .tutorial summary {
+  font-size: 18px;
+}
+#main .brushes,
+#main .setup {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+#main :is(.setup, .stock, .xsSupply, .loupe details) label {
+  font-size: 14px;
+  font-weight: 600;
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  max-width: 100%;
+  flex: 1 1 125px;
+}
+#main .setup small {
+  flex-basis: 100%;
+}
+#main .useStock {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+}
+#main :is(input[type="checkbox"], input[type="radio"]) {
+  accent-color: #20583f;
+  width: 19px;
+  height: 19px;
+  min-height: 19px;
+}
+#main .dot {
+  width: 18px;
+  height: 18px;
+  display: inline-block;
+  border-radius: 50%;
+  border: 1px solid #0003;
+  vertical-align: middle;
+}
+#main .comparison .versions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+#main .versions button {
+  background: #f8faf8;
+  padding: 10px;
+  border: 2px solid transparent;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  font-size: 14px;
+  white-space: normal;
+  height: auto;
+}
+#main .versions [aria-checked="true"] {
+  border-color: #29654f;
+  background: #eaf3ec;
+  color: #163d30;
+}
+#main .live-sample .versions canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.designs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(105px, 100%), 1fr));
+  gap: 10px;
+}
+.designs canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+  margin-bottom: 8px;
+}
+#main .designs button {
+  background: #f8f6f1;
+  color: #204939;
+  padding: 8px;
+  white-space: normal;
+}
+#main .optimizer[open],
+#main #library details[open] {
+  background: #faf9f6;
+  padding: 12px;
+  border-radius: 12px;
+  overflow: auto;
+}
+#main .optimizer button {
+  margin: 4px 0;
+}
+#main .optimizer p {
+  font-size: 15px;
+  line-height: 1.55;
+}
+#main .xsMode meter {
+  width: 40%;
+  accent-color: #286149;
+}
+#main .loupe {
+  margin: 14px 0;
+  min-width: 0;
+  background: white;
+}
+#main .loupe.expanded {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  overflow: auto;
+  padding: 16px;
+  max-width: none;
+  width: 100%;
+  max-height: 100dvh;
+}
+body:has(.expanded) {
+  overflow: hidden;
+}
+.guideLinks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr));
+  gap: 10px;
+  margin: 22px auto;
+}
+.guideLinks a {
+  padding: 14px;
+  background: #eaf3ec;
+  color: #204939;
+  border-radius: 12px;
+  font-size: 16px;
+}
+#main .comparison .loupe.expanded {
+  margin: 0;
+}
+#main .lens {
+  margin: 10px auto;
+  overflow: auto;
+  max-height: 54vh;
+  overscroll-behavior: contain;
+  max-width: 100%;
+  border-radius: 10px;
+  background: #f9f5ec;
+}
+#main .expanded .lens {
+  max-height: 74dvh;
+  max-width: 1100px;
+}
+#main .lens canvas {
+  display: block;
+  touch-action: pan-x pan-y pinch-zoom;
+}
+#main .loupe .brushes {
+  margin-block: 8px;
+}
+#main .loupe .brushes > * {
+  padding: 8px;
+  flex: auto;
+}
+#main .comparison details {
+  margin-block: 8px;
+}
+#main .xsHint {
+  font-size: 15px;
+  line-height: 1.55;
+}
+#main .xsSupply table {
+  min-width: 510px;
+  font-size: 14px;
+}
+#main .xsSupply td input {
+  width: 80px;
+}
+#main .xsSupply fieldset label {
+  display: inline-flex;
+  align-items: center;
+  margin-right: 10px;
+}
+#main .comparison .xsMode {
+  background: #edf4ed;
+  color: #20332c;
+}
+#main :focus-visible {
+  outline: 3px solid #be6029;
+  outline-offset: 2px;
+}
+@media (min-width: 960px) {
+  #main .home-tool:has(.comparison) .ss-tool-body {
+    display: grid;
+    grid-template-columns: minmax(270px, 32%) minmax(0, 1fr);
+  }
+}
+@media (max-width: 620px) {
+  #main .home-tool:has(.comparison) h1 {
+    font-size: 1.65rem !important;
+  }
+  #main .comparison .versions button {
+    padding: 7px;
+    font-size: 13px;
+  }
+  #main .comparison .brushes button {
+    white-space: normal;
+  }
+  #main .xsSupply td:first-child {
+    background: white;
+  }
+  #main .comparison .xsMode .brushes {
+    display: flex;
+  }
+}

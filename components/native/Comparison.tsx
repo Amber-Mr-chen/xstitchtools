@@ -3,13 +3,20 @@ import { successEvent, type PatternSource } from "../Analytics";
 import { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { SavePattern, recordPdf, type Saved } from "./Patterns";
 import { Supplies } from "./Supplies";
-import { reduceSingles } from "@/lib/chart";
+import { Loupe } from "./Loupe";
+import type { Floss } from "./Floss";
+import type { SymbolPdfMode } from "@/lib/symbol-pdf";
+import type { defaults } from "@/lib/chart";
+import { reduceSingles, dayKey } from "@/lib/chart";
 import { track } from "@/lib/shipsite-events";
 import { stats, threads, type Chart } from "@/lib/chart";
 import type { UiStrings } from "@/lib/ui-strings";
 
 type History = { past: Chart[]; current: Chart; future: Chart[] };
 export function Comparison({
+  inventory,
+  photo,
+  crop,
   source,
   saved,
   charts,
@@ -19,6 +26,9 @@ export function Comparison({
   generating,
   restore,
 }: {
+  inventory: Floss;
+  photo?: string;
+  crop: typeof defaults;
   source?: PatternSource;
   saved?: Saved;
   charts: Chart[];
@@ -48,7 +58,96 @@ export function Comparison({
   const marks = new Set(current.done),
     alt = hist[1 - which].current,
     delta = stats(alt).isolated - info.isolated;
-  const clean = reduceSingles(current, strength);
+  const guard = new Set(current.pins);
+  const [readOnly, freeze] = useState(false),
+    [continuous, drag] = useState(false),
+    [local, region] = useState(false);
+  const stroke = useRef<{
+    pointer: number;
+    cells: number[];
+    last: number;
+    chart: Chart;
+  } | null>(null);
+  const [revision, redraw] = useState(0);
+
+  function draw(e: React.PointerEvent<HTMLCanvasElement>) {
+    const line = stroke.current;
+    if (!line || line.pointer !== e.pointerId || line.chart !== current) return;
+    const box = e.currentTarget.getBoundingClientRect(),
+      x = Math.floor(((e.clientX - box.left) * w) / box.width),
+      y = Math.floor(((e.clientY - box.top) * h) / box.height);
+    if (x < 0 || x >= w || y < 0 || y >= h) {
+      line.last = -1;
+      return;
+    }
+    const a = line.last < 0 ? x : line.last % w,
+      b = line.last < 0 ? y : Math.floor(line.last / w),
+      steps = Math.max(1, Math.abs(a - x), Math.abs(b - y));
+    const ctx = e.currentTarget.getContext("2d")!;
+    for (let n = 1; n <= steps; n++) {
+      const u = Math.round(a + ((x - a) * n) / steps),
+        v = Math.round(b + ((y - b) * n) / steps);
+      for (
+        let j = Math.max(0, v - radius);
+        j <= Math.min(v + radius, h - 1);
+        j++
+      )
+        for (
+          let k = Math.max(0, u - radius);
+          k <= Math.min(w - 1, u + radius);
+          k++
+        ) {
+          const i = j * w + k;
+          if (
+            guard.has(i) ||
+            marks.has(i) ||
+            (focus >= 0 && cells[i] !== focus)
+          )
+            continue;
+          line.cells[i] = brush;
+          ctx.fillStyle = threads[brush]?.hex || "#fafafa";
+          ctx.fillRect(k * 20, j * 20, 19, 19);
+        }
+    }
+    line.last = y * w + x;
+  }
+  const [print, format] = useState<SymbolPdfMode>("standard"),
+    [letter, paper] = useState(false),
+    [color, ink] = useState(false),
+    [layout, arrange] = useState<"tiles" | "single" | "overlap">("tiles"),
+    [legend, repeat] = useState(false),
+    [radius, resize] = useState(0),
+    [anchor, corner] = useState(-1),
+    [dim, shade] = useState(false),
+    [preview, proof] = useState("");
+  const clean = reduceSingles(current, strength, guard);
+  const canDraw =
+    continuous &&
+    tool === "paint" &&
+    brush !== -2 &&
+    radius >= 0 &&
+    !!zoom &&
+    !locked &&
+    !readOnly;
+  useEffect(() => {
+    proof("");
+  }, [current, count, print, letter, color, locked, layout, legend]);
+  useEffect(
+    () => () => {
+      if (preview) URL.revokeObjectURL(preview);
+    },
+    [preview],
+  );
+  useEffect(() => {
+    if (!edit) return;
+    const i = current.done?.at(-1);
+    const pane = canvas.current?.parentElement;
+    if (i != null && pane)
+      pane.scrollTo({
+        left: (i % w) * zoom - pane.clientWidth / 2,
+        top: Math.floor(i / w) * zoom - pane.clientHeight / 2,
+      });
+  }, [edit, zoom]);
   const commit = (c: Chart) =>
     update({ past: [...past.slice(-49), current], current: c, future: [] });
   const update = (next: History) =>
@@ -80,7 +179,7 @@ export function Comparison({
         ctx.stroke();
       }
     });
-  }, [edit, current, w, h, cells, focus]);
+  }, [edit, current, w, h, cells, focus, revision]);
   function change(index: number) {
     if (index < 0 || index >= cells.length) return;
     locate(
@@ -88,6 +187,7 @@ export function Comparison({
     );
     if (
       tool === "move" ||
+      readOnly ||
       zoom === 0 ||
       locked ||
       (focus >= 0 && cells[index] !== focus)
@@ -97,23 +197,75 @@ export function Comparison({
       if (cells[index] < 0) return;
       if (marks.has(index)) marks.delete(index);
       else marks.add(index);
-      commit({ ...current, done: [...marks] });
+      const today = dayKey();
+      const activity = {
+        ...current.activity,
+        [today]: (current.activity?.[today] || 0) + (marks.has(index) ? 1 : -1),
+      };
+      commit({ ...current, done: [...marks], activity, zoom, focus });
+      return;
+    }
+    if (local) {
+      const result = reduceSingles(current, strength, guard);
+      const next = cells.slice();
+      let changed = 0;
+      for (const pos of result.changed) {
+        if (
+          Math.abs((pos % w) - (index % w)) <= 5 &&
+          Math.abs(Math.floor(pos / w) - Math.floor(index / w)) <= 5 &&
+          (focus < 0 || cells[pos] === focus)
+        ) {
+          next[pos] = result.chart.cells[pos];
+          changed++;
+        }
+      }
+      if (changed) commit({ ...current, cells: next });
+      locate(`Cleaned ${changed} stitches in this area.`);
       return;
     }
     if (brush === -2) {
       setBrush(cells[index]);
       return;
     }
-    if (brush === cells[index]) return;
+    if (radius === -1 && anchor < 0) {
+      corner(index);
+      return;
+    }
     const next = cells.slice();
-    next[index] = brush;
+    const x = index % w,
+      y = Math.floor(index / w),
+      ax = anchor % w,
+      ay = Math.floor(anchor / w);
+    const rect = radius === -1;
+    for (
+      let j = rect ? Math.min(y, ay) : Math.max(0, y - radius);
+      j <= (rect ? Math.max(y, ay) : Math.min(h - 1, y + radius));
+      j++
+    ) {
+      for (
+        let k = rect ? Math.min(x, ax) : Math.max(0, x - radius);
+        k <= (rect ? Math.max(x, ax) : Math.min(w - 1, x + radius));
+        k++
+      ) {
+        const pos = j * w + k;
+        if (
+          !marks.has(pos) &&
+          !guard.has(pos) &&
+          (focus < 0 || cells[pos] === focus)
+        )
+          next[pos] = brush;
+      }
+    }
+    corner(-1);
+    if (next.every((v, i) => v === cells[i])) return;
     update({
       past: [...past.slice(-49), current],
       current: {
+        ...current,
         w,
         h,
         cells: next,
-        done: current.done?.filter((i) => i !== index),
+        done: current.done,
       },
       future: [],
     });
@@ -124,10 +276,10 @@ export function Comparison({
     () => () => {
       pending.current = false;
     },
-    [locked, current, count],
+    [locked, current, count, print, letter, color, layout, legend],
   );
   const disabled = locked || busy || !info.total;
-  async function download() {
+  async function download(proofOnly = false) {
     if (disabled || pending.current) return;
     pending.current = true;
     setBusy(true);
@@ -135,15 +287,29 @@ export function Comparison({
     try {
       const { symbolPdf } = await import("@/lib/symbol-pdf");
       if (!pending.current) return;
-      const pdf = await symbolPdf(current, count, s);
+      const pdf = await symbolPdf(current, count, s, {
+        mode: print,
+        layout,
+        legend,
+        letter,
+        color,
+      });
       if (!pending.current) return;
       const url = URL.createObjectURL(pdf);
+      if (proofOnly) {
+        proof(url);
+        return;
+      }
       const a = document.createElement("a");
       a.href = url;
       a.download = `XStitchTools-${w}x${h}-${which + 1}.pdf`;
       a.click();
       successEvent("pdf_download", source);
-      recordPdf(current, which);
+      recordPdf(
+        current,
+        which,
+        `${letter ? "Letter" : "A4"} · ${print} · ${layout}`,
+      );
       track("export", { tool: "stitch-pair", format: "pdf" });
       setTimeout(() => URL.revokeObjectURL(url), 60000);
     } catch {
@@ -203,7 +369,13 @@ export function Comparison({
                   setBrush(-2);
                 }}
               >
-                <Preview chart={c} />
+                <span>
+                  {a.isolated < stats(hist[1 - i].current).isolated
+                    ? "Fewer isolated stitches"
+                    : a.ids.length > stats(hist[1 - i].current).ids.length
+                      ? "More shades"
+                      : "Palette " + (i + 1)}
+                </span>
                 <strong>
                   {i + 1}: {a.ids.length}{" "}
                   {a.ids.length === 1 ? "color" : s.colors}
@@ -224,7 +396,11 @@ export function Comparison({
             <select
               aria-label={s.thread}
               value={brush}
-              onChange={(e) => setBrush(+e.target.value)}
+              onChange={(e) => {
+                setBrush(+e.target.value);
+                corner(-1);
+                region(false);
+              }}
             >
               <option value={-2}>{s.pick}</option>
               <option value={-1}>{s.erase}</option>
@@ -311,7 +487,93 @@ export function Comparison({
                     : "Pick a color, then tap to edit."}{" "}
               {position}
             </small>
+            {tool === "paint" && (
+              <label>
+                Brush size
+                <select
+                  value={radius}
+                  onChange={(e) => {
+                    resize(+e.target.value);
+                    corner(-1);
+                  }}
+                >
+                  <option value={0}>Single stitch</option>
+                  <option value={1}>3 × 3</option>
+                  <option value={2}>5 × 5</option>
+                  <option value={-1}>Rectangle · tap two corners</option>
+                </select>
+              </label>
+            )}
+            {anchor >= 0 && (
+              <button onClick={() => corner(-1)}>Cancel rectangle</button>
+            )}
+            <button
+              aria-pressed={readOnly}
+              onClick={() => {
+                freeze(!readOnly);
+                corner(-1);
+              }}
+            >
+              {readOnly ? "Unlock canvas" : "Lock canvas"}
+            </button>
+            {tool === "paint" && (
+              <div className="brushes">
+                <button
+                  disabled={radius < 0 || brush === -2}
+                  aria-pressed={continuous}
+                  onClick={() => {
+                    drag(!continuous);
+                    region(false);
+                  }}
+                >
+                  Continuous brush
+                </button>
+                <button
+                  aria-pressed={local}
+                  onClick={() => {
+                    region(!local);
+                    drag(false);
+                    corner(-1);
+                  }}
+                >
+                  Clean 11 × 11 area
+                </button>
+              </div>
+            )}
+            {readOnly && (
+              <small>
+                Canvas locked. Tap to inspect without making changes.
+              </small>
+            )}
+            {canDraw && (
+              <small>Drag to paint. Switch to Pan to move the chart.</small>
+            )}
+            <details>
+              <summary>Weekly progress</summary>
+              {Array.from({ length: 7 }, (_, i) => dayKey(i)).map((d) => (
+                <div key={d}>
+                  {d}{" "}
+                  <meter
+                    min={0}
+                    max={Math.max(1, ...Object.values(current.activity || {}))}
+                    value={Math.max(0, current.activity?.[d] || 0)}
+                  />{" "}
+                  {current.activity?.[d] || 0}
+                </div>
+              ))}
+            </details>
+            <button aria-pressed={dim} onClick={() => shade(!dim)}>
+              Dim chart
+            </button>
             <progress max={info.total || 1} value={marks.size} />
+            <small>
+              Net marks today · {current.activity?.[dayKey()] || 0} · Last 7
+              days ·{" "}
+              {Array.from(
+                { length: 7 },
+                (_, n) => current.activity?.[dayKey(n)] || 0,
+              ).reduce((a, b) => a + b, 0)}
+            </small>
             <b>
               {marks.size} / {info.total} stitched ·{" "}
               {
@@ -351,13 +613,47 @@ export function Comparison({
               ref={canvas}
               style={{
                 width: zoom ? zoom * w : "100%",
+                touchAction: canDraw ? "none" : "auto",
+                filter: dim ? "brightness(.72)" : "none",
                 height: "auto",
                 display: "block",
               }}
               width={w * 20}
               height={h * 20}
               aria-label={s.edit}
+              onPointerDown={(e) => {
+                if (!canDraw || !e.isPrimary || e.button !== 0) return;
+                e.currentTarget.setPointerCapture(e.pointerId);
+                stroke.current = {
+                  pointer: e.pointerId,
+                  last: -1,
+                  cells: cells.slice(),
+                  chart: current,
+                };
+                draw(e);
+              }}
+              onPointerMove={draw}
+              onPointerUp={(e) => {
+                const line = stroke.current;
+                if (!line || line.pointer !== e.pointerId) return;
+                draw(e);
+                stroke.current = null;
+                if (
+                  canDraw &&
+                  current === line.chart &&
+                  line.cells.some((v, i) => v !== cells[i])
+                )
+                  commit({ ...current, cells: line.cells });
+                else redraw((n) => n + 1);
+              }}
+              onLostPointerCapture={(e) => {
+                if (stroke.current?.pointer === e.pointerId) {
+                  stroke.current = null;
+                  redraw((n) => n + 1);
+                }
+              }}
               onClick={(e) => {
+                if (canDraw) return;
                 const b = e.currentTarget.getBoundingClientRect();
                 change(
                   Math.floor(((e.clientY - b.top) * h) / b.height) * w +
@@ -373,6 +669,38 @@ export function Comparison({
           </p>
         </>
       )}
+      {!edit && (
+        <>
+          <Loupe
+            alternate={alt}
+            meters={inventory.meters}
+            chart={current}
+            clean={clean.chart}
+            guard={guard}
+            protect={(pins) => {
+              if (!locked) commit({ ...current, pins: [...pins] });
+            }}
+            apply={commit}
+            locked={locked}
+            count={count}
+            photo={photo}
+            crop={crop}
+          />
+          {past.length > 0 && (
+            <button
+              onClick={() =>
+                update({
+                  current: past[past.length - 1],
+                  past: past.slice(0, -1),
+                  future: [current, ...future],
+                })
+              }
+            >
+              Undo chart edit
+            </button>
+          )}
+        </>
+      )}
       <p>
         {w} × {h} {s.stitches}. {s.size}: {(w / count).toFixed(2)} ×{" "}
         {(h / count).toFixed(2)} in ({count} ct)
@@ -381,6 +709,7 @@ export function Comparison({
         <button
           onClick={() => {
             setEdit(!edit);
+            corner(-1);
             mode("paint");
             highlight(-1);
             locate("");
@@ -393,7 +722,8 @@ export function Comparison({
             onClick={() => {
               setEdit(true);
               mode("mark");
-              scale(20);
+              scale(current.zoom ?? 20);
+              highlight(current.focus ?? -1);
             }}
           >
             Stitch mode
@@ -403,12 +733,76 @@ export function Comparison({
           className="ss-primary"
           disabled={disabled}
           aria-busy={busy}
-          onClick={download}
+          onClick={() => download()}
         >
           {busy ? "…" : s.pdf}
         </button>
       </div>
       {error && <p role="alert">{s.error}</p>}
+      <details>
+        <summary>Print settings &amp; PDF preview</summary>
+        <div className="brushes">
+          <select
+            aria-label="Paper"
+            value={letter ? "Letter" : "A4"}
+            onChange={(e) => paper(e.target.value === "Letter")}
+          >
+            <option>A4</option>
+            <option>Letter</option>
+          </select>
+          <select
+            aria-label="Symbols"
+            value={print}
+            onChange={(e) => format(e.target.value as SymbolPdfMode)}
+          >
+            <option value="standard">Standard</option>
+            <option value="large">Large symbols</option>
+            <option value="high-contrast">High contrast</option>
+          </select>
+          <label>
+            <input
+              type="checkbox"
+              checked={color && print !== "high-contrast"}
+              disabled={print === "high-contrast"}
+              onChange={(e) => ink(e.target.checked)}
+            />{" "}
+            Color grid
+          </label>
+          <select
+            aria-label="Page layout"
+            value={layout}
+            onChange={(e) => arrange(e.target.value as typeof layout)}
+          >
+            <option value="tiles">Tiled pages</option>
+            <option value="overlap">Two-stitch overlap</option>
+            <option value="single">Fit grid on one page</option>
+          </select>
+          <label>
+            <input
+              type="checkbox"
+              checked={legend}
+              onChange={(e) => repeat(e.target.checked)}
+            />{" "}
+            Repeat DMC key
+          </label>
+          <button disabled={disabled} onClick={() => download(true)}>
+            Preview PDF
+          </button>
+        </div>
+        <p>
+          Print at 100%. Check the one-inch line.{" "}
+          {layout === "single"
+            ? "The grid scales to fit. Symbols may be small. The key prints separately."
+            : layout === "overlap"
+              ? "Align two shared rows or columns. Stitch them only once."
+              : "Join sheets edge to edge."}
+        </p>
+        {preview && (
+          <a href={preview} target="_blank" rel="noopener">
+            Open full PDF preview ↗
+          </a>
+        )}
+      </details>
       <details>
         <summary>
           {s.key} ({info.ids.length})
@@ -485,7 +879,7 @@ export function Comparison({
             which={which}
             count={count}
           />
-          <Supplies chart={current} count={count} />
+          <Supplies chart={current} count={count} inventory={inventory} />
         </>
       </div>
     </div>

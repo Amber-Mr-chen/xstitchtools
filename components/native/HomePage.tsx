@@ -2,6 +2,7 @@
 import { successEvent, type PatternSource } from "../Analytics";
 import { rich } from "./PageParts";
 import LiveSample from "./LiveSample";
+import { Samples } from "./Samples";
 import React, { useEffect, useRef, useState } from "react";
 import type { NativeRouteProps } from "./registry";
 import { SiteHeader, SiteFooter } from "../site/SiteChrome";
@@ -19,10 +20,17 @@ import { compare, type Chart } from "@/lib/chart";
 import { uiStringsFor } from "@/lib/ui-strings";
 import { loadPattern, type Saved } from "./Patterns";
 import { Comparison } from "./Comparison";
+import { GuideLinks } from "./Guide";
+import { MyFloss, useFloss } from "./Floss";
+import { reduceSingles, trimAlpha } from "@/lib/chart";
 import { defaults, rows } from "@/lib/chart";
 import { readDraft, draftKey } from "./Patterns";
 import "./stitch.css";
 export default function HomePage({ config, content, route }: NativeRouteProps) {
+  const inventory = useFloss();
+  const [style, choose] = useState("Photo"),
+    [preset, select] = useState("Balanced"),
+    [owned, useOwned] = useState(false);
   const s = uiStringsFor("en"),
     input = useRef<HTMLInputElement>(null),
     options = useRef<HTMLDetailsElement>(null);
@@ -57,12 +65,17 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
     file?: File;
     source?: PatternSource;
     settings: typeof settings;
+    style?: string;
+    preset?: string;
+    owned?: boolean;
     crop?: typeof defaults;
   }>();
   const [saved, setSaved] = useState<Saved>(),
     [warning, warn] = useState("");
   useEffect(() => {
     const params = new URLSearchParams(location.search);
+    if (params.get("portrait") === "1" && !params.has("pattern"))
+      choose("Portrait");
     try {
       resume(!!readDraft());
     } catch {}
@@ -107,6 +120,9 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
   const matches =
     snapshot &&
     file === snapshot.file &&
+    style === (snapshot.style ?? "Photo") &&
+    preset === (snapshot.preset ?? "Balanced") &&
+    owned === !!snapshot.owned &&
     settings.width === snapshot.settings.width &&
     settings.first === snapshot.settings.first &&
     settings.second === snapshot.settings.second &&
@@ -132,6 +148,9 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
           second: "24",
         };
       setFile(undefined);
+      choose("Photo");
+      select("Balanced");
+      useOwned(false);
       setSaved({ ...p, id: "" });
       setCharts(p.charts);
       setSnapshot({ settings: next, source: p.source });
@@ -148,6 +167,9 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
     if (!snapshot || busy) return;
     setSource(snapshot.source ?? "upload");
     setFile(snapshot.file);
+    choose(snapshot.style ?? "Photo");
+    select(snapshot.preset ?? "Balanced");
+    useOwned(!!snapshot.owned);
     setSettings(snapshot.settings);
     trim(snapshot.crop ?? defaults);
     setError(false);
@@ -193,7 +215,7 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
       options.current!.open = true;
       return;
     }
-    if (height > 240) return;
+    if (!height || height > 240 || (owned && !inventory.ids.length)) return;
     if (charts && !confirm(s.replace)) return;
     if (
       !charts &&
@@ -211,11 +233,28 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
       img.src = url;
       await img.decode();
       await new Promise((r) => setTimeout(r, 70));
-      const result = compare(img, width, [a, b], 240, crop);
+      const raw = compare(
+        img,
+        width,
+        [a, b],
+        240,
+        crop,
+        !["Photo", "Portrait"].includes(style),
+        owned ? inventory.ids : [],
+      );
+      const result =
+        preset === "Easy stitch" && style === "Photo"
+          ? raw.map((c) => reduceSingles(c, 6).chart)
+          : raw;
       setSaved(undefined);
       warn("");
       setCharts(result);
-      setSnapshot({ file, settings, source, crop });
+      requestAnimationFrame(() =>
+        document
+          .querySelector(".comparison")
+          ?.scrollIntoView({ block: "start" }),
+      );
+      setSnapshot({ file, settings, source, crop, style, preset, owned });
       successEvent("pattern_generated", source);
       setRevision((v) => v + 1);
       options.current!.open = false;
@@ -243,11 +282,16 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
             data-operation="stitch-pair"
             data-state={state}
           >
-            <h1>{content.h1}</h1>
+            <h1>
+              {charts
+                ? "Your stitch studio"
+                : "Turn a photo into a cross stitch pattern"}
+            </h1>
             {!charts && !file && (
               <p className="xsIntro">
-                Compare two palettes, plan your floss and print a free PDF. Your
-                photo stays on this device.
+                Compare two thread palettes, see what to buy and download a free
+                printable PDF. No sign-in needed. Your photo stays on this
+                device.
               </p>
             )}
             {!charts && draft && (
@@ -302,6 +346,13 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
                       {thumbnail && (
                         <img
                           src={thumbnail}
+                          onError={() => {
+                            measure([0, 0]);
+                            explain(
+                              "Cannot read this image. Choose a valid JPEG, PNG or WebP.",
+                            );
+                            setError(true);
+                          }}
                           onLoad={(e) =>
                             measure([
                               e.currentTarget.naturalWidth,
@@ -341,7 +392,90 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
                       {s.sample}
                     </button>
                   )}
+                  {!file && !charts && (
+                    <Samples
+                      onPick={(f, style) => {
+                        pick(f, "sample");
+                        choose(style);
+                      }}
+                    />
+                  )}
                   {warning && <p role="alert">{warning}</p>}
+                  {file && (
+                    <div className="setup">
+                      <label>
+                        Image type
+                        <select
+                          disabled={busy}
+                          value={style}
+                          onChange={(e) => choose(e.target.value)}
+                        >
+                          {[
+                            "Photo",
+                            "Portrait",
+                            "Illustration",
+                            "Logo",
+                            "Pixel art",
+                            "Line art",
+                          ].map((x) => (
+                            <option key={x}>{x}</option>
+                          ))}
+                        </select>
+                      </label>
+                      <label>
+                        Pattern style
+                        <select
+                          disabled={busy}
+                          value={preset}
+                          onChange={(e) => {
+                            const v = e.target.value;
+                            select(v);
+                            const [first, second] =
+                              v === "Easy stitch"
+                                ? ["8", "12"]
+                                : v === "Balanced"
+                                  ? ["12", "24"]
+                                  : ["24", "48"];
+                            setSettings({ ...settings, first, second });
+                          }}
+                        >
+                          {["Easy stitch", "Balanced", "High detail"].map(
+                            (x) => (
+                              <option key={x}>{x}</option>
+                            ),
+                          )}
+                        </select>
+                      </label>
+                      <small>
+                        {style === "Portrait"
+                          ? "Crop around the face. Automatic cleanup is off to preserve highlights."
+                          : style === "Photo"
+                            ? preset === "Easy stitch"
+                              ? "Fewer shades with automatic cleanup. Check fine details."
+                              : "Smooth shading for photos."
+                            : "Sharp edges without blended border colors."}
+                      </small>
+                    </div>
+                  )}
+                  <MyFloss stock={inventory} />
+                  {file && (
+                    <label className="useStock">
+                      <input
+                        type="checkbox"
+                        checked={owned}
+                        disabled={busy}
+                        onChange={(e) => useOwned(e.target.checked)}
+                      />{" "}
+                      Use my floss for palette 2
+                    </label>
+                  )}
+                  {owned && file && (
+                    <small>
+                      {inventory.ids.length
+                        ? "Uses owned shades only. Check quantities after generating."
+                        : "Add at least one shade to My floss first."}
+                    </small>
+                  )}
                   {saved && !file && (
                     <p>
                       Editing {saved.name}. Only the charts were saved. Choose a
@@ -414,6 +548,19 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
                           Set the cutoff to 0 to keep faint edges. Applied when
                           you compare.
                         </small>
+                        <button
+                          disabled={busy}
+                          onClick={(e) => {
+                            const img =
+                              e.currentTarget.parentElement!.querySelector(
+                                "img",
+                              );
+                            if (img?.naturalWidth)
+                              trim(trimAlpha(img, crop.alpha));
+                          }}
+                        >
+                          Trim transparent edges
+                        </button>
                         <button onClick={() => trim(defaults)}>
                           Reset crop and cutoff
                         </button>
@@ -450,7 +597,18 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
                       data-tool-primary="true"
                       data-jtbd-action="stitch-pair"
                       data-tool-run="stitch-pair"
-                      aria-disabled={!file || busy}
+                      disabled={
+                        !size[0] ||
+                        busy ||
+                        height > 240 ||
+                        (owned && !inventory.ids.length)
+                      }
+                      aria-disabled={
+                        !size[0] ||
+                        busy ||
+                        height > 240 ||
+                        (owned && !inventory.ids.length)
+                      }
                       aria-busy={busy}
                       onClick={run}
                     >
@@ -464,6 +622,9 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
               result={
                 charts && snapshot ? (
                   <Comparison
+                    inventory={inventory}
+                    photo={matches ? thumbnail : undefined}
+                    crop={crop}
                     source={snapshot.source}
                     saved={saved}
                     key={revision}
@@ -487,41 +648,48 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
               </p>
             )}
           </section>
-          {content.sections.map((section: any, index) => {
-            const last = index === content.sections.length - 1;
-            return (
-              <React.Fragment key={section.id}>
-                {last && content.faq?.length ? (
-                  <Section id="faq" title={s.questions}>
-                    <Faq
-                      items={content.faq.map((f) => ({
-                        ...f,
-                        answer: rich(f.answer),
-                      }))}
-                    />
-                  </Section>
-                ) : null}
-                <Section id={section.id} title={section.title}>
-                  {last ? (
-                    <a href="#tool">Back to pattern maker</a>
-                  ) : (
-                    <p>{rich(section.body)}</p>
-                  )}
-                  {section.steps?.length ? (
-                    <ol className="instructions">
-                      {section.steps.map(
-                        (step: { title: string; body: string }, i: number) => (
-                          <li key={i}>
-                            <strong>{step.title}</strong> {rich(step.body)}
-                          </li>
-                        ),
-                      )}
-                    </ol>
+          <details className="tutorial">
+            <summary>Photo tips, printing help &amp; FAQs</summary>
+            {content.sections.map((section: any, index) => {
+              const last = index === content.sections.length - 1;
+              return (
+                <React.Fragment key={section.id}>
+                  {last && content.faq?.length ? (
+                    <Section id="faq" title={s.questions}>
+                      <Faq
+                        items={content.faq.map((f) => ({
+                          ...f,
+                          answer: rich(f.answer),
+                        }))}
+                      />
+                    </Section>
                   ) : null}
-                </Section>
-              </React.Fragment>
-            );
-          })}
+                  <Section id={section.id} title={section.title}>
+                    {last ? (
+                      <a href="#tool">Back to pattern maker</a>
+                    ) : (
+                      <p>{rich(section.body)}</p>
+                    )}
+                    {section.steps?.length ? (
+                      <ol className="instructions">
+                        {section.steps.map(
+                          (
+                            step: { title: string; body: string },
+                            i: number,
+                          ) => (
+                            <li key={i}>
+                              <strong>{step.title}</strong> {rich(step.body)}
+                            </li>
+                          ),
+                        )}
+                      </ol>
+                    ) : null}
+                  </Section>
+                </React.Fragment>
+              );
+            })}
+          </details>
+          {!charts && <GuideLinks />}
           {route.lastModified && (
             <p className="ss-container">
               <small>

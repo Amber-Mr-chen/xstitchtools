@@ -3,7 +3,56 @@ import ref from "./dmc.json";
 export const threads = ref
   .slice()
   .sort((a, b) => a.code.localeCompare(b.code, "en", { numeric: true }));
-export type Chart = { w: number; h: number; cells: number[]; done?: number[] };
+export type Chart = {
+  w: number;
+  h: number;
+  cells: number[];
+  done?: number[];
+  pins?: number[];
+  activity?: Record<string, number>;
+  zoom?: number;
+  focus?: number;
+};
+export function dayKey(offset = 0) {
+  const d = new Date();
+  d.setDate(d.getDate() - offset);
+  return [d.getFullYear(), d.getMonth() + 1, d.getDate()].join("-");
+}
+export function trimAlpha(image: HTMLImageElement, alpha: number) {
+  const c = document.createElement("canvas");
+  const ratio = Math.min(
+    1,
+    1600 / Math.max(image.naturalWidth, image.naturalHeight),
+  );
+  const w = (c.width = Math.max(1, Math.round(image.naturalWidth * ratio))),
+    h = (c.height = Math.max(1, Math.round(image.naturalHeight * ratio)));
+  const ctx = c.getContext("2d")!;
+  ctx.drawImage(image, 0, 0, w, h);
+  const pixels = ctx.getImageData(0, 0, w, h).data;
+  let left = w,
+    right = w,
+    top = h,
+    bottom = h;
+  for (let i = 0; i < w * h; i++)
+    if (pixels[4 * i + 3] > alpha) {
+      const x = i % w,
+        y = Math.floor(i / w);
+      left = Math.min(left, x);
+      right = Math.min(right, w - x - 1);
+      top = Math.min(top, y);
+      bottom = Math.min(bottom, h - y - 1);
+    }
+  const pct = (v: number, n: number) => Math.min(49, Math.floor((100 * v) / n));
+  return left === w
+    ? { ...defaults, alpha }
+    : {
+        left: pct(left, w),
+        right: pct(right, w),
+        top: pct(top, h),
+        bottom: pct(bottom, h),
+        alpha,
+      };
+}
 export const defaults = { left: 0, right: 0, top: 0, bottom: 0, alpha: 8 };
 export function rows(
   width: number,
@@ -19,12 +68,16 @@ export function rows(
     ),
   );
 }
-export function reduceSingles(chart: Chart, min: number) {
+export function reduceSingles(
+  chart: Chart,
+  min: number,
+  protectedCells = new Set<number>(),
+) {
   const { cells, w, h } = chart,
     done = new Set(chart.done),
     changed: number[] = [];
   const result = cells.map((id, i) => {
-    if (id < 0 || done.has(i)) return id;
+    if (id < 0 || done.has(i) || protectedCells.has(i)) return id;
     const votes = new Map<number, number>();
     for (
       let y = Math.max(0, Math.floor(i / w) - 1);
@@ -93,6 +146,7 @@ const palette = threads.map((t) => lab(t.rgb));
 const distance = (a: number[], b: number[]) =>
   (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2;
 const all = palette.map((_, i) => i);
+export function shadeGap(a:number,b:number){return Math.sqrt(distance(palette[a],palette[b]))*100}
 function nearest(c: number[], ids = all) {
   let min = Infinity,
     id = -1;
@@ -105,12 +159,17 @@ function nearest(c: number[], ids = all) {
   }
   return id;
 }
+export function closestThread(id: number, ids: number[]) {
+  return nearest(palette[id], ids);
+}
 export function compare(
   image: HTMLImageElement,
   w: number,
   limits: number[],
   maxHeight: number,
   c = defaults,
+  crisp = false,
+  stock: number[] = [],
 ) {
   const a = image.naturalWidth,
     b = image.naturalHeight,
@@ -121,6 +180,7 @@ export function compare(
   canvas.height = h;
   const ctx = canvas.getContext("2d")!;
   ctx.imageSmoothingQuality = "high";
+  ctx.imageSmoothingEnabled = !crisp;
   ctx.drawImage(
     image,
     (a * c.left) / 100,
@@ -145,9 +205,18 @@ export function compare(
       weights.set(id, (weights.get(id) || 0) + 1);
     }
   if (!weights.size) throw Error("empty");
-  return limits.map((limit) => {
+  return limits.map((limit, index) => {
+    const choices = index === 1 && stock.length ? stock : all;
     let ids: number[] = [];
     const remaining = new Map(weights);
+    if (choices !== all) {
+      remaining.clear();
+      for (const p of pixels)
+        if (p) {
+          const id = nearest(p, choices);
+          remaining.set(id, (remaining.get(id) || 0) + 1);
+        }
+    }
     while (ids.length < limit && remaining.size) {
       let best = -1,
         score = -1;
@@ -177,7 +246,10 @@ export function compare(
       const next = Array.from(
         new Set(
           Array.from(sums.values(), (s) =>
-            nearest(s.slice(0, 3).map((n) => n / s[3])),
+            nearest(
+              s.slice(0, 3).map((n) => n / s[3]),
+              choices,
+            ),
           ),
         ),
       );

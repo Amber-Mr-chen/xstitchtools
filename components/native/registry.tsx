@@ -1,4 +1,6 @@
 import WorkspacePage from "./WorkspacePage";
+import Guide from './Guide';
+import {guides} from '@/lib/guides';
 import type { ComponentType } from "react";
 
 import type { Route, SiteConfig } from "../../lib/site-config";
@@ -26,6 +28,7 @@ export type NativeRouteProps = {
 };
 
 export const nativeRoutes: Record<string, ComponentType<NativeRouteProps>> = {
+  ...Object.fromEntries(guides.map(g=>[g.path,Guide])),
   "/": HomePage,
   "/my-patterns/": WorkspacePage,
   "/tools/": WorkspacePage,

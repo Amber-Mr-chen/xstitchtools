@@ -1,11 +1,22 @@
-import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
+import { PDFDocument, StandardFonts, rgb, translate } from "pdf-lib";
 import { stats, threads, type Chart } from "./chart";
 import type { uiStringsFor } from "./ui-strings";
+
+export type SymbolPdfMode = "standard" | "large" | "high-contrast";
+
+export type SymbolPdfOptions = {
+  mode?: SymbolPdfMode;
+  letter?: boolean;
+  color?: boolean;
+  layout?: "tiles" | "overlap" | "single";
+  legend?: boolean;
+};
 
 export async function symbolPdf(
   chart: Chart,
   count: number,
   s: ReturnType<typeof uiStringsFor>,
+  options: SymbolPdfOptions = {},
 ) {
   const doc = await PDFDocument.create(),
     font = await doc.embedFont(StandardFonts.Helvetica),
@@ -14,16 +25,32 @@ export async function symbolPdf(
     { ids, counts, total } = stats(chart);
   const symbols =
     "ABCDEFGHJKLMNPQRSTUVWXYZ23456789@#$%&*+?=<>{}[]/abcdefghijklmnopqrstuvwxyz";
+  const mode = options.mode ?? "standard";
+  const largeSymbols = mode === "large";
+  const highContrast = mode === "high-contrast";
   const symbol = (id: number) => symbols[ids.indexOf(id)];
   if (ids.length > symbols.length) throw Error("palette");
   function sheet(title: string) {
-    const page = doc.addPage([595, 842]);
+    const page = doc.addPage(options.letter ? [612, 792] : [595, 842]);
+
     page.setFont(font);
-    page.drawText("XStitchTools    /    " + title, { x: 40, y: 796, size: 15 });
+    page.drawText("XStitchTools    /    " + title, {
+      x: 40,
+      y: options.letter ? 751 : 796,
+      size: 15,
+    });
     page.drawText(
       `${s.page} ${doc.getPageCount()}     ${w} x ${h}     ${total} ${s.stitches}`,
       { x: 40, y: 30, size: 10 },
     );
+    page.drawLine({
+      start: { x: 454, y: 37 },
+      end: { x: 526, y: 37 },
+      thickness: 1,
+    });
+    page.drawText("1 inch at 100%", { x: 455, y: 24, size: 9 });
+    if (options.letter && title === s.key)
+      page.pushOperators(translate(0, -45));
     return page;
   }
   for (let i = 0; i < Math.max(ids.length, 1); i += 28) {
@@ -42,22 +69,40 @@ export async function symbolPdf(
         y: y - 3,
         width: 26,
         height: 16,
-        color: rgb(r, g, b),
+        color: highContrast ? rgb(1, 1, 1) : rgb(r, g, b),
         borderWidth: 0.4,
         borderColor: rgb(0.35, 0.35, 0.35),
       });
-      page.drawText(symbol(id), { x: 79, y, font: mono, size: 14 });
+      page.drawText(symbol(id), {
+        x: 79,
+        y,
+        font: mono,
+        size: largeSymbols ? 16 : 14,
+        color: highContrast ? rgb(0, 0, 0) : undefined,
+      });
       page.drawText(`DMC ${t.code}     ${t.name}`, { x: 110, y, size: 11 });
       page.drawText(`${counts.get(id)} ${s.stitches}`, { x: 451, y, size: 11 });
     });
   }
-  const across = Math.ceil(w / 40),
-    down = Math.ceil(h / 50),
+  const single = options.layout === "single",
+    overlap = options.layout === "overlap" ? 2 : 0;
+  const space = (options.letter ? 580 : 630) - (options.legend ? 95 : 0);
+  const step = single
+    ? Math.min(500 / w, space / h, 16)
+    : largeSymbols
+      ? 16
+      : 12.5;
+  const cols = single ? w : (largeSymbols ? 30 : 40) - overlap,
+    rows = single
+      ? h
+      : Math.min(largeSymbols ? 36 : 50, Math.floor(space / step)) - overlap;
+  const across = Math.max(1, Math.ceil((w - overlap) / cols)),
+    down = Math.max(1, Math.ceil((h - overlap) / rows)),
     firstPage = doc.getPageCount() + 1;
-  for (let row = 0; row < h; row += 50)
-    for (let col = 0; col < w; col += 40) {
-      const nx = Math.min(40, w - col),
-        ny = Math.min(50, h - row);
+  for (let row = 0; row < down * rows; row += rows)
+    for (let col = 0; col < across * cols; col += cols) {
+      const nx = Math.min(cols + overlap, w - col),
+        ny = Math.min(rows + overlap, h - row);
       const p = sheet(
         `${s.rows} ${row + 1}-${row + ny}     ${s.cols} ${col + 1}-${col + nx}`,
       );
@@ -67,59 +112,100 @@ export async function symbolPdf(
           const num = firstPage + y * across + x,
             active = num === pageNo,
             X = 42 + x * 21,
-            Y = 95 - y * 13;
+            Y = 96 - y * 7;
           p.drawRectangle({
             x: X,
             y: Y,
             width: 20,
-            height: 12,
-            color: active ? rgb(0.1, 0.1, 0.1) : rgb(0.94, 0.94, 0.94),
+            height: 7,
+            color: highContrast
+              ? active
+                ? rgb(0, 0, 0)
+                : rgb(1, 1, 1)
+              : active
+                ? rgb(0.1, 0.1, 0.1)
+                : rgb(0.94, 0.94, 0.94),
             borderColor: rgb(0.35, 0.35, 0.35),
             borderWidth: 0.5,
           });
           p.drawText(String(num), {
             x: X + 5,
-            y: Y + 3,
-            size: 8,
+            y: Y + 2,
+            size: 6,
             color: active ? rgb(1, 1, 1) : rgb(0, 0, 0),
           });
         }
       p.drawText(
-        `Page map   /   ${across} across, ${down} down. Match adjoining edges without overlap.`,
-        { x: 143, y: 91, size: 10 },
+        `Page map   /   ${across} across, ${down} down. ${overlap ? "Match the last two rows or columns with the next sheet." : single ? "Overview. Zoom in for small symbols." : "Match adjoining edges without overlap."}`,
+        { x: 175, y: 91, size: 9 },
       );
       p.drawText(
         `Design center at column ${(w + 1) / 2}, row ${(h + 1) / 2}.`,
-        { x: 143, y: 72, size: 10 },
+        { x: 175, y: 72, size: 10 },
       );
-      const X = (x: number) => 50 + x * 12.5,
-        Y = (y: number) => 745 - y * 12.5;
+      if (options.legend)
+        ids.forEach((id, i) =>
+          p.drawText(`${symbol(id)}  ${threads[id].code}`, {
+            x: 45 + (i % 6) * 85,
+            y: 190 - Math.floor(i / 6) * 11,
+            size: 9,
+            font: mono,
+          }),
+        );
+      if (options.letter) p.pushOperators(translate(0, -45));
+      const X = (x: number) => 50 + x * step,
+        Y = (y: number) => 745 - y * step;
       for (let x = 0; x <= nx; x++) {
         p.drawLine({
           start: { x: X(x), y: Y(0) },
           end: { x: X(x), y: Y(ny) },
-          thickness: x % 10 ? 0.3 : 1,
+          thickness:
+            (col + x) % 10
+              ? Math.min(0.3, step * 0.05)
+              : Math.min(1, step * 0.12),
         });
-        if (x % 10 === 0 && x < nx)
+        if ((x + col) % 10 === 0 && x < nx)
           p.drawText(String(col + x + 1), { x: X(x), y: 753, size: 9 });
       }
       for (let y = 0; y <= ny; y++) {
         p.drawLine({
           start: { x: X(0), y: Y(y) },
           end: { x: X(nx), y: Y(y) },
-          thickness: y % 10 ? 0.3 : 1,
+          thickness:
+            (row + y) % 10
+              ? Math.min(0.3, step * 0.05)
+              : Math.min(1, step * 0.12),
         });
         if (y === ny) break;
-        if (y % 10 === 0)
+        if ((row + y) % 10 === 0)
           p.drawText(String(row + y + 1), { x: 25, y: Y(y) - 10, size: 9 });
         for (let x = 0; x < nx; x++) {
           const id = cells[(row + y) * w + col + x];
+          if (id >= 0 && options.color && !highContrast) {
+            const [r, g, b] = threads[id].rgb.map((v) => v / 255);
+            p.drawRectangle({
+              x: X(x) + 0.5,
+              y: Y(y + 1) + 0.5,
+              width: step - 1,
+              height: step - 1,
+              color: rgb(r, g, b),
+            });
+          }
           if (id >= 0)
             p.drawText(symbol(id), {
-              x: X(x) + 3,
-              y: Y(y) - 9.7,
+              x: X(x) + step * 0.24,
+              y: Y(y) - step * 0.776,
               font: mono,
-              size: 11,
+              size: step * 0.88,
+              color:
+                options.color &&
+                !highContrast &&
+                threads[id].rgb.reduce(
+                  (n, v, i) => n + [0.2126, 0.7152, 0.0722][i] * v,
+                  0,
+                ) < 125
+                  ? rgb(1, 1, 1)
+                  : rgb(0, 0, 0),
             });
         }
       }

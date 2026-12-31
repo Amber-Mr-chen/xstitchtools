@@ -203,7 +203,9 @@ export type SiteConfig = {
   googleSiteVerification?: string | null;
 };
 
-export const siteConfig = rawSiteConfig as unknown as SiteConfig;
+import {guides} from './guides';
+const sourceConfig=rawSiteConfig as unknown as SiteConfig;
+export const siteConfig:SiteConfig = {...sourceConfig,routes:[...sourceConfig.routes,...guides.map(g=>({path:g.path,contentKey:g.slug,title:g.h1+' | XStitchTools',description:g.description,index:true,canonical:g.path,navLabel:g.h1,routeArchetype:'tool' as const,publicExposure:true}))]};
 
 // Route paths are compared after normalization. The catch-all segment array
 // never carries a trailing slash, while route contracts frequently do

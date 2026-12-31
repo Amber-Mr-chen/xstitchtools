@@ -1,38 +1,70 @@
 import { useState } from "react";
 import { type Chart, threads, stats } from "@/lib/chart";
 import { cutSize } from "@/lib/fabric";
-export function Supplies({ chart, count }: { chart: Chart; count: number }) {
+import {
+  inventoryLine,
+  type InventoryLine,
+  type InventoryUnit,
+} from "@/lib/inventory";
+
+import { type Floss, quantity } from "./Floss";
+import { parseInventoryInput } from "@/lib/inventory";
+export function Supplies({
+  chart,
+  count,
+  inventory,
+}: {
+  chart: Chart;
+  count: number;
+  inventory: Floss;
+}) {
+  const [price, priceAt] = useState(""),
+    [speed, pace] = useState("100"),
+    [daily, hours] = useState("1");
   const [strands, setStrands] = useState(2),
     [margin, setMargin] = useState(3),
     [extra, setExtra] = useState(20),
-    [stock, setStock] = useState<Record<number, string>>({});
+    [unit, setUnit] = useState<InventoryUnit>("skeins"),
+    [draft, setDraft] = useState<Record<number, string>>({});
+  const value = (id: number) =>
+    draft[id] ?? quantity(inventory.meters[threads[id].code], unit);
+  function change(id: number, raw: string) {
+    const v = parseInventoryInput(raw, unit);
+    setDraft({ ...draft, [id]: raw });
+    if (v.ok)
+      inventory.save({ ...inventory.meters, [threads[id].code]: v.meters });
+  }
   const { w, h } = chart,
     info = stats(chart);
-  const lines = info.ids.map((id) => {
+  const lines: InventoryLine[] = info.ids.map((id) => {
     const stitches = info.counts.get(id)!;
     const length =
       (((stitches * (2 * Math.SQRT2 + 2) * 0.0254) / count) *
         strands *
         (1 + extra / 100)) /
       6;
-    const have = Math.max(0, Math.floor(+stock[id] || 0));
-    return {
-      id,
-      stitches,
-      length,
-      have,
-      buy: Math.max(0, Math.ceil(length / 8) - have),
-    };
+    return inventoryLine(id, stitches, length, value(id), unit);
   });
+  const hasErrors = lines.some((line) => !line.stock.ok);
   function csv() {
+    if (hasErrors) return;
     const rows = [
-      ["DMC", "Color", "Stitches", "Meters", "Owned skeins", "Buy skeins"],
+      [
+        "DMC",
+        "Color",
+        "Stitches",
+        "Estimated meters",
+        "Stock " + unit,
+        "Missing meters",
+        "Buy skeins",
+      ],
       ...lines.map((l) => [
         threads[l.id].code,
         threads[l.id].name,
         l.stitches,
-        l.length.toFixed(3),
-        l.have,
+        l.estimatedMeters.toFixed(3),
+        l.stock.ok ? l.stock.value : "",
+        l.missingMeters.toFixed(3),
         l.buy,
       ]),
     ];
@@ -99,50 +131,143 @@ export function Supplies({ chart, count }: { chart: Chart; count: number }) {
         </label>
       </div>
       <h3>
-        Shopping list · {lines.reduce((sum, x) => sum + x.buy, 0)} skeins to buy
+        Shopping list ·{" "}
+        {hasErrors
+          ? "Check quantities"
+          : `${lines.reduce((sum, x) => sum + x.buy, 0)} skeins to buy`}
       </h3>
+      <div className="brushes">
+        <label>
+          Price per skein
+          <input
+            type="number"
+            min="0"
+            step="0.01"
+            value={price}
+            onChange={(e) => priceAt(e.target.value)}
+          />
+        </label>
+        <label>
+          Stitches per hour
+          <input
+            type="number"
+            min="1"
+            value={speed}
+            onChange={(e) => pace(e.target.value)}
+          />
+        </label>
+        <label>
+          Hours per day
+          <input
+            type="number"
+            min="0.1"
+            max="24"
+            step="0.1"
+            value={daily}
+            onChange={(e) => hours(e.target.value)}
+          />
+        </label>
+      </div>
+      {price && +price >= 0 && !hasErrors && (
+        <p>
+          Estimated floss cost in your currency ·{" "}
+          {(lines.reduce((n, l) => n + l.buy, 0) * +price).toFixed(2)}
+        </p>
+      )}
+      {+speed >= 1 && +daily >= 0.1 && +daily <= 24 && (
+        <p>
+          About {((info.total - (chart.done?.length || 0)) / +speed).toFixed(1)}{" "}
+          hours left ·{" "}
+          {Math.ceil(
+            (info.total - (chart.done?.length || 0)) / +speed / +daily,
+          )}{" "}
+          stitching days at this pace.
+        </p>
+      )}
+      {inventory.warning}
       <p>
-        Estimated from all {info.total} full crosses, rounded up per color to 8
-        m skeins. Allow more for long jumps. Enter whole skeins on hand for this
-        session.
+        Estimated from all {info.total} full crosses. Stock is converted at 8
+        meters per skein; buying is rounded up separately for each color.
       </p>
-      <table>
-        <thead>
-          <tr>
-            {["DMC", "Sts", "m", "Own", "Buy"].map((k) => (
-              <th key={k}>{k}</th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {lines.map((l) => (
-            <tr key={l.id}>
-              <td title={threads[l.id].name}>
-                <i style={{ background: threads[l.id].hex }} />
-                {threads[l.id].code}
-              </td>
-              <td>{l.stitches}</td>
-              <td>{(Math.ceil(l.length * 100) / 100).toFixed(2)}</td>
-              <td>
-                <input
-                  aria-label={"Owned DMC " + threads[l.id].code}
-                  inputMode="numeric"
-                  placeholder="0"
-                  value={stock[l.id] || ""}
-                  onChange={(e) =>
-                    setStock({
-                      ...stock,
-                      [l.id]: e.target.value.replace(/\D/g, "").slice(0, 3),
-                    })
-                  }
-                />
-              </td>
-              <td>{l.buy}</td>
+      <fieldset disabled={hasErrors} onChange={() => setDraft({})}>
+        <legend>Stock unit</legend>
+        <label>
+          <input
+            type="radio"
+            name="inventory-unit"
+            checked={unit === "skeins"}
+            onChange={() => setUnit("skeins")}
+          />{" "}
+          Skeins (8 m each)
+        </label>
+        <label>
+          <input
+            type="radio"
+            name="inventory-unit"
+            checked={unit === "meters"}
+            onChange={() => setUnit("meters")}
+          />{" "}
+          Meters
+        </label>
+      </fieldset>
+      <div style={{ overflowX: "auto" }}>
+        <table>
+          <thead>
+            <tr>
+              {[
+                "DMC",
+                "Sts",
+                "Estimated m",
+                "Stock",
+                "Missing m",
+                "Buy skeins",
+              ].map((k) => (
+                <th key={k}>{k}</th>
+              ))}
             </tr>
-          ))}
-        </tbody>
-      </table>
-      <button onClick={csv}>Download shopping list · CSV</button>
+          </thead>
+          <tbody>
+            {lines.map((l) => (
+              <tr key={l.id}>
+                <td title={threads[l.id].name}>
+                  <i style={{ background: threads[l.id].hex }} />
+                  {threads[l.id].code}
+                </td>
+                <td>{l.stitches}</td>
+                <td>{l.estimatedMeters.toFixed(3)}</td>
+                <td>
+                  <input
+                    aria-label={`Stock ${threads[l.id].code} in ${unit}`}
+                    inputMode="decimal"
+                    placeholder="0"
+                    value={value(l.id)}
+                    onBlur={() => {
+                      if (l.stock.ok)
+                        setDraft((d) => {
+                          const copy = { ...d };
+                          delete copy[l.id];
+                          return copy;
+                        });
+                    }}
+                    onChange={(e) => change(l.id, e.target.value)}
+                  />
+                  {!l.stock.ok && <small role="alert">{l.stock.error}</small>}
+                </td>
+                <td>{l.stock.ok ? l.missingMeters.toFixed(3) : "—"}</td>
+                <td>{l.buy}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <button onClick={csv} disabled={hasErrors} aria-disabled={hasErrors}>
+        Download shopping list · CSV
+      </button>
+      {hasErrors && (
+        <p role="alert">
+          Fix the stock values above before exporting the shopping list.
+        </p>
+      )}
     </details>
   );
 }

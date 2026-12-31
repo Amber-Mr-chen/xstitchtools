@@ -2,7 +2,7 @@
   "title": "XStitchTools Pricing | Free and Print Pro",
   "description": "Compare the free XStitchTools chart maker with Print Pro, which is planned for a future launch.",
   "h1": "XStitchTools Pricing",
-  "heroText": "Make and print standard charts for free. Preview adjoining pages before stitching.",
+  "heroText": "Make and print your pattern for free. A4 and US Letter, large symbols, color grids and high contrast are included. No account required. Print Pro is unavailable.",
   "ctas": [
     {
       "label": "Make a free chart",
@@ -89,14 +89,14 @@
           {
             "cells": [
               "Symbol size",
-              "Standard",
-              "Larger symbols with adjusted spacing and page breaks"
+              "Standard or large",
+              "Standard or large"
             ]
           },
           {
             "cells": [
               "Thread key",
-              "Whole chart",
+              "Whole chart or repeated DMC key",
               "Whole chart plus a key on each page"
             ]
           },

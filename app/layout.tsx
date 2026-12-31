@@ -7,7 +7,8 @@
 // every look.
 import "./frame.css";
 import "./globals.css";
-import ProductionAnalyticsTags from "../lib/production-analytics-tags";
+import './studio.css';
+// Analytics.tsx owns consent. Measurement sends only allow-listed fields.
 
 export const metadata = {
   title: "Shipsite Generated Site",
@@ -15,5 +16,5 @@ export const metadata = {
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return <><ProductionAnalyticsTags />{children}</>;
+  return children;
 }

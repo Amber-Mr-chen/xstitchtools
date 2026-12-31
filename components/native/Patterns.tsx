@@ -3,6 +3,8 @@ import type { PatternSource } from "../Analytics";
 import { useState, useEffect } from "react";
 import { stats, threads, type Chart } from "@/lib/chart";
 import { Field, Fields, Section } from "../Layout";
+import { stockKey, validateStock, useFloss, MyFloss } from "./Floss";
+import { metersPerStitch } from "@/lib/optimize";
 
 const prefix = "xstitch:pattern:1:",
   logKey = "xstitch:downloads:1";
@@ -33,25 +35,53 @@ function validate(p: Pattern): Pattern {
     !integer(p.updated, 1, 8640000000000000)
   )
     throw Error();
-  const charts = p.charts.map(({ w, h, cells, done }) => {
-    if (
-      !integer(w, 10, 160) ||
-      !integer(h, 1, 240) ||
-      !Array.isArray(cells) ||
-      cells.length !== w * h ||
-      !cells.every((i) => integer(i, -1, threads.length - 1)) ||
-      stats({ w, h, cells }).ids.length > 48
-    )
-      throw Error();
-    if (
-      done !== undefined &&
-      (!Array.isArray(done) ||
-        done.length > cells.length ||
-        !done.every((i) => integer(i, 0, cells.length - 1) && cells[i] >= 0))
-    )
-      throw Error();
-    return { w, h, cells, done: done ? Array.from(new Set(done)) : undefined };
-  });
+  const charts = p.charts.map(
+    ({ w, h, cells, done, activity, zoom, focus, pins }) => {
+      if (
+        !integer(w, 10, 160) ||
+        !integer(h, 1, 240) ||
+        !Array.isArray(cells) ||
+        cells.length !== w * h ||
+        !cells.every((i) => integer(i, -1, threads.length - 1)) ||
+        stats({ w, h, cells }).ids.length > 48
+      )
+        throw Error();
+      if (
+        done !== undefined &&
+        (!Array.isArray(done) ||
+          done.length > cells.length ||
+          !done.every((i) => integer(i, 0, cells.length - 1) && cells[i] >= 0))
+      )
+        throw Error();
+      const days = activity
+        ? Object.fromEntries(
+            Object.entries(activity)
+              .filter(
+                ([k, v]) =>
+                  /^\d{4}-\d{1,2}-\d{1,2}$/.test(k) &&
+                  integer(v, -38400, 38400),
+              )
+              .slice(-31),
+          )
+        : undefined;
+      return {
+        w,
+        h,
+        cells,
+        activity: days,
+        pins: Array.isArray(pins)
+          ? [
+              ...new Set(
+                pins.filter((i) => integer(i, 0, w * h - 1) && cells[i] >= 0),
+              ),
+            ]
+          : undefined,
+        zoom: zoom && [10, 20, 30, 40].includes(zoom) ? zoom : undefined,
+        focus: focus != null && cells.includes(focus) ? focus : undefined,
+        done: done ? Array.from(new Set(done)) : undefined,
+      };
+    },
+  );
   if (charts[0].w !== charts[1].w || charts[0].h !== charts[1].h) throw Error();
   return {
     source:
@@ -78,8 +108,8 @@ function store(p: Pattern, id = crypto.randomUUID() as string) {
   localStorage.setItem(prefix + id, JSON.stringify(validate(p)));
   return id;
 }
-function backup(p: Pattern) {
-  const data = {
+function portable(p: Pattern) {
+  return {
     format: "XStitchTools-1",
     ...validate(p),
     charts: p.charts.map((c) => ({
@@ -87,12 +117,17 @@ function backup(p: Pattern) {
       cells: c.cells.map((i) => threads[i]?.code ?? null),
     })),
   };
+}
+function backup(p: Pattern) {
+  downloadJson(portable(p), p.name);
+}
+function downloadJson(data: unknown, name: string) {
   const url = URL.createObjectURL(
     new Blob([JSON.stringify(data)], { type: "application/json" }),
   );
   const a = document.createElement("a");
   a.href = url;
-  a.download = p.name + ".json";
+  a.download = name + ".json";
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 30000);
 }
@@ -117,8 +152,8 @@ function downloads(): string[] {
     throw Error();
   return list;
 }
-export function recordPdf(chart: Chart, which: number) {
-  const line = `${new Date().toLocaleString()} · Standard PDF · ${chart.w} × ${chart.h} · Palette ${which + 1} · ${stats(chart).ids.length} colors`;
+export function recordPdf(chart: Chart, which: number, mode: string) {
+  const line = `${new Date().toLocaleString()} · ${mode} PDF · ${chart.w} × ${chart.h} · Palette ${which + 1} · ${stats(chart).ids.length} colors`;
   try {
     localStorage.setItem(
       logKey,
@@ -317,6 +352,50 @@ export function Library() {
       window.removeEventListener("pageshow", refresh);
     };
   }, []);
+  const stock = useFloss();
+  const [selected, select] = useState<string[]>([]);
+  const needs = new Map<number, number>();
+  for (const p of patterns || []) {
+    if (!selected.includes(p.id)) continue;
+    const c = p.charts[p.which],
+      done = new Set(c.done);
+    c.cells.forEach((v, i) => {
+      if (v >= 0 && !done.has(i))
+        needs.set(v, (needs.get(v) || 0) + metersPerStitch(p.count));
+    });
+  }
+  async function importLibrary(file: File) {
+    const added: string[] = [];
+    try {
+      if (file.size > 25000000) throw Error();
+      const data = JSON.parse(await file.text());
+      if (
+        data.format !== "XStitchLibrary-1" ||
+        !Array.isArray(data.patterns) ||
+        data.patterns.length > 500
+      )
+        throw Error();
+      const entries: Pattern[] = data.patterns.map((p: unknown) =>
+        parseBackup(JSON.stringify(p)),
+      );
+      const amounts = validateStock(data.meters);
+      if (
+        !confirm(
+          `Add ${entries.length} saved projects as new copies and update ${Object.keys(amounts).length} stock quantities? Other projects and shades stay unchanged.`,
+        )
+      )
+        return;
+      const merged = { ...stock.meters, ...amounts };
+      for (const item of entries) added.push(store(item));
+      localStorage.setItem(stockKey, JSON.stringify(merged));
+      stock.save(merged);
+      refresh();
+      setMessage("Library imported.");
+    } catch {
+      for (const id of added) localStorage.removeItem(prefix + id);
+      setMessage("Unable to import. Check library file and available storage.");
+    }
+  }
   async function restore(file: File) {
     let p: Pattern;
     try {
@@ -345,6 +424,41 @@ export function Library() {
           with the JSON file can open both charts and see your project name and
           progress.
         </p>
+        <MyFloss stock={stock} />
+        <details>
+          <summary>Transfer library &amp; stock</summary>
+          <p>
+            Move all named projects, stitch marks, pins and floss to a different
+            browser. Photos and unsaved drafts are excluded. Keep the file
+            private.
+          </p>
+          <button
+            onClick={() =>
+              downloadJson(
+                {
+                  format: "XStitchLibrary-1",
+                  patterns: patterns?.map(portable) || [],
+                  meters: stock.meters,
+                },
+                "My-stitch-library",
+              )
+            }
+          >
+            Export library
+          </button>
+          <label>
+            Import library
+            <input
+              type="file"
+              accept=".json"
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                if (f) void importLibrary(f);
+                e.target.value = "";
+              }}
+            />
+          </label>
+        </details>
         <Field label="Import backup as a new pattern" htmlFor="restore">
           <input
             id="restore"
@@ -364,6 +478,58 @@ export function Library() {
             choose Save pattern under the preview.
           </p>
         )}
+        {!!patterns?.length && (
+          <details>
+            <summary>Plan floss across projects</summary>
+            <p>
+              Combines remaining crosses using two strands and 20% extra. Stock
+              is counted once per shade. This estimate does not change your
+              inventory.
+            </p>
+            {patterns.map((p) => (
+              <label key={p.id} style={{ display: "block" }}>
+                <input
+                  type="checkbox"
+                  checked={selected.includes(p.id)}
+                  onChange={(e) =>
+                    select(
+                      e.target.checked
+                        ? [...selected, p.id]
+                        : selected.filter((k) => k !== p.id),
+                    )
+                  }
+                />{" "}
+                {p.name}
+              </label>
+            ))}
+            {!!needs.size && (
+              <table>
+                <thead>
+                  <tr>
+                    <th>DMC</th>
+                    <th>Need (m)</th>
+                    <th>Stock (m)</th>
+                    <th>Buy (skeins)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {Array.from(needs, ([i, n]) => {
+                    const code = threads[i].code,
+                      v = stock.meters[code] || 0;
+                    return (
+                      <tr key={code}>
+                        <td>{code}</td>
+                        <td>{n.toFixed(2)}</td>
+                        <td>{v}</td>
+                        <td>{Math.max(0, Math.ceil((n - v) / 8))}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            )}
+          </details>
+        )}
         {patterns?.map((p) => {
           const c = p.charts[p.which];
           return (
@@ -379,7 +545,9 @@ export function Library() {
                   max={100}
                   aria-label="Stitching progress"
                 />{" "}
-                {p.progress}% stitched
+                {p.charts[p.which].done
+                  ? `${p.charts[p.which].done!.length} / ${stats(p.charts[p.which]).total} stitched · ${p.progress === 0 && p.charts[p.which].done!.length ? "<1" : p.progress}%`
+                  : `${p.progress}% stitched`}
               </p>
               <div className="brushes">
                 <a
