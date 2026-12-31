@@ -37,7 +37,7 @@
   max-width: 530px;
 }
 #main .makerSections {
-  --air: clamp(84px, 8.5vw, 124px);
+  --air: clamp(120px, 11vw, 164px);
   margin: var(--air) 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -49,7 +49,7 @@
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: minmax(0, 0.84fr) minmax(0, 1.3fr);
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1fr);
   gap: clamp(38px, 6vw, 90px);
   align-items: center;
 }
@@ -118,24 +118,25 @@
   min-width: 0;
   justify-content: flex-start;
 }
-#main .patternGallery canvas {
+#main .patternGallery .designs img {
   width: 100%;
-  aspect-ratio: 1.38;
+  aspect-ratio: 5/4;
   height: auto;
-  object-fit: contain;
+  object-fit: cover;
   background: #f2ebe0;
   border-radius: 16px;
   margin: 0 0 10px;
-  padding: 6%;
+  box-shadow: 0 6px 16px #422a1610;
 }
-#main .patternGallery button:nth-child(2) canvas {
-  padding: 0;
-  object-fit: cover;
-  object-position: center 55%;
+#main .patternGallery details {
+  margin: 18px auto 0;
+  text-align: center;
 }
-#main .patternGallery button:last-child canvas {
-  background: #f6e8e5;
-  image-rendering: pixelated;
+#main .patternGallery summary,
+#main .patternGallery details p {
+  font-size: 13px;
+  font-weight: 400;
+  color: #5a685f;
 }
 #main .patternGallery button > span {
   display: flex;
@@ -220,8 +221,8 @@
 }
 @media (max-width: 900px) {
   #main .makerSections {
-    --air: 72px;
-    margin-top: 44px;
+    --air: 104px;
+    margin-top: 82px;
   }
   #main .makerSections :is(section, .printExample, .sizeExample) {
     grid-template-columns: minmax(0, 1fr);
@@ -248,7 +249,8 @@
   }
   #main .makerSections .exampleRow .live-sample {
     order: 1;
-    margin: 0;
+    margin: 0 auto;
+    width: min(92%, 520px);
   }
   #main .exampleRow .tip,
   #main .exampleRow button.textAction {
@@ -271,20 +273,7 @@
   }
   #main .patternGallery .designs {
     grid-template-columns: 1fr;
-    gap: 18px;
-  }
-  #main .patternGallery .designs button {
-    display: grid;
-    grid-template-columns: 30% 1fr;
-    column-gap: 18px;
-    align-items: end;
-    grid-template-rows: 1fr 1fr;
-  }
-  #main .patternGallery .designs canvas {
-    grid-row: 1/3;
-    aspect-ratio: 1;
-    margin: 0;
-    border-radius: 12px;
+    gap: 38px;
   }
   #main .patternGallery button > span {
     font-size: 16px;

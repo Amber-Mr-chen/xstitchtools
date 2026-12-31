@@ -1,5 +1,6 @@
 import { PDFDocument, StandardFonts, rgb, translate } from "pdf-lib";
 import { stats, threads, type Chart } from "./chart";
+import { designs, sourceLink, licenseLink } from "./designs";
 import type { uiStringsFor } from "./ui-strings";
 
 export type SymbolPdfMode = "standard" | "large" | "high-contrast";
@@ -49,6 +50,24 @@ export async function symbolPdf(
       thickness: 1,
     });
     page.drawText("1 inch at 100%", { x: 455, y: 24, size: 9 });
+    if (chart.design && doc.getPageCount() === 1) {
+      const id = chart.design;
+      page.drawText(`Adapted from a photograph by ${designs[id].author}`, {
+        x: 315,
+        y: options.letter ? 766 : 811,
+        size: 8,
+      });
+      page.drawText(licenseLink(id), {
+        x: 315,
+        y: options.letter ? 755 : 800,
+        size: 8,
+      });
+      page.drawText(sourceLink(id), {
+        x: 315,
+        y: options.letter ? 744 : 789,
+        size: 6.5,
+      });
+    }
     if (options.letter && title === s.key)
       page.pushOperators(translate(0, -45));
     return page;

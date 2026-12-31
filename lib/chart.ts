@@ -4,6 +4,7 @@ export const threads = ref
   .slice()
   .sort((a, b) => a.code.localeCompare(b.code, "en", { numeric: true }));
 export type Chart = {
+  design?: import("./designs").Design;
   w: number;
   h: number;
   cells: number[];
@@ -146,7 +147,9 @@ const palette = threads.map((t) => lab(t.rgb));
 const distance = (a: number[], b: number[]) =>
   (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2;
 const all = palette.map((_, i) => i);
-export function shadeGap(a:number,b:number){return Math.sqrt(distance(palette[a],palette[b]))*100}
+export function shadeGap(a: number, b: number) {
+  return Math.sqrt(distance(palette[a], palette[b])) * 100;
+}
 function nearest(c: number[], ids = all) {
   let min = Infinity,
     id = -1;

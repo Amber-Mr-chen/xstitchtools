@@ -5,6 +5,7 @@ import { stats, threads, type Chart } from "@/lib/chart";
 import { Field, Fields, Section } from "../Layout";
 import { stockKey, validateStock, useFloss, MyFloss } from "./Floss";
 import { metersPerStitch } from "@/lib/optimize";
+import { ids as designIds } from "@/lib/designs";
 
 const prefix = "xstitch:pattern:1:",
   logKey = "xstitch:downloads:1";
@@ -36,7 +37,7 @@ function validate(p: Pattern): Pattern {
   )
     throw Error();
   const charts = p.charts.map(
-    ({ w, h, cells, done, activity, zoom, focus, pins }) => {
+    ({ w, h, cells, done, activity, zoom, focus, pins, design }) => {
       if (
         !integer(w, 10, 160) ||
         !integer(h, 1, 240) ||
@@ -69,6 +70,7 @@ function validate(p: Pattern): Pattern {
         h,
         cells,
         activity: days,
+        design: design && designIds.includes(design) ? design : undefined,
         pins: Array.isArray(pins)
           ? [
               ...new Set(

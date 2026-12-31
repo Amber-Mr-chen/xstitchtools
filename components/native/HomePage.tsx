@@ -3,6 +3,7 @@ import { successEvent, type PatternSource } from "../Analytics";
 import { rich } from "./PageParts";
 import LiveSample from "./LiveSample";
 import { Samples } from "./Samples";
+import type { Design } from "@/lib/designs";
 import { FabricPreview, PrintPreview, PhotoMark } from "./MakerSections";
 import React, { useEffect, useRef, useState } from "react";
 import type { NativeRouteProps } from "./registry";
@@ -184,6 +185,7 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
         ? "success"
         : "idle";
   const pending = useRef<File | null>(null);
+  const designFiles = useRef(new WeakMap<File, Design>());
   // Sample without smoothing so a hard-edged logo doesn't acquire extra shades.
   function flatArtwork(img: HTMLImageElement) {
     const c = document.createElement("canvas");
@@ -299,7 +301,8 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
           : raw;
       setSaved(undefined);
       warn("");
-      setCharts(result);
+      const design = designFiles.current.get(file);
+      setCharts(design ? result.map((c) => ({ ...c, design })) : result);
       requestAnimationFrame(() =>
         document
           .querySelector(".comparison")
@@ -734,9 +737,16 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
                 <LiveSample s={s} />
               </section>
               <Samples
-                onPick={(f, style) => {
+                onPick={(f, id) => {
+                  designFiles.current.set(f, id);
+                  setSettings((v) => ({
+                    ...v,
+                    width: "100",
+                    first: "24",
+                    second: "36",
+                  }));
                   pick(f, "sample");
-                  choose(style);
+                  choose("Photo");
                 }}
               />
               <PrintPreview />
