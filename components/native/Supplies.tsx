@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { metersPerStitch } from "@/lib/optimize";
 import { type Chart, threads, stats } from "@/lib/chart";
 import { cutSize } from "@/lib/fabric";
 import {
@@ -10,6 +11,12 @@ import {
 import { type Floss, quantity } from "./Floss";
 import { parseInventoryInput } from "@/lib/inventory";
 export function Supplies({
+  strands,
+  setStrands,
+  extra,
+  setExtra,
+  price,
+  priceAt,
   chart,
   count,
   inventory,
@@ -17,13 +24,16 @@ export function Supplies({
   chart: Chart;
   count: number;
   inventory: Floss;
+  strands: number;
+  setStrands: (n: number) => void;
+  extra: number;
+  setExtra: (n: number) => void;
+  price: string;
+  priceAt: (p: string) => void;
 }) {
-  const [price, priceAt] = useState(""),
-    [speed, pace] = useState("100"),
+  const [speed, pace] = useState("100"),
     [daily, hours] = useState("1");
-  const [strands, setStrands] = useState(2),
-    [margin, setMargin] = useState(3),
-    [extra, setExtra] = useState(20),
+  const [margin, setMargin] = useState(3),
     [unit, setUnit] = useState<InventoryUnit>("skeins"),
     [draft, setDraft] = useState<Record<number, string>>({});
   const value = (id: number) =>
@@ -38,11 +48,7 @@ export function Supplies({
     info = stats(chart);
   const lines: InventoryLine[] = info.ids.map((id) => {
     const stitches = info.counts.get(id)!;
-    const length =
-      (((stitches * (2 * Math.SQRT2 + 2) * 0.0254) / count) *
-        strands *
-        (1 + extra / 100)) /
-      6;
+    const length = stitches * metersPerStitch(count, strands, extra);
     return inventoryLine(id, stitches, length, value(id), unit);
   });
   const hasErrors = lines.some((line) => !line.stock.ok);

@@ -8,6 +8,8 @@ import type { Floss } from "./Floss";
 import type { SymbolPdfMode } from "@/lib/symbol-pdf";
 import type { defaults } from "@/lib/chart";
 import { reduceSingles, dayKey } from "@/lib/chart";
+import { metersPerStitch } from "@/lib/optimize";
+import { purchaseSkeins } from "@/lib/inventory";
 import { track } from "@/lib/shipsite-events";
 import { stats, threads, type Chart } from "@/lib/chart";
 import type { UiStrings } from "@/lib/ui-strings";
@@ -59,6 +61,10 @@ export function Comparison({
     alt = hist[1 - which].current,
     delta = stats(alt).isolated - info.isolated;
   const guard = new Set(current.pins);
+  const [strands, setStrands] = useState(2),
+    [extra, setExtra] = useState(20),
+    [price, priceAt] = useState("");
+  const per = metersPerStitch(count, strands, extra);
   const [readOnly, freeze] = useState(false),
     [continuous, drag] = useState(false),
     [local, region] = useState(false);
@@ -348,6 +354,15 @@ export function Comparison({
         <div className="versions" role="radiogroup" aria-label={s.revisions}>
           {hist.map(({ current: c }, i) => {
             const a = stats(c);
+            const buy = a.ids.reduce(
+              (total, id) =>
+                total +
+                purchaseSkeins(
+                  a.counts.get(id)! * per,
+                  inventory.meters[threads[id].code] || 0,
+                ),
+              0,
+            );
             return (
               <button
                 key={i}
@@ -390,6 +405,14 @@ export function Comparison({
                 </span>
                 <span>
                   {a.total} {s.stitches} · {a.isolated} isolated
+                </span>
+                <span className="buyEstimate">
+                  {buy
+                    ? `Est. ${buy} ${buy === 1 ? "skein" : "skeins"} to buy`
+                    : "Stock covers estimate"}
+                  {price && +price >= 0
+                    ? ` · ${(buy * Number(price)).toFixed(2)}`
+                    : ""}
                 </span>
               </button>
             );
@@ -677,6 +700,8 @@ export function Comparison({
       {!edit && (
         <>
           <Loupe
+            strands={strands}
+            extra={extra}
             exportAction={exportAction}
             alternate={alt}
             meters={inventory.meters}
@@ -882,7 +907,12 @@ export function Comparison({
             which={which}
             count={count}
           />
-          <Supplies chart={current} count={count} inventory={inventory} />
+          <Supplies
+            chart={current}
+            count={count}
+            inventory={inventory}
+            {...{ strands, setStrands, extra, setExtra, price, priceAt }}
+          />
         </>
       </div>
     </div>

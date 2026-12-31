@@ -29,6 +29,8 @@ function bounds({ w, h, cells }: Chart) {
   return { l, t, width: r - l + 1, height: b - t + 1 };
 }
 export function Loupe({
+  strands,
+  extra,
   exportAction,
   alternate,
   meters,
@@ -44,6 +46,8 @@ export function Loupe({
 }: {
   chart: Chart;
   alternate: Chart;
+  strands: number;
+  extra: number;
   exportAction: React.ReactNode;
   meters: Record<string, number>;
   photo?: string;
@@ -81,12 +85,12 @@ export function Loupe({
         chart,
         keep,
         meters,
-        metersPerStitch(count),
+        metersPerStitch(count, strands, extra),
         target,
         gap,
         threshold,
       ),
-    [chart, keep, meters, count, target, gap, threshold],
+    [chart, keep, meters, count, target, gap, threshold, strands, extra],
   );
   const cut = useMemo(
     () => background(chart, edge, tolerance, keep),
@@ -469,9 +473,10 @@ export function Loupe({
         <details className="optimizer">
           <summary>Reduce shopping list · {plan.before} skeins</summary>
           <p>
-            Use your stock first. Estimate assumes two strands and 20% extra.
-            Only similar shades in this chart are combined. Pin highlights
-            before applying.
+            Estimate uses your stock, {strands}{" "}
+            {strands === 1 ? "strand" : "strands"} and {extra}% extra. Only
+            similar shades in this chart are combined. Pin highlights before
+            applying.
           </p>
           <label>
             Target skeins to buy

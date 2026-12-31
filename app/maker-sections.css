@@ -130,7 +130,26 @@
 }
 #main .patternGallery details {
   margin: 18px auto 0;
-  text-align: center;
+  text-align: left;
+}
+#main .patternGallery details :is(summary, p) {
+  text-align: left;
+  padding-inline: 0;
+  margin-inline: 0;
+}
+footer .groups button[aria-expanded] {
+  align-self: flex-start;
+  border: 0;
+  background: none;
+  color: inherit;
+  padding: 0;
+  min-height: 32px;
+  font-size: 14px;
+  font-weight: 400;
+  text-align: left;
+}
+footer .groups button[aria-expanded]:hover {
+  text-decoration: underline;
 }
 #main .patternGallery summary,
 #main .patternGallery details p {
