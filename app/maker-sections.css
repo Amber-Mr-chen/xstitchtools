@@ -1,3 +1,100 @@
+#main .stitchPlan {
+  background: #f2f6ef;
+  border: 1px solid #ccdacc;
+  border-radius: 14px;
+  padding: 14px;
+  text-align: left;
+  margin: 14px 0;
+  color: #204939;
+}
+#main .stitchPlan > summary {
+  font-size: 17px;
+  font-weight: 650;
+  cursor: pointer;
+}
+#main .stitchPlan summary small {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+  margin-top: 4px;
+}
+#main .stitchPlan p,
+#main .planStatus {
+  font-size: 14px;
+  line-height: 1.5;
+  margin: 10px 0;
+}
+#main .stitchPlan .planNumbers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 22px;
+  font-size: 14px;
+  margin-top: 14px;
+}
+.planNumbers strong {
+  display: block;
+  font-size: 19px;
+}
+.planImage {
+  position: relative;
+  margin: 10px auto;
+  overflow: hidden;
+  border-radius: 8px;
+}
+#main .planImage canvas,
+#main .planImage input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  margin: 0;
+}
+#main .planImage input {
+  cursor: ew-resize;
+  opacity: 0;
+  touch-action: pan-y;
+}
+.planImage:focus-within {
+  outline: 3px solid #aa5022;
+}
+.planImage b {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  background: white;
+  border-radius: 50%;
+  width: 30px;
+  height: 30px;
+}
+.planImage b:before {
+  content: "";
+  position: absolute;
+  width: 2px;
+  top: -400px;
+  bottom: -400px;
+  background: white;
+  z-index: -1;
+}
+#main .stitchPlan label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 14px;
+}
+#main .stitchPlan input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+}
+#main .stitchPlan details {
+  max-height: 180px;
+  overflow: auto;
+  margin-block: 12px;
+  font-size: 14px;
+}
 #main .loupe > .directPdf {
   display: flex;
   width: 100%;

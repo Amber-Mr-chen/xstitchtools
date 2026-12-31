@@ -28,7 +28,9 @@ function bounds({ w, h, cells }: Chart) {
   });
   return { l, t, width: r - l + 1, height: b - t + 1 };
 }
+import { StitchPlanner } from "./StitchPlanner";
 export function Loupe({
+  price,
   strands,
   extra,
   exportAction,
@@ -46,6 +48,7 @@ export function Loupe({
 }: {
   chart: Chart;
   alternate: Chart;
+  price: string;
   strands: number;
   extra: number;
   exportAction: React.ReactNode;
@@ -377,6 +380,20 @@ export function Loupe({
               : "Simulated colors. Check real floss in daylight."}
       </small>
       {exportAction}
+      {!full && (
+        <StitchPlanner
+          chart={chart}
+          meters={meters}
+          per={metersPerStitch(count, strands, extra)}
+          price={price}
+          locked={locked}
+          apply={(next) => {
+            show("Stitches");
+            compare("Off");
+            apply(next);
+          }}
+        />
+      )}
       <div className="brushes">
         <button
           aria-pressed={pin}

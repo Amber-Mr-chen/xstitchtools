@@ -353,8 +353,8 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
             </h1>
             {!charts && !file && (
               <p className="xsIntro">
-                Choose a photo to get a free printable chart and DMC thread
-                list.
+                Turn a photo into a free printable chart. Compare tricky
+                stitches and see which DMC threads to buy.
               </p>
             )}
 
