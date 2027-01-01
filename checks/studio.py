@@ -38,14 +38,14 @@ with sync_playwright() as p, TemporaryDirectory() as work:
         def fit():
             assert page.evaluate('document.documentElement.scrollWidth')==width, page.url
         go(); fit()
-        assert page.locator('.live-sample canvas:visible').count()==2
+        page.locator('.proof img[aria-hidden="false"]').evaluate('img=>img.decode()')
         drop = page.locator('.photo-drop').bounding_box()
         example = page.locator('.proof').bounding_box()
         assert drop['width'] >= min(1000,width*.8) and drop['height']>=240
         assert example['y'] > drop['y']+drop['height']
         click('24 colors')
         page.get_by_label('Slide to compare photo and stitches').fill('66')
-        assert '363 isolated' in page.locator('.live-sample').inner_text()
+        page.locator('.live-sample .sampleInfo',has_text='363 isolated').wait_for()
         click('18 ct');click('cm')
         assert '14.11 × 9.45 cm' in page.locator('.measurePanel').inner_text()
         requests.clear()

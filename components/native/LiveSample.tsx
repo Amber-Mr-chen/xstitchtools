@@ -1,83 +1,44 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
-import { compare, stats, threads, type Chart } from "@/lib/chart";
+import { useState } from "react";
 import type { UiStrings } from "@/lib/ui-strings";
-function render(canvas: HTMLCanvasElement, chart: Chart) {
-  const c = canvas.getContext("2d")!;
-  c.fillStyle = "#efe6d5";
-  c.fillRect(0, 0, canvas.width, canvas.height);
-  c.lineCap = "round";
-  chart.cells.forEach((v, i) => {
-    if (v < 0) return;
-    const x = (i % chart.w) * 14,
-      y = Math.floor(i / chart.w) * 14;
-    c.fillStyle = "#634e3e55";
-    c.fillRect(x, y, 2, 2);
-    for (const a of [1, 13])
-      for (const [width, color, delta] of [
-        [6.5, "#43332570", 1],
-        [5.8, threads[v].hex, 0],
-        [1, "#ffffff3b", -1],
-      ] as const) {
-        c.strokeStyle = color;
-        c.lineWidth = width;
-        c.beginPath();
-        c.moveTo(x + 1, y + a + delta);
-        c.lineTo(x + 13, y + 14 - a + delta);
-        c.stroke();
-      }
-  });
-}
+// Lossless exports of the 100 x 67 sample. Recheck against the real maker
+// when changing the palette or resampling algorithm.
+const charts = [{ colors: 12, isolated: 179 }, { colors: 24, isolated: 363 }];
 export default function LiveSample({ s }: { s: UiStrings }) {
-  const original = useRef<HTMLImageElement>(null),
-    left = useRef<HTMLCanvasElement>(null),
-    right = useRef<HTMLCanvasElement>(null);
-  const [charts, setCharts] = useState<Chart[]>([]),
-    [which, select] = useState(0),
+  const [which, select] = useState(0),
+    [requested, request] = useState(0),
+    [ready, setReady] = useState(false),
     [divide, slide] = useState(43),
     [failed, setFailed] = useState(false);
-  useEffect(() => {
-    let cancelled = false;
-    const img = original.current!;
-    async function paint() {
-      await img.decode();
-      if (cancelled) return;
-      const pair = compare(img, 100, [12, 24], 240);
-      render(left.current!, pair[0]);
-      render(right.current!, pair[1]);
-      setCharts(pair);
-    }
-    paint().catch(() => {
-      if (!cancelled) setFailed(true);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+
   const sample = charts[which];
   return (
     <figure className="live-sample">
       <div className="proof">
         <img
-          ref={original}
-          src="/images/chelsea.png"
+          src="/images/derived/chelsea.w451.webp"
+          width={451} height={300}
+          onError={e => { if (!e.currentTarget.src.endsWith('/chelsea.png')) e.currentTarget.src='/images/chelsea.png'; else setFailed(true); }}
           alt="Chelsea, a tabby cat"
           fetchPriority="high"
         />
-        {[left, right].map((ref, i) => (
-          <canvas
+        {charts.map(({ colors }, i) => (i === 0 || requested === 1 || ready) && (
+          <img
             key={i}
-            ref={ref}
+            src={`/examples/chelsea-${colors}.webp`}
+            alt={`${colors}-color cross stitch preview`}
+            onLoad={() => { if (i === 1) { setReady(true); if (requested === 1) select(1); } }}
+            onError={() => { if (i === 0) setFailed(true); else request(0); }}
             width={1400}
             height={938}
             style={{
               clipPath: `inset(0 0 0 ${i === which && sample ? divide : 100}%)`,
             }}
             aria-hidden={i !== which}
-            aria-label={`${i ? 24 : 12}-color cross stitch preview`}
+
           />
         ))}
-        {sample && (
+        {!failed && (
           <>
             <span className="splitLine" style={{ left: `${divide}%` }}>
               <b aria-hidden>‹ ›</b>
@@ -96,7 +57,7 @@ export default function LiveSample({ s }: { s: UiStrings }) {
       <figcaption>
         {failed ? (
           "Sample unavailable. Try your own photo."
-        ) : sample ? (
+        ) : (
           <>
             <div className="sampleChoices">
               <span>Photo &amp; pattern</span>
@@ -105,17 +66,18 @@ export default function LiveSample({ s }: { s: UiStrings }) {
                   <button
                     type="button"
                     aria-pressed={i === which}
-                    onClick={() => select(i)}
+                    aria-busy={requested === i && which !== i}
+                    onClick={() => { request(i); if (!i || ready) select(i); }}
                     key={i}
                   >
-                    {stats(chart).ids.length} {s.colors}
+                    {chart.colors} {s.colors}{requested === i && which !== i ? "…" : ""}
                   </button>
                 ))}
               </div>
             </div>
             <div className="sampleInfo">
               <span>
-                {sample.w} × {sample.h} stitches · {stats(sample).isolated}{" "}
+                100 × 67 stitches · {sample.isolated}{" "}
                 {s.isolated}
               </span>
               <a
@@ -127,8 +89,6 @@ export default function LiveSample({ s }: { s: UiStrings }) {
               </a>
             </div>
           </>
-        ) : (
-          "Drawing sample patterns…"
         )}
       </figcaption>
     </figure>

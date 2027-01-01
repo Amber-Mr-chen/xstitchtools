@@ -922,10 +922,7 @@
     "billingE2E": false,
     "backendMode": "WORKER_REQUIRED"
   },
-  "fontLinks": [
-    "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;700&display=swap",
-    "https://fonts.googleapis.com/css2?family=Bree+Serif:wght@400;700&display=swap"
-  ],
+  "fontLinks": [],
   "ogImage": "/images/ear-room.png",
   "brandLogo": "/brand/logo.svg",
   "footerGroups": [
