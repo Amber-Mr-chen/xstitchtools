@@ -412,7 +412,7 @@ export function Comparison({
             <div className="liteLinks">
               {photo && <button aria-pressed={original} onClick={() => showOriginal(!original)}>{original ? "Show pattern" : "Show original"}</button>}
               <button disabled={busy || locked || width !== w} onClick={changePhoto}>Change photo</button>
-              <button type="button" disabled={busy || generating || width !== w} onClick={startOver}>Start over</button>
+
             </div>
           </div>
           <div className="firstActions">
@@ -438,6 +438,7 @@ export function Comparison({
           {panelButton("Photo", "Crop & style")}
           {panelButton("Edit", "Pattern editor")}
           {panelButton("Projects", "My projects")}
+          <button type="button" disabled={busy || generating || width !== w} onClick={startOver}>Start over</button>
         </div>
       <div className="extraTools" id="pattern-tools" hidden={!panel || panel==="Photo"}>
       <div className="panelHeading"><h2>{{Threads:"DMC threads",Edit:"Pattern editor",Projects:"My projects",Print:"Print options"}[panel]}</h2><button onClick={()=>customize("")}>Close</button></div>

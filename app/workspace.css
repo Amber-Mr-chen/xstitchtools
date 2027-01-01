@@ -614,21 +614,15 @@ footer a:hover,
   }
 }
 #main .quickStatus:empty,
-#main .home-tool.quickWait #maker,
+#main .quickWait .job > :not(.uploadTarget,.sample,small),
+#main .quickWait .photo-drop img,
 #main .home-tool.quickResult:not(.withTools) #maker .ss-tool-part:has(.job),
 #main .extraTools[hidden] { display: none; }
-#main .quickWait .quickStatus {
-  min-height: 240px;
-  display: grid;
-  place-content: center;
-  background: #faf8f3;
-  border: 1px dashed #9aafa3;
-  border-radius: 18px;
-  font-size: 19px;
-}
-#main .quickResult .quickStatus { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+#main .quickWait .photo-drop {cursor:progress;}
+#main .home-tool .quickStatus { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
 #main .home-tool.quickResult #maker .ss-tool-body { display: block; }
 #main .home-tool.quickResult #maker { width:100%; margin-inline: auto; }
+#main .quickResult .extraTools {text-align:left;}
 #main .home-tool.quickResult #maker .ss-tool-body {
   display: grid; grid-template-columns: minmax(0,1fr); align-items: start; gap: 12px;
 }
@@ -646,41 +640,7 @@ footer a:hover,
 #main .quickResult .panelHeading button { min-height:42px; padding:6px 16px; }
 #main .quickResult .liteLinks button { min-height:44px; }
 #main .quickResult .liteNav { order:-1; border-top:1px solid #e4e4dc; padding-top:6px; }
-#main .home-tool.studioStart { --stage: clamp(264px, 38svh, 380px); }
-#main .home-tool.studioStart:not(.studioWork,.studioSetup) .photo-drop {
-  height:var(--stage); min-height:0; padding-block:12px;
-}
-#main .home-tool.studioStart :is(.uploadTarget,.liteArt,.quickStatus:not(:empty)) {
-  width:min(100%, 600px); margin-inline:auto;
-}
-#main .home-tool.studioStart.quickResult .quickStatus {width:1px;}
-#main .home-tool.studioStart .liteArt .firstCanvas,
-#main .home-tool.quickWait .quickStatus {
-  position:relative; height:var(--stage); border:0; padding:8px; border-radius:16px; background:#f5f1e9;
-}
-#main .home-tool.quickWait .quickStatus img {position:absolute; inset:8px; width:calc(100% - 16px); height:calc(100% - 16px); object-fit:contain;}
-#main .quickWait .quickStatus span {position:relative; background:#fffffff2; color:#26553f; font-size:15px; border-radius:16px; padding:6px 12px;}
-#main .home-tool.quickResult .makerLite { order:-2; grid-template-columns:minmax(0,1fr); gap:8px; width:min(100%,880px); margin:auto; align-items:start; }
-#main .home-tool.quickResult .liteArt .liteLinks {column-gap:12px;}
-#main .home-tool.quickResult .liteArt button:last-child {color:#59645e; text-decoration:none;}
-#main .home-tool.quickResult .firstActions {width:min(100%,480px);margin:auto;}
-#main .home-tool.quickResult .extraTools {text-align:left;}
-@media(min-width:960px){
-  #main .home-tool.quickResult .firstActions:has(#liteWidth) {width:100%;grid-template-columns:1fr 1.18fr 1fr;gap:8px 26px;align-items:center;}
-  #main .firstActions #liteWidth {grid-area:2/1;}
-  #main .firstActions:has(#liteWidth) .liteRow:has(.quickColors) {grid-area:1/2/3/3;}
-  #main .firstActions:has(#liteWidth) label:has(select) {grid-area:1/3;}
-  #main .firstActions:has(#liteWidth) [role=status] {grid-area:2/3;font-size:14px;}
-  #main .firstActions:has(#liteWidth) :is(.directPdf,.liteLinks,p) {grid-column:1/-1;width:min(100%,360px);justify-self:center;}
-}
-@media(max-width:600px){
-  #main .home-tool.studioStart {--stage:clamp(240px,30svh,300px);}
-  #main .home-tool.quickResult .liteArt button {font-size:clamp(12px,3.55vw,14px);}
-}
-@media(prefers-reduced-motion:no-preference){
-  #main .liteArt .firstCanvas canvas, #main .makerLite .firstActions {animation:showStitches 160ms ease-out;}
-}
-@keyframes showStitches {from{opacity:.55}to{opacity:1}}
+#main .quickResult .makerLite { order:-2; }
 #main .liteArt { min-width:0; }
 #main .liteArt .firstCanvas { height:clamp(280px,45svh,435px); display:flex; align-items:center; justify-content:center; }
 #main .liteArt .firstCanvas :is(canvas,img) { width:100%; height:100%; max-height:100%; object-fit:contain; }

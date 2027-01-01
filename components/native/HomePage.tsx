@@ -361,14 +361,7 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
       const img = new Image();
       img.src = url;
       await img.decode();
-      // Give the original a paint before synchronous quantization starts.
-      if (preparing && !document.hidden) await new Promise<void>((resolve) => {
-        const timeout = window.setTimeout(resolve, 100);
-        requestAnimationFrame(() => requestAnimationFrame(() => {
-          clearTimeout(timeout);
-          resolve();
-        }));
-      });
+      await new Promise<void>((resolve) => setTimeout(resolve, 0));
       const raw = compare(
         img,
         width,
@@ -428,7 +421,7 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
                 stitches and see which DMC threads to buy.
               </p>
             <div role="status" aria-live="polite" className="quickStatus">
-              {loading ? <>{thumbnail && <img src={thumbnail} alt="" />}<span>Making your pattern…</span></> : charts && matches ? "Your pattern is ready." : ""}
+              {loading ? "Making your pattern…" : charts && matches ? "Your pattern is ready." : ""}
             </div>
             {charts && <input hidden type="file" ref={replacement} accept="image/jpeg,image/png,image/webp" aria-label="Replacement photo" onChange={e=>{pick(e.target.files?.[0],"upload",true);e.target.value="";}} />}
             <ToolFrame
@@ -437,7 +430,7 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
               state={state}
               error={error ? "image_error" : undefined}
               input={
-                <div className="job" id="photo-tools">
+                <div className="job" id="photo-tools" inert={loading}>
                   {charts && <div className="panelHeading"><h2>Photo &amp; crop</h2><button disabled={busy} onClick={() => togglePanel("")}>Close</button></div>}
                   <div
                     className="uploadTarget"
@@ -463,7 +456,7 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
                     <Dropzone
                       className="photo-drop"
                       over={over}
-                      choose={s.choose}
+                      choose={loading ? "Generating…" : s.choose}
                       file={
                         <input
                           type="file"
@@ -510,12 +503,12 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
                           alt="Selected photo"
                         />
                       )}
-                      {!file && !charts && <PhotoMark />}
-                      <strong>{file?.name || s.drop}</strong>
-                      {!file && !charts && <small>JPEG, PNG or WebP</small>}
+                      {(!file || loading) && !charts && <PhotoMark />}
+                      <strong>{loading ? s.drop : file?.name || s.drop}</strong>
+                      {(!file || loading) && !charts && <small>JPEG, PNG or WebP</small>}
                     </Dropzone>
                   </div>
-                  {!file && (
+                  {(!file || loading) && (
                     <button
                       data-shipsite-example="photo"
                       className="sample"
@@ -741,7 +734,7 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
                   {error && <p role="alert">{reason || s.error}</p>}
                   {!charts && (
                     <small>
-                      {file
+                      {file && !loading
                         ? s.rights
                         : "No sign-in. Your photo stays on this device."}
                     </small>
@@ -782,8 +775,8 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
                 ) : undefined
               }
             />
-            {!charts && !loading && draft && (
-              <div className="xsResume" role="group" aria-label="Saved draft">
+            {!charts && draft && (
+              <div className="xsResume" inert={loading} role="group" aria-label="Saved draft">
                 <button type="button" onClick={reopen}>Resume last draft</button>
                 <button type="button" onClick={() => {
                   if (!confirm("Remove this draft from this browser?")) return;
