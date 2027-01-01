@@ -782,7 +782,7 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
               return (
                 <React.Fragment key={section.id}>
                   {last && content.faq?.length ? (
-                    <Section id="faq" title={s.questions}>
+                    <Section id="faq" title={s.questions} showPageIndex={false}>
                       <Faq
                         items={content.faq.map((f) => ({
                           ...f,
@@ -791,7 +791,7 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
                       />
                     </Section>
                   ) : null}
-                  <Section id={section.id} title={section.title}>
+                  <Section id={section.id} title={section.title} showPageIndex={false}>
                     {last ? (
                       <a href="#tool">Back to pattern maker</a>
                     ) : (
