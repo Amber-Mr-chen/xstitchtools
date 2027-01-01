@@ -14,6 +14,31 @@ export async function api(req,env){
   }
   return new Response(null,{status:204,headers})
  }
+ // No identity provider or session store is wired in this source. Never
+ // advertise readiness or accept a client cookie/code as proof of identity.
+ if(p==='/api/auth/config'){
+  if(req.method!=='GET')return json({error:'method'},405)
+  return json({sign_in_ready:false,reason:'identity_service_unconfigured'})
+ }
+ if(p==='/api/auth/me'){
+  if(req.method!=='GET')return json({error:'method'},405)
+  return json({signedIn:false,error:'sign_in_required'},401)
+ }
+ if(p==='/api/auth/logout'){
+  if(req.method!=='POST')return json({error:'method'},405)
+  if(req.headers.get('Origin')!==url.origin)return json({error:'origin'},403)
+  // Without a verified session adapter, do not claim server-side revocation
+  // or touch cookies that might belong to another existing service.
+  return json({error:'identity_service_unconfigured'},503)
+ }
+ if(p==='/api/auth/google/start'||p==='/api/auth/google/callback')return json({error:'identity_service_unconfigured'},503)
+ // Preview never turns a return query into payment evidence or falls back to
+ // a production service. An actual provider adapter requires its own review.
+ if(env.SHIPSITE_ENVIRONMENT==='preview'){
+  if(p==='/api/pay/status')return json({keysBound:false,mode:'setup',ready:false,reason:'preview_service_unconfigured',project:env.SHIPSITE_PROJECT_ID,products:[]})
+  if(['/api/pay/checkout','/api/pay/return','/api/pay/portal'].includes(p))return json({error:'preview_service_unconfigured'},503)
+  if(p==='/api/pay/webhook')return json({error:'preview_service_unconfigured'},403)
+ }
  if(p==='/api/pay/status')return json({keysBound:false,mode:'setup',ready:false,project:env.SHIPSITE_PROJECT_ID,products:[]})
  if(p==='/api/pay/plan')return json({plan:'free',tier:'free',ready:false,publicSalesAllowed:false})
  if(['/api/pay/checkout','/api/pay/return','/api/pay/portal'].includes(p))return Response.redirect(new URL('/pricing/',url),303)
