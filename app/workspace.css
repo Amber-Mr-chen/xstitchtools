@@ -662,3 +662,8 @@ footer a:hover,
   #main .firstCanvas canvas { max-height: 35svh; }
   #main .firstActions span { font-size: 14px; }
 }
+@media (max-width: 740px) and (max-height: 700px) {
+  #main .firstCanvas canvas { max-height: 28svh; }
+  #main .firstActions { gap: 4px; }
+  #main .firstActions .directPdf { margin-top: 4px; }
+}
