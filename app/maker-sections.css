@@ -55,7 +55,7 @@
   opacity: 0;
   touch-action: pan-y;
 }
-.planImage:focus-within {
+.planImage:has(input:focus-visible) {
   outline: 3px solid #aa5022;
 }
 .planImage b {

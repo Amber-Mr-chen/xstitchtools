@@ -62,9 +62,13 @@ button:not(.sample),.ss-file,a.ss-primary{display:inline-flex;align-items:center
 .ss-file,.brushes button:not(.ss-primary){border:2px solid var(--accent);color:var(--accent);background:white}
 button.ss-primary,a.ss-primary,.ss-drop .ss-file{background:var(--accent);color:white}
 button.ss-primary[aria-disabled=true],button:disabled{background:var(--accent-soft);color:var(--text-muted)}
-button:hover:not(:disabled),.ss-file:hover,a.ss-primary:hover{outline:2px solid var(--accent);outline-offset:2px}
-button:active,.ss-file:active{filter:brightness(.78);transform:translateY(2px)}
-:focus-visible,.ss-file:focus-within{outline:3px solid var(--text);outline-offset:4px}
+@media (hover:hover) and (pointer:fine) {
+  :is(button,.ss-file,a.ss-primary):not(:disabled,[aria-disabled=true]):hover {filter:brightness(.9)}
+  :is(summary,.sample):hover {text-decoration-thickness:2px}
+}
+:is(button,.ss-file,a.ss-primary):not(:disabled,[aria-disabled=true]):active {filter:brightness(.8)}
+button:disabled,button[aria-disabled=true]{cursor:not-allowed}
+:focus-visible,.ss-file:has(input:focus-visible){outline:3px solid var(--text);outline-offset:4px}
 input:not([type=file]),textarea,select{border:2px solid var(--line);padding:10px;border-radius:8px;background:white;width:100%}
 .brushes{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-block:10px}
 .home-tool button canvas{max-height:30vh;max-width:100%;object-fit:contain;margin:auto}
