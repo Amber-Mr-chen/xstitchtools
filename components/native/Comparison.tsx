@@ -4,7 +4,7 @@ import { useState, useEffect, useLayoutEffect, useRef, useMemo } from "react";
 import { SavePattern, recordPdf, type Saved } from "./Patterns";
 import { Supplies } from "./Supplies";
 import { Loupe } from "./Loupe";
-import type { Floss } from "./Floss";
+import { MyFloss, type Floss } from "./Floss";
 import type { SymbolPdfMode } from "@/lib/symbol-pdf";
 import type { defaults } from "@/lib/chart";
 import { reduceSingles, dayKey } from "@/lib/chart";
@@ -17,7 +17,7 @@ import type { UiStrings } from "@/lib/ui-strings";
 type History = { past: Chart[]; current: Chart; future: Chart[] };
 import { ProjectLab } from "./ProjectLab";
 export function Comparison({
-  expanded,
+  panel, limits, start, maxWidth, changePhoto, adjust, fabric,
   customize,
   inventory,
   photo,
@@ -31,8 +31,14 @@ export function Comparison({
   generating,
   restore,
 }: {
-  expanded: boolean;
-  customize: () => void;
+  panel: string;
+  limits: number[];
+  start: number;
+  maxWidth: number;
+  changePhoto: () => void;
+  adjust: (width: number, colors: number, index: number) => void;
+  fabric: (count: number) => void;
+  customize: (panel: string) => void;
   inventory: Floss;
   photo?: string;
   crop: typeof defaults;
@@ -48,7 +54,7 @@ export function Comparison({
   const [hist, setHist] = useState<History[]>(() =>
     charts.map((current) => ({ past: [], current, future: [] })),
   );
-  const [which, select] = useState(saved?.which ?? 0),
+  const [which, select] = useState(saved?.which ?? start),
     [edit, setEdit] = useState(false),
     [brush, setBrush] = useState(-2),
     [busy, setBusy] = useState(false),
@@ -303,10 +309,29 @@ export function Comparison({
     },
     [locked, current, count, print, letter, color, layout, legend],
   );
-  const disabled = locked || busy || !info.total;
+  const [width, setWidth] = useState(w);
+  const [original, showOriginal] = useState(false);
+  const [dragging, setDragging] = useState(false);
+  const disabled = locked || busy || !info.total || width !== w;
+  const expanded = panel === "Edit";
+  const safeToReplace = () => hist.every((item,i) => item.current === charts[i]) || confirm(s.replace);
+  useEffect(() => {
+    if (locked && !generating) {setWidth(w); return;}
+    if (dragging || width === w || locked) return;
+    const t = setTimeout(() => {
+      if (safeToReplace()) adjust(width, limits[which], which);
+      else setWidth(w);
+    }, 180);
+    return () => clearTimeout(t);
+  }, [width, dragging, locked, generating, which, w]);
   const [visited, setVisited] = useState(expanded);
   useEffect(() => { if (expanded) setVisited(true); }, [expanded]);
-  const colorCounts = hist.map(({current: chart}) => stats(chart).ids.length);
+  const chooseColors = (n: number) => {
+    const idx = limits.indexOf(n);
+    showOriginal(false);
+    if (idx >= 0) { select(idx); setBrush(-2); }
+    else if (safeToReplace()) adjust(w, n, which);
+  };
   async function download(proofOnly = false) {
     if (disabled || pending.current) return;
     pending.current = true;
@@ -359,27 +384,41 @@ export function Comparison({
   );
   return (
     <div className="comparison" data-tool-output="stitch-pair">
-        <div className="firstPattern">
-          <div className="firstCanvas" role="img" aria-label={`Stitched preview, ${w} by ${h} stitches, ${info.ids.length} colors`}>
-            <Preview chart={current} />
+        <div className="firstPattern makerLite">
+          <div className="liteArt">
+            <div className="firstCanvas" role="img" aria-label={original && photo ? "Original photo" : `Stitched preview, ${w} by ${h} stitches, ${info.ids.length} colors`}>
+              {original && photo ? <img src={photo} alt="Original" /> : <Preview chart={current} />}
+            </div>
+            <div className="liteLinks">
+              {photo && <button aria-pressed={original} onClick={() => showOriginal(!original)}>{original ? "Show pattern" : "Show original"}</button>}
+              <button disabled={busy || locked || width !== w} onClick={changePhoto}>Change photo</button>
+            </div>
           </div>
           <div className="firstActions">
-            <span>{w} × {h} stitches · {(w / count).toFixed(2)} × {(h / count).toFixed(2)} in</span>
-            <div className="quickColors" role="group" aria-label="Thread colors">
-              {colorCounts.map((n, i) => {
-                return <button key={i} type="button" aria-pressed={i === which}
-                  disabled={busy || locked || edit} onClick={() => {select(i); setBrush(-2);}}>
-                  {n} {n === 1 ? "color" : "colors"}{colorCounts[1-i] === n ? ` (${i+1})` : ""}
-                </button>;
-              })}
-            </div>
+            <label className="liteRow" htmlFor="liteWidth">Size <span>{width} × {Math.round(h*width/w)} stitches</span></label>
+            {photo && <input type="range" aria-label="Width in stitches" id="liteWidth" min="10" max={Math.max(maxWidth,w)} value={width}
+              disabled={busy || locked} onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);setDragging(true);}}
+              onLostPointerCapture={()=>setDragging(false)} onPointerUp={()=>setDragging(false)} onPointerCancel={()=>setDragging(false)}
+              onChange={e=>{showOriginal(false);setWidth(+e.target.value);}} />}
+            {photo ? <div className="liteRow">Colors<div className="quickColors" role="group" aria-label="Maximum colors">
+              {Array.from(new Set([12,24,36,48,limits[which]])).sort((a,b)=>a-b).map(n=><button key={n} type="button" aria-pressed={limits[which]===n}
+                disabled={busy || locked || width !== w} onClick={()=>chooseColors(n)}>{n}</button>)}
+            </div></div> : <span>{info.ids.length} colors</span>}
+            <label className="liteRow">Fabric<select aria-label="Fabric count" value={count} disabled={busy || locked || width !== w} onChange={e=>fabric(+e.target.value)}>
+              {Array.from({length:35},(_,i)=>i+6).map(n=><option key={n} value={n}>{n} ct</option>)}
+            </select></label>
+            <span role="status">{generating || width !== w ? "Updating pattern…" : locked ? "Apply or cancel photo changes" : `${(w/count).toFixed(2)} × ${(h/count).toFixed(2)} in · ${info.ids.length} colors`}</span>
             {exportAction}
-            <small>Chart + DMC thread list · No sign-up</small>
+            <div className="liteLinks"><button onClick={()=>customize(panel==="Threads"?"":"Threads")} disabled={locked || busy || width!==w}>View thread list</button><button disabled={locked || busy || width!==w} onClick={()=>customize(panel==="Print"?"":"Print")}>Print options</button></div>
             {error && <p role="alert">{s.error}</p>}
-            <button type="button" className="firstOptions" aria-expanded={expanded} disabled={busy || locked} onClick={customize}>{expanded ? "Hide tools −" : "More tools +"}</button>
           </div>
         </div>
-      <div className="extraTools" hidden={!expanded}>
+        <div className="liteLinks liteNav">
+          {["Photo","Edit","Projects"].map((name,i)=><button key={name} disabled={busy || locked || width!==w} aria-expanded={panel===name} onClick={()=>customize(panel===name?"":name)}>{["Crop & style","Pattern editor","My projects"][i]}</button>)}
+        </div>
+      <div className="extraTools" hidden={!panel || panel==="Photo"}>
+      <div className="panelHeading"><h2>{{Threads:"DMC threads",Edit:"Pattern editor",Projects:"My projects",Print:"Print options"}[panel]}</h2><button onClick={()=>customize("")}>Close</button></div>
+      <div hidden={!expanded}>
       {(expanded || visited) && <>
       {locked && (
         <div className="brushes">
@@ -818,8 +857,9 @@ export function Comparison({
         {edit && exportAction}
       </div>
       {error && <p role="alert">{s.error}</p>}
-      <details>
-        <summary>Print settings &amp; PDF preview</summary>
+      </>}
+      </div>
+      <div hidden={panel!=="Print"}>
         <div className="brushes">
           <select
             aria-label="Paper"
@@ -881,11 +921,9 @@ export function Comparison({
             Open full PDF preview ↗
           </a>
         )}
-      </details>
-      <details>
-        <summary>
-          {s.key} ({info.ids.length})
-        </summary>
+        {exportAction}
+      </div>
+      <div hidden={panel!=="Threads"}>
         {info.ids.map((id) => (
           <p key={id}>
             <i
@@ -900,7 +938,10 @@ export function Comparison({
             {s.stitches}
           </p>
         ))}
-      </details>
+        <MyFloss stock={inventory} />
+      </div>
+      <div hidden={!expanded}>
+      {(expanded || visited) && <>
       {!edit && (
         <p className="xsHint">
           {cells.every((id, i) => id === alt.cells[i])
@@ -954,7 +995,8 @@ export function Comparison({
         </details>
       )}
       </>}
-      <div hidden={locked}>
+      </div>
+      <div hidden={locked || panel!=="Projects"}>
         <>
           <SavePattern
             strands={strands}
@@ -965,7 +1007,10 @@ export function Comparison({
             which={which}
             count={count}
           />
-          {(expanded || visited) && <Supplies
+        </>
+      </div>
+      <div hidden={panel!=="Threads"}>
+          <Supplies
             chart={current}
             count={count}
             inventory={inventory}
@@ -981,8 +1026,7 @@ export function Comparison({
               daily,
               hours,
             }}
-          />}
-        </>
+          />
       </div>
       </div>
     </div>

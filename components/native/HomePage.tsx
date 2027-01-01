@@ -189,9 +189,20 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
         : "idle";
   const pending = useRef<File | null>(null);
   const [preparing, prepare] = useState(false);
-  const [expanded, setExpanded] = useState(false);
+  const [panel, setPanel] = useState("");
+  const [automatic, auto] = useState(false);
+  const replacing = useRef(false);
+  const activePalette = useRef(0);
   const loading = preparing && !error && !charts;
-  const showTools = expanded || !matches || error;
+  const showTools = panel === "Photo" || (!automatic && (!matches || error));
+  useEffect(() => {
+    if (!automatic || busy || !file || !size[0]) return;
+    if (!height || height > 240 || (owned && !inventory.ids.length)) {
+      auto(false); setPanel("Photo"); return;
+    }
+    const timer = setTimeout(() => { void run().finally(() => auto(false)); }, 280);
+    return () => clearTimeout(timer);
+  }, [automatic, settings, file, size, busy]);
   const designFiles = useRef(new WeakMap<File, Design>());
   // Sample without smoothing so a hard-edged logo doesn't acquire extra shades.
   function flatArtwork(img: HTMLImageElement) {
@@ -243,6 +254,14 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
       setError(true);
       return;
     }
+    if (charts && replacing.current) {
+      replacing.current = false;
+      if (!confirm(s.replace)) return;
+      auto(true);
+      activePalette.current = 0;
+      choose("Photo"); select("Balanced"); useOwned(false);
+      setSettings(v => ({...v, width: "100", first:"12", second:"24"}));
+    }
     pending.current = charts ? null : f;
     setThumbnail(undefined);
     prepare(!charts);
@@ -292,7 +311,7 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
       return;
     }
     if (!height || height > 240 || (owned && !inventory.ids.length)) return;
-    if (charts && !confirm(s.replace)) return;
+    if (charts && !automatic && !confirm(s.replace)) return;
     if (
       !charts &&
       draft &&
@@ -326,7 +345,8 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
       warn("");
       const design = designFiles.current.get(file);
       setCharts(design ? result.map((c) => ({ ...c, design })) : result);
-      setExpanded(false);
+      if (!automatic) activePalette.current = 0;
+      setPanel("");
       setSnapshot({ file, settings, source, crop, style, preset, owned });
       successEvent("pattern_generated", source);
       setRevision((v) => v + 1);
@@ -402,7 +422,7 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
               error={error ? "image_error" : undefined}
               input={
                 <div className="job">
-                  {charts && <h2>Pattern settings</h2>}
+                  {charts && <div className="panelHeading"><h2>Photo &amp; crop</h2><button disabled={busy} onClick={() => { restore(); setPanel(""); }}>Close</button></div>}
                   <div
                     className="uploadTarget"
                     onClick={(e) => {
@@ -446,7 +466,7 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
                         <img
                           src={thumbnail}
                           onError={() => {
-                            prepare(false);
+                            prepare(false); auto(false);
                             pending.current = null;
                             measure([0, 0]);
                             explain(
@@ -546,7 +566,7 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
                       </small>
                     </div>
                   )}
-                  {(file || charts) && <MyFloss stock={inventory} />}
+                  {!charts && file && <MyFloss stock={inventory} />}
                   {file && (
                     <label className="useStock">
                       <input
@@ -699,7 +719,7 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
                       aria-busy={busy}
                       onClick={run}
                     >
-                      {busy ? s.busy : s.run}
+                      {busy ? s.busy : charts ? "Apply changes" : s.run}
                     </PrimaryAction>
                   )}
                   {error && <p role="alert">{reason || s.error}</p>}
@@ -715,10 +735,23 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
               result={
                 charts && snapshot ? (
                   <Comparison
-                    expanded={showTools}
-                    customize={() => setExpanded(!showTools)}
+                    panel={showTools ? "Photo" : panel}
+                    customize={setPanel}
+                    limits={[+settings.first, +settings.second]}
+                    start={activePalette.current}
+                    maxWidth={Math.max(10, Math.min(160, fit))}
+                    changePhoto={() => {
+                      replacing.current = true;
+                      input.current?.click();
+                    }}
+                    adjust={(width, colors, index) => {
+                      activePalette.current = index;
+                      setSettings(v => ({...v, width: String(width), [index ? "second" : "first"]: String(colors)}));
+                      setPanel(""); auto(true);
+                    }}
+                    fabric={value => setSettings(v => ({...v, count: String(value)}))}
                     inventory={inventory}
-                    photo={matches ? thumbnail : undefined}
+                    photo={snapshot.file === file ? thumbnail : undefined}
                     crop={crop}
                     source={snapshot.source}
                     saved={saved}
@@ -728,8 +761,8 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
                       matches ? settings.count : snapshot.settings.count,
                     )}
                     s={s}
-                    locked={busy || !matches}
-                    generating={busy}
+                    locked={busy || automatic || !matches}
+                    generating={busy || automatic}
                     restore={restore}
                   />
                 ) : undefined

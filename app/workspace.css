@@ -631,8 +631,38 @@ footer a:hover,
 #main .quickResult .quickStatus { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
 #main .home-tool.quickResult #maker .ss-tool-body { display: block; }
 #main .home-tool.quickResult #maker { margin-inline: auto; }
-#main .home-tool.quickResult.withTools #maker .ss-tool-body {
-  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); align-items: start; gap: 24px;
+#main .home-tool.quickResult #maker .ss-tool-body {
+  display: grid; grid-template-columns: minmax(0,1fr); align-items: start; gap: 12px;
+}
+#main .quickResult #maker .ss-tool-part:has(.job) { order: 2; padding: 0; border: 0; max-width: 660px; width:100%; margin: auto; }
+#main .quickResult .extraTools { max-width: 840px; margin: auto; width:100%; }
+#main .quickResult .panelHeading { display:flex; align-items:center; justify-content:space-between; padding: 16px 0; }
+#main .panelHeading h2 { margin:0; font-size:22px; }
+#main .quickResult .liteLinks { display:flex; gap: 4px 18px; align-items:center; justify-content:center; flex-wrap:wrap; }
+#main .quickResult .liteLinks button { min-height:40px; padding: 3px 0; font-size:14px; background:transparent; color:#315c50; border:0; border-radius:0; box-shadow:none; text-decoration:underline; text-underline-offset:4px; }
+#main .quickResult .liteLinks button[aria-expanded=true] { color:#922e45; }
+#main .quickResult .liteNav { order:-1; border-top:1px solid #e4e4dc; padding-top:6px; }
+#main .quickResult .makerLite { order:-2; }
+#main .liteArt { min-width:0; }
+#main .liteArt .firstCanvas { height:clamp(280px,45svh,435px); display:flex; align-items:center; justify-content:center; }
+#main .liteArt .firstCanvas :is(canvas,img) { width:100%; height:100%; max-height:100%; object-fit:contain; }
+#main .makerLite .liteRow { display:flex; align-items:center; justify-content:space-between; font-size:16px; font-weight:650; gap:10px; }
+#main .liteRow span, #main .liteRow select { font-weight:400; font-size:15px; }
+#main .liteRow select { width:auto; min-width:100px; padding:6px 10px; min-height:40px; }
+#main .makerLite .quickColors { margin:0; flex:0 1 232px; }
+#main .makerLite .quickColors button { min-height:38px; padding:2px; min-width:0; }
+#main #liteWidth { width:100%; accent-color:#923a4e; padding:0; margin:0; height:26px; min-height:0; cursor:pointer; }
+#main .makerLite .firstActions .directPdf { margin-top: 0; }
+@media(max-width:740px) {
+  #main .quickResult .makerLite { gap:4px; }
+  #main .liteArt .firstCanvas { height:clamp(150px,30svh,300px); padding:7px; }
+  #main .quickResult .liteNav { gap:14px; }
+  #main .quickResult .liteNav button { font-size:13px; }
+  #main .quickResult .makerLite .firstActions { gap:5px; }
+}
+@media(max-height:710px) and (max-width:740px) {
+  #main .quickResult h1 { font-size:24px; margin:0 0 6px; }
+  #main .liteArt .firstCanvas { height:24svh; }
 }
 #main .quickResult #maker .ss-tool-part:has(.comparison),
 #main .quickResult #maker .comparison { display: contents; }
