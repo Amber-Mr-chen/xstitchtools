@@ -23,9 +23,16 @@ NEXT_PUBLIC_SITE_URL = "https://prj-aab6bd43-55a-xstitchtools.shipsite-preview.d
 SHIPSITE_ENVIRONMENT = "production"
 SHIPSITE_PROJECT_ID = "prj_aab6bd43-55a"
 
+# Preview deployment remains Shipsite-managed. This name is not proof of
+# version isolation; bind URL, commit SHA and resource IDs before deployment.
+# See docs/shipsite/changes/orq_r1bxmzsbub/preview-config.md.
 [env.preview]
 name = "xstitchtools-preview"
 workers_dev = true
+routes = []
+# Fail closed until Shipsite provisions and records a change-isolated DB.
+# Never substitute the production binding or reuse an unverified preview DB.
+d1_databases = []
 
 [env.preview.assets]
 directory = "dist"
@@ -40,7 +47,9 @@ enabled = true
 binding = "CF_VERSION_METADATA"
 
 [env.preview.vars]
-NEXT_PUBLIC_SITE_URL = "https://prj-aab6bd43-55a-xstitchtools.shipsite-preview.dev"
+# Intentionally unset until Shipsite records the exact preview URL and SHA.
+# Do not fall back to the production URL or the historical shared preview URL.
+NEXT_PUBLIC_SITE_URL = ""
 SHIPSITE_ENVIRONMENT = "preview"
 SHIPSITE_PROJECT_ID = "prj_aab6bd43-55a"
 
@@ -64,10 +73,6 @@ binding = "CF_VERSION_METADATA"
 NEXT_PUBLIC_SITE_URL = "https://xstitchtools.online"
 SHIPSITE_ENVIRONMENT = "production"
 SHIPSITE_PROJECT_ID = "prj_aab6bd43-55a"
-[[env.preview.d1_databases]]
-binding = "DB"
-database_name = "xstitchtools-preview"
-database_id = "cff345ca-4d4c-496f-9f4c-777c331e73d2"
 [[env.production.d1_databases]]
 binding = "DB"
 database_name = "xstitchtools-production"
