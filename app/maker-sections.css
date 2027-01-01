@@ -176,6 +176,12 @@
   gap: clamp(38px, 6vw, 90px);
   align-items: center;
 }
+#main .makerSections .exampleRow {
+  align-items: start;
+}
+#main .makerSections .exampleRow .live-sample {
+  margin-top: 0;
+}
 #main .makerSections h2 {
   color: #1a4033;
   font-weight: 400;
