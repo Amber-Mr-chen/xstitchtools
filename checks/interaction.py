@@ -57,6 +57,20 @@ def test(engine, width):
 
         visit()
         fits()
+        # Browser-only privacy regression, not evidence of a real auth/payment service.
+        expect(page.locator('a[href="/pricing/"]:visible').first).to_be_visible()
+        expect(page.locator('a[href="/privacy/"]').first).to_have_attribute("href", "/privacy/")
+        page.get_by_role("button", name="Analytics settings", exact=True).click()
+        consent = page.get_by_role("region", name="Optional analytics", exact=True)
+        expect(consent).to_be_visible()
+        expect(consent.get_by_role("link", name="Cookie policy", exact=True)).to_have_attribute("href", "/cookies/")
+        consent.get_by_role("button", name="Reject analytics", exact=True).click()
+        assert page.evaluate('localStorage.getItem("xstitch.analytics.v3")') == "rejected"
+        visit()
+        page.get_by_role("button", name="Analytics settings", exact=True).click()
+        expect(page.get_by_role("region", name="Optional analytics", exact=True)).to_contain_text("rejected")
+        page.get_by_role("button", name="Analytics settings", exact=True).click()
+        # All existing free generation and export assertions below now run after rejection.
         upload = page.locator("[data-tool-input=photo]")
         upload.set_input_files(
             {"name": "bad.png", "mimeType": "image/png", "buffer": b"broken"}
