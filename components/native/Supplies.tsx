@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { metersPerStitch } from "@/lib/optimize";
 import { type Chart, threads, stats } from "@/lib/chart";
 import { cutSize } from "@/lib/fabric";
@@ -51,7 +51,8 @@ export function Supplies({
       inventory.save({ ...inventory.meters, [threads[id].code]: v.meters });
   }
   const { w, h } = chart,
-    info = stats(chart);
+    info = useMemo(() => stats(chart), [chart]);
+  const [opened, open] = useState(false);
   const lines: InventoryLine[] = info.ids.map((id) => {
     const stitches = info.counts.get(id)!;
     const length = stitches * metersPerStitch(count, strands, extra);
@@ -101,8 +102,9 @@ export function Supplies({
     setTimeout(() => URL.revokeObjectURL(url), 5000);
   }
   return (
-    <details className="xsSupply">
+    <details className="xsSupply" onToggle={e=>open(e.currentTarget.open)}>
       <summary>Calculate fabric and thread</summary>
+      {opened && <>
       <h3>Cut fabric · {count} ct</h3>
       <label>
         Margin per side{" "}
@@ -280,6 +282,7 @@ export function Supplies({
           Fix the stock values above before exporting the shopping list.
         </p>
       )}
+      </>}
     </details>
   );
 }

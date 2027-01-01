@@ -1,6 +1,6 @@
 "use client";
 import { successEvent, type PatternSource } from "../Analytics";
-import { useState, useEffect, useLayoutEffect, useRef, useMemo } from "react";
+import { memo, useState, useEffect, useLayoutEffect, useRef, useMemo } from "react";
 import { SavePattern, recordPdf, type Saved } from "./Patterns";
 import { Supplies } from "./Supplies";
 import { Loupe } from "./Loupe";
@@ -16,6 +16,11 @@ import type { UiStrings } from "@/lib/ui-strings";
 
 type History = { past: Chart[]; current: Chart; future: Chart[] };
 import { ProjectLab } from "./ProjectLab";
+// The parent hides the panel. Retain local edits while closed, refresh on reveal.
+const PanelBody = memo(function PanelBody({active, children}: {active:boolean; children:React.ReactNode}) {
+  return active ? children : null;
+}, (_,next) => !next.active);
+const Draft = memo(SavePattern);
 export function Comparison({
   panel, limits, start, maxWidth, changePhoto, adjust, fabric,
   customize,
@@ -38,7 +43,7 @@ export function Comparison({
   changePhoto: () => void;
   adjust: (width: number, colors: number, index: number) => void;
   fabric: (count: number) => void;
-  customize: (panel: string) => void;
+  customize: (panel: string, button?: HTMLButtonElement) => void;
   inventory: Floss;
   photo?: string;
   crop: typeof defaults;
@@ -59,9 +64,11 @@ export function Comparison({
     [brush, setBrush] = useState(-2),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(false);
+  const designs = useMemo(() => hist.map(h => h.current), [hist]);
+  const metrics = useMemo(() => designs.map(stats), [designs]);
   const { past, current, future } = hist[which],
     { w, h, cells } = current,
-    info = stats(current);
+    info = metrics[which];
   const canvas = useRef<HTMLCanvasElement>(null);
   const [zoom, scale] = useState(20),
     [tool, mode] = useState("paint"),
@@ -70,8 +77,8 @@ export function Comparison({
     [strength, level] = useState(7);
   const marks = new Set(current.done),
     alt = hist[1 - which].current,
-    delta = stats(alt).isolated - info.isolated;
-  const guard = new Set(current.pins);
+    delta = metrics[1-which].isolated - info.isolated;
+  const guard = useMemo(() => new Set(current.pins), [current.pins]);
   const [strands, setStrands] = useState(saved?.strands ?? 2),
     [extra, setExtra] = useState(saved?.extra ?? 20),
     [price, priceAt] = useState("");
@@ -314,6 +321,18 @@ export function Comparison({
   const [dragging, setDragging] = useState(false);
   const disabled = locked || busy || !info.total || width !== w;
   const expanded = panel === "Edit";
+  function panelButton(name: string, label: string) {
+    return <button key={name} type="button" aria-expanded={panel === name}
+      aria-controls={name === "Photo" ? "photo-tools" : "pattern-tools"}
+      disabled={busy || locked || width !== w}
+      onClick={e => {
+        customize(panel === name ? "" : name, e.currentTarget);
+        if (e.detail === 0 && panel !== name) {
+          const id = name === "Photo" ? "photo-tools" : "pattern-tools";
+          requestAnimationFrame(() => document.querySelector<HTMLButtonElement>(`#${id} .panelHeading button`)?.focus({preventScroll:true}));
+        }
+      }}>{label}</button>;
+  }
   const safeToReplace = () => (hist.every((item,i) => item.current === charts[i]) && strands === 2 && extra === 20 && !price && !letter && !legend && !color && print === "standard" && layout === "tiles") || confirm("Regenerating resets manual edits and custom print or project settings. Continue?");
   useEffect(() => {
     if (locked && !generating) {setWidth(w); return;}
@@ -324,8 +343,7 @@ export function Comparison({
     }, 180);
     return () => clearTimeout(t);
   }, [width, dragging, locked, generating, which, w]);
-  const [visited, setVisited] = useState(expanded);
-  useEffect(() => { if (expanded) setVisited(true); }, [expanded]);
+  const [cleanupOpen, setCleanupOpen] = useState(false);
   const chooseColors = (n: number) => {
     const idx = limits.indexOf(n);
     showOriginal(false);
@@ -409,17 +427,19 @@ export function Comparison({
             </select></label>
             <span role="status">{generating || width !== w ? "Updating pattern…" : locked ? "Apply or cancel photo changes" : `${(w/count).toFixed(2)} × ${(h/count).toFixed(2)} in · ${info.ids.length} colors`}</span>
             {exportAction}
-            <div className="liteLinks"><button onClick={()=>customize(panel==="Threads"?"":"Threads")} disabled={locked || busy || width!==w}>View thread list</button><button disabled={locked || busy || width!==w} onClick={()=>customize(panel==="Print"?"":"Print")}>Print options</button></div>
+            <div className="liteLinks">{panelButton("Threads", "View thread list")}{panelButton("Print", "Print options")}</div>
             {error && <p role="alert">{s.error}</p>}
           </div>
         </div>
         <div className="liteLinks liteNav">
-          {["Photo","Edit","Projects"].map((name,i)=><button key={name} disabled={busy || locked || width!==w} aria-expanded={panel===name} onClick={()=>customize(panel===name?"":name)}>{["Crop & style","Pattern editor","My projects"][i]}</button>)}
+          {panelButton("Photo", "Crop & style")}
+          {panelButton("Edit", "Pattern editor")}
+          {panelButton("Projects", "My projects")}
         </div>
-      <div className="extraTools" hidden={!panel || panel==="Photo"}>
+      <div className="extraTools" id="pattern-tools" hidden={!panel || panel==="Photo"}>
       <div className="panelHeading"><h2>{{Threads:"DMC threads",Edit:"Pattern editor",Projects:"My projects",Print:"Print options"}[panel]}</h2><button onClick={()=>customize("")}>Close</button></div>
       <div hidden={!expanded}>
-      {(expanded || visited) && <>
+      <PanelBody active={expanded}>
       {locked && (
         <div className="brushes">
           <p role="status">
@@ -436,7 +456,7 @@ export function Comparison({
       {!edit ? (
         <div className="versions" role="radiogroup" aria-label={s.revisions}>
           {hist.map(({ current: c }, i) => {
-            const a = stats(c);
+            const a = metrics[i];
             const buy = a.ids.reduce(
               (total, id) =>
                 total +
@@ -857,7 +877,7 @@ export function Comparison({
         {edit && exportAction}
       </div>
       {error && <p role="alert">{s.error}</p>}
-      </>}
+      </PanelBody>
       </div>
       <div hidden={panel!=="Print"}>
         <div className="brushes">
@@ -924,6 +944,7 @@ export function Comparison({
         {exportAction}
       </div>
       <div hidden={panel!=="Threads"}>
+        <PanelBody active={panel==="Threads"}>
         {info.ids.map((id) => (
           <p key={id}>
             <i
@@ -939,9 +960,10 @@ export function Comparison({
           </p>
         ))}
         <MyFloss stock={inventory} />
+        </PanelBody>
       </div>
       <div hidden={!expanded}>
-      {(expanded || visited) && <>
+      <PanelBody active={expanded}>
       {!edit && (
         <p className="xsHint">
           {cells.every((id, i) => id === alt.cells[i])
@@ -952,7 +974,7 @@ export function Comparison({
         </p>
       )}
       {!locked && !!info.isolated && (
-        <details className="xsClean">
+        <details className="xsClean" onToggle={e => setCleanupOpen(e.currentTarget.open)}>
           <summary>Clean up isolated stitches</summary>
           <p>
             An isolated stitch has no matching color in the eight squares around
@@ -966,7 +988,7 @@ export function Comparison({
               <option value="5">Strong</option>
             </select>
           </label>
-          <Preview chart={clean.chart} />
+          {cleanupOpen && <Preview chart={clean.chart} />}
           <p>
             Preview · {clean.changed.length} replacements with the surrounding
             shade. Check highlights. Stitched cells stay untouched.
@@ -994,23 +1016,23 @@ export function Comparison({
           </button>
         </details>
       )}
-      </>}
+      </PanelBody>
       </div>
       <div hidden={locked || panel!=="Projects"}>
         <>
-          <SavePattern
+          <Draft
             strands={strands}
             extra={extra}
             source={source}
             saved={saved}
-            charts={hist.map((v) => v.current)}
+            charts={designs}
             which={which}
             count={count}
           />
         </>
       </div>
       <div hidden={panel!=="Threads"}>
-          <Supplies
+          <PanelBody active={panel==="Threads"}><Supplies
             chart={current}
             count={count}
             inventory={inventory}
@@ -1026,7 +1048,7 @@ export function Comparison({
               daily,
               hours,
             }}
-          />
+          /></PanelBody>
       </div>
       </div>
     </div>
@@ -1036,21 +1058,32 @@ export function Preview({ chart }: { chart: Chart }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const ctx = ref.current!.getContext("2d")!;
-    ctx.clearRect(0, 0, chart.w * 8, chart.h * 8);
+    const tile = document.createElement("canvas");
+    tile.width = tile.height = 8;
+    const stamp = tile.getContext("2d", {willReadFrequently:true})!;
+    stamp.strokeStyle = "rgba(255,255,255,.21)";
+    stamp.beginPath();
+    stamp.moveTo(0, 0); stamp.lineTo(8, 8);
+    stamp.moveTo(8, 0); stamp.lineTo(0, 8);
+    const tiles = new Map<number, Uint32Array>();
+    const image = ctx.createImageData(chart.w*8, chart.h*8);
+    const pixels = new Uint32Array(image.data.buffer);
     chart.cells.forEach((id, i) => {
       if (id < 0) return;
-      const x = (i % chart.w) * 8,
-        y = Math.floor(i / chart.w) * 8;
-      ctx.fillStyle = `rgb(${threads[id].rgb.join(",")})`;
-      ctx.fillRect(x, y, 8, 8);
-      ctx.strokeStyle = "rgba(255,255,255,.21)";
-      ctx.beginPath();
-      ctx.moveTo(x, y);
-      ctx.lineTo(x + 8, y + 8);
-      ctx.moveTo(x + 8, y);
-      ctx.lineTo(x, y + 8);
-      ctx.stroke();
+      let block = tiles.get(id);
+      if (!block) {
+        stamp.fillStyle = threads[id].hex;
+        stamp.fillRect(0,0,8,8);
+        stamp.stroke();
+        block = new Uint32Array(stamp.getImageData(0,0,8,8).data.buffer);
+        tiles.set(id,block);
+      }
+      let dest = Math.floor(i/chart.w)*8*image.width + (i%chart.w)*8;
+      for (let row=0;row<64;row+=8,dest+=image.width) {
+        for (let col=0;col<8;col++) pixels[dest+col]=block[row+col];
+      }
     });
+    ctx.putImageData(image,0,0);
   }, [chart]);
   return (
     <canvas aria-hidden ref={ref} width={chart.w * 8} height={chart.h * 8} />

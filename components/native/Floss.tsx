@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { threads } from "@/lib/chart";
 import { parseInventoryInput, type InventoryUnit } from "@/lib/inventory";
 const key = "xstitch.stock.meters.1";
@@ -55,11 +55,17 @@ export function quantity(m: number, unit: InventoryUnit) {
   return m ? String(+(m / (unit === "meters" ? 1 : 8)).toFixed(8)) : "";
 }
 export function MyFloss({ stock }: { stock: Floss }) {
+  const [opened, open] = useState(false);
   const [code, pick] = useState("310"),
     [amount, write] = useState("1"),
     [unit, choose] = useState<InventoryUnit>("skeins"),
     [message, say] = useState("");
   const normalized = code.trim().toUpperCase();
+  const suggestions = useMemo(() => {
+    if (!opened) return [];
+    const term = normalized.toLowerCase();
+    return threads.filter(t => t.code.toLowerCase().startsWith(term) || t.name.toLowerCase().includes(term)).slice(0, 40);
+  }, [opened, normalized]);
   function add() {
     const v = parseInventoryInput(amount, unit);
     if (!codes.has(normalized) || !v.ok || !amount || v.meters > 800000)
@@ -103,7 +109,7 @@ export function MyFloss({ stock }: { stock: Floss }) {
     }
   }
   return (
-    <details className="stock">
+    <details className="stock" onToggle={e=>open(e.currentTarget.open)}>
       <summary>My floss · {stock.ids.length} colors</summary>
       <p>
         Saved in this browser. Set the total you own. One skein is 8 meters.
@@ -118,7 +124,7 @@ export function MyFloss({ stock }: { stock: Floss }) {
           />
         </label>
         <datalist id="codes">
-          {threads.map((t) => (
+          {suggestions.map((t) => (
             <option key={t.code} value={t.code}>
               {t.name}
             </option>

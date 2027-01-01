@@ -2,43 +2,70 @@ import { useState, useMemo, useRef, useEffect } from "react";
 import { type Chart, threads } from "@/lib/chart";
 import { stitchPlans } from "@/lib/stitch-planner";
 
-export function StitchPlanner({
+type Inputs = {chart:Chart; meters:Record<string,number>; per:number; price:string; locked:boolean; apply:(c:Chart)=>void};
+type Plan = ReturnType<typeof stitchPlans>;
+export function StitchPlanner(props: Inputs) {
+  const [open, setOpen] = useState(false);
+  const {chart, meters, per} = props;
+  const key = useMemo(() => ({chart, meters, per}), [chart, meters, per]);
+  const [result, setResult] = useState<{key:typeof key; plan:Plan}>();
+  const ready = result?.key === key;
+  useEffect(() => {
+    if (!open || ready) return;
+    let worker: Worker | undefined;
+    let finished = false;
+    function finish(plan: Plan) {
+      if (finished) return;
+      finished = true;
+      worker?.terminate();
+      setResult({key, plan});
+    }
+    const fallback = () => { if (!finished) finish(stitchPlans(key.chart,key.meters,key.per)); };
+    const timeout = setTimeout(fallback, 5000);
+    try {
+      worker = new Worker(new URL("./stitch-plan.worker.ts", import.meta.url));
+      worker.onmessage = (event: MessageEvent<Plan>) => finish(event.data);
+      worker.onerror = event => { event.preventDefault(); fallback(); };
+      worker.postMessage([key.chart, key.meters, key.per]);
+    } catch { fallback(); }
+    return () => { clearTimeout(timeout); finished = true; worker?.terminate(); };
+  }, [key, open, ready]);
+  return <details className="stitchPlan" onToggle={e => setOpen(e.currentTarget.open)}>
+    <summary>Compare a simpler chart</summary>
+    {ready ? <PlannerContent {...props} plan={result.plan} /> : open && <p role="status">Comparing stitches and thread costs…</p>}
+  </details>;
+}
+
+function PlannerContent({
   chart,
-  meters,
-  per,
+  plan,
   price,
   locked,
   apply,
-}: {
-  chart: Chart;
-  meters: Record<string, number>;
-  per: number;
-  price: string;
-  locked: boolean;
-  apply: (c: Chart) => void;
-}) {
-  const { current, easy, budget, protectedCount } = useMemo(
-    () => stitchPlans(chart, meters, per),
-    [chart, meters, per],
-  );
+}: Inputs & {plan:Plan}) {
+  const { current, easy, budget, protectedCount } = plan;
   const [money, setMoney] = useState(false),
     [mark, setMark] = useState(false),
     [split, slide] = useState(50);
   const canSave = budget.buy < easy.buy,
     selected = canSave && (money || !easy.changed) ? budget : easy;
   const canvas = useRef<HTMLCanvasElement>(null);
+  const original = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const ctx = canvas.current?.getContext("2d");
     if (!ctx) return;
     const { w, h, cells } = chart;
     ctx.fillStyle = "#f3efe6";
     ctx.fillRect(0, 0, w * 6, h * 6);
+    const base = original.current?.getContext("2d");
+    if (base) { base.fillStyle = "#f3efe6"; base.fillRect(0, 0, w*6, h*6); }
     cells.forEach((v, i) => {
       if (v < 0) return;
       const x = i % w,
         y = Math.floor(i / w),
         next = selected.chart.cells[i];
-      const id = mark || x >= (w * split) / 100 ? next : v;
+      if (base) {base.fillStyle = threads[v].hex; base.fillRect(x*6,y*6,6,6);}
+      const id = next;
       ctx.fillStyle = threads[id].hex;
       ctx.fillRect(x * 6, y * 6, 6, 6);
       if (mark) {
@@ -46,7 +73,7 @@ export function StitchPlanner({
         ctx.fillRect(x * 6, y * 6, 6, 6);
       }
     });
-  }, [chart, selected, mark, split]);
+  }, [chart, selected, mark]);
   const saved = current.buy - selected.buy;
   if (!selected.changed)
     return (
@@ -55,16 +82,13 @@ export function StitchPlanner({
       </p>
     );
   return (
-    <details className="stitchPlan">
-      <summary>
-        Compare a simpler chart{" "}
+    <>
         <small>
           Isolated stitches {current.isolated} → {selected.isolated}
           {budget.buy < current.buy
             ? ` · Best purchase estimate: ${current.buy} → ${budget.buy} skeins`
             : ""}
         </small>
-      </summary>
       {canSave && easy.changed > 0 && (
         <div className="brushes">
           <button aria-pressed={!money} onClick={() => setMoney(false)}>
@@ -114,6 +138,8 @@ export function StitchPlanner({
         />
         {!mark && (
           <>
+            <canvas aria-hidden ref={original} width={chart.w*6} height={chart.h*6}
+              style={{position:"absolute",inset:0,pointerEvents:"none",clipPath:`inset(0 ${100-split}% 0 0)`}} />
             <b style={{ left: split + "%" }} aria-hidden>
               ↔
             </b>
@@ -164,6 +190,6 @@ export function StitchPlanner({
         PDF and shopping list stay unchanged until you apply. You can undo this
         edit.
       </p>
-    </details>
+    </>
   );
 }

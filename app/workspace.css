@@ -640,7 +640,13 @@ footer a:hover,
 #main .panelHeading h2 { margin:0; font-size:22px; }
 #main .quickResult .liteLinks { display:flex; gap: 4px 18px; align-items:center; justify-content:center; flex-wrap:wrap; }
 #main .quickResult .liteLinks button { min-height:40px; padding: 3px 0; font-size:14px; background:transparent; color:#315c50; border:0; border-radius:0; box-shadow:none; text-decoration:underline; text-underline-offset:4px; }
-#main .quickResult .liteLinks button[aria-expanded=true] { color:#922e45; }
+#main .quickResult .liteLinks button[aria-expanded=true],
+#main .quickResult .liteLinks button:active { color:#8a2941; background:#fbebef; border-radius:6px; box-shadow:0 0 0 4px #fbebef; text-decoration:none; }
+#main .quickResult :is(button,summary,select,input):focus-visible { outline: 3px solid #126653; outline-offset:3px; }
+#main .quickResult :is(button,summary) { touch-action:manipulation; }
+#main .quickResult .panelHeading { border-bottom: 1px solid #e4e4dc; margin-bottom:12px; }
+#main .quickResult .panelHeading button { min-height:42px; padding:6px 16px; }
+#main .quickResult .liteLinks button { min-height:44px; }
 #main .quickResult .liteNav { order:-1; border-top:1px solid #e4e4dc; padding-top:6px; }
 #main .quickResult .makerLite { order:-2; }
 #main .liteArt { min-width:0; }

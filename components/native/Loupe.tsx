@@ -29,6 +29,32 @@ function bounds({ w, h, cells }: Chart) {
   return { l, t, width: r - l + 1, height: b - t + 1 };
 }
 import { StitchPlanner } from "./StitchPlanner";
+// Integer-aligned transparent tiles retain the crossover, highlight and edge shadow.
+// One tile per thread in the current draw instead of six strokes per stitch.
+function stitchTiles(ids: number[]) {
+  const tile = document.createElement("canvas");
+  tile.width = Math.max(1,ids.length) * 16;
+  tile.height = 16;
+  const ctx = tile.getContext("2d")!;
+  ctx.translate(2, 2);
+  ctx.lineCap = "round";
+  for (const id of ids) {
+  ctx.fillStyle = "#dfd6c5";
+  ctx.fillRect(0, 0, 1.3, 1.3);
+  for (const a of [1,11]) {
+    ctx.beginPath();
+    ctx.moveTo(1, a);
+    ctx.lineTo(11, 12-a);
+    for (const [size, color] of [[4.9,"#38271944"],[4,threads[id].hex],[1,"#ffffff44"]] as const) {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = size;
+      ctx.stroke();
+    }
+  }
+  ctx.translate(16, 0);
+  }
+  return tile;
+}
 export function Loupe({
   price,
   strands,
@@ -82,8 +108,12 @@ export function Loupe({
     () => new Set([...(chart.done || []), ...guard]),
     [chart, guard],
   );
+  const [budgetOpen, setBudgetOpen] = useState(false);
+  const [backgroundOpen, setBackgroundOpen] = useState(false);
+  const needBudget = budgetOpen || view === "Budget preview";
+  const needCut = backgroundOpen || view === "Background preview";
   const plan = useMemo(
-    () =>
+    () => needBudget ?
       economize(
         chart,
         keep,
@@ -92,16 +122,16 @@ export function Loupe({
         target,
         gap,
         threshold,
-      ),
-    [chart, keep, meters, count, target, gap, threshold, strands, extra],
+      ) : null,
+    [needBudget, chart, keep, meters, count, target, gap, threshold, strands, extra],
   );
   const cut = useMemo(
-    () => background(chart, edge, tolerance, keep),
-    [chart, edge, tolerance, keep],
+    () => needCut ? background(chart, edge, tolerance, keep) : chart,
+    [needCut, chart, edge, tolerance, keep],
   );
   const { w, h, cells } = chart,
-    { ids, counts } = stats(chart),
-    box = bounds(chart),
+    { ids, counts, total } = useMemo(() => stats(chart), [chart]),
+    box = useMemo(() => bounds(chart), [chart]),
     done = new Set(chart.done);
   const sorted = ids.slice().sort((a, b) => counts.get(a)! - counts.get(b)!);
   const src = ids.includes(chosen) ? chosen : sorted[0];
@@ -113,10 +143,14 @@ export function Loupe({
       : -1;
   const changed = (id: number, i: number) =>
     id === src && !done.has(i) && !guard.has(i) && dst >= 0;
-  const merged = {
+  const merged = useMemo(() => ({
     ...chart,
     cells: cells.map((id, i) => (changed(id, i) ? dst : id)),
-  };
+  }), [chart, src, dst, guard]);
+  const display = view === "Budget preview" ? plan?.chart ?? chart :
+    view === "Background preview" ? cut : view === "After merge" ? merged :
+    view === "After cleanup" ? clean : chart;
+  const locateId = view === "Locate" ? src : -1;
   useEffect(() => {
     const el = overlay.current;
     if (!el || split === "Off") return;
@@ -188,42 +222,19 @@ export function Loupe({
       };
     }
     c.lineCap = "round";
-    cells.forEach((v, i) => {
+    const tiles = view === "Stitches" ? stitchTiles(ids) : null;
+    const positions = new Map(ids.map((id,i) => [id,i*16]));
+    function paintCell(v: number, i: number) {
       if (v < 0) return;
       const x = (i % w) * 12,
         y = Math.floor(i / w) * 12;
-      const id =
-        view === "Budget preview"
-          ? plan.chart.cells[i]
-          : view === "Background preview"
-            ? cut.cells[i]
-            : view === "After merge"
-              ? merged.cells[i]
-              : view === "After cleanup"
-                ? clean.cells[i]
-                : v;
+      const id = display.cells[i];
       if (id < 0) return;
-      if (view === "Stitches") {
-        c.fillStyle = "#dfd6c5";
-        c.fillRect(x, y, 1.3, 1.3);
-        for (const flip of [false, true]) {
-          const a = flip ? 11 : 1;
-          for (const [size, color] of [
-            [4.9, "#38271944"],
-            [4, threads[id].hex],
-            [1, "#ffffff44"],
-          ] as const) {
-            c.strokeStyle = color;
-            c.lineWidth = size;
-            c.beginPath();
-            c.moveTo(x + 1, y + a);
-            c.lineTo(x + 11, y + 12 - a);
-            c.stroke();
-          }
-        }
+      if (tiles) {
+        c.drawImage(tiles, positions.get(id)!,0,16,16,x-2,y-2,16,16);
       } else {
         let fade = false;
-        if (view === "Locate") fade = v !== src;
+        if (view === "Locate") fade = v !== locateId;
         if (view === "Isolated") {
           for (let j = -1; j <= 1; j++)
             for (let k = -1; k <= 1; k++)
@@ -251,8 +262,23 @@ export function Loupe({
         c.lineWidth = 2;
         c.strokeRect(x + 1, y + 1, 10, 10);
       }
-    });
-  }, [chart, view, guard, src, dst, photo, crop, clean, plan, cut]);
+    }
+    // Give input and layout time between batches. Never let a previous view
+    // paint into a newer palette after switching or unmounting.
+    let cursor = 0, frame = 0;
+    const draw = () => {
+      const deadline = performance.now() + 7;
+      do {
+        const end = Math.min(cells.length, cursor + 256);
+        for (;cursor < end; cursor++) paintCell(cells[cursor],cursor);
+      } while (cursor < cells.length && performance.now() < deadline);
+      if (cursor < cells.length) frame = requestAnimationFrame(draw);
+      else el.setAttribute("aria-busy", "false");
+    };
+    el.setAttribute("aria-busy", "true");
+    frame = requestAnimationFrame(draw);
+    return () => { cancelAnimationFrame(frame); el.removeAttribute("aria-busy"); };
+  }, [chart, view, guard, locateId, photo, crop, display, ids]);
   return (
     <div ref={root} className={"loupe" + (full ? " expanded" : "")}>
       <div className="brushes">
@@ -424,8 +450,9 @@ export function Loupe({
           in. Blank margins excluded.
         </p>
       )}
-      <details className="optimizer">
+      <details className="optimizer" onToggle={e=>setBackgroundOpen(e.currentTarget.open)}>
         <summary>Protect highlights &amp; remove background</summary>
+        {backgroundOpen && <>
         <button
           disabled={locked}
           onClick={() => protect(new Set([...guard, ...accents(chart)]))}
@@ -466,7 +493,7 @@ export function Loupe({
           />
         </label>
         <p>
-          Remove {stats(chart).total - stats(cut).total} connected stitches.
+          Remove {total - stats(cut).total} connected stitches.
           Pinned and finished squares stay in place.
         </p>
         <button onClick={() => show("Background preview")}>
@@ -485,10 +512,12 @@ export function Loupe({
         >
           Remove background
         </button>
+        </>}
       </details>
       {ids.length > 1 && (
-        <details className="optimizer">
-          <summary>Reduce shopping list · {plan.before} skeins</summary>
+        <details className="optimizer" onToggle={e=>setBudgetOpen(e.currentTarget.open)}>
+          <summary>Reduce shopping list{plan ? ` · ${plan.before} skeins` : ""}</summary>
+          {plan && <>
           <p>
             Estimate uses your stock, {strands}{" "}
             {strands === 1 ? "strand" : "strands"} and {extra}% extra. Only
@@ -550,6 +579,7 @@ export function Loupe({
           >
             Apply color plan
           </button>
+          </>}
         </details>
       )}
       {ids.length > 1 && (

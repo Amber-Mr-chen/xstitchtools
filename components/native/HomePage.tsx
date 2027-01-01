@@ -190,6 +190,15 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
   const pending = useRef<File | null>(null);
   const [preparing, prepare] = useState(false);
   const [panel, setPanel] = useState("");
+  const trigger = useRef<HTMLButtonElement | null>(null);
+  function togglePanel(name: string, button?: HTMLButtonElement) {
+    if (button) trigger.current = button;
+    if (!name && !automatic && !busy) {
+      if (!matches || error) restore();
+      trigger.current?.focus({preventScroll:true});
+    }
+    setPanel(name);
+  }
   const [automatic, auto] = useState(false);
   const replacement = useRef<HTMLInputElement>(null);
   const activePalette = useRef(0);
@@ -369,6 +378,12 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
         <Container>
           <section
             id="tool"
+            onKeyDown={event => {
+              if (event.key !== "Escape" || event.defaultPrevented || busy || automatic || !charts || !(showTools || panel)) return;
+              if (event.currentTarget.querySelector(".loupe.expanded") || (event.target as HTMLElement).closest("select, input, textarea")) return;
+              event.preventDefault();
+              togglePanel("");
+            }}
             className={`home-tool ${charts ? `studioWork quickResult${showTools ? " withTools" : ""}` : loading ? "studioStart quickWait" : file ? "studioSetup" : "studioStart"}`}
             data-capability="stitch-pair"
             data-operation="stitch-pair"
@@ -421,8 +436,8 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
               state={state}
               error={error ? "image_error" : undefined}
               input={
-                <div className="job">
-                  {charts && <div className="panelHeading"><h2>Photo &amp; crop</h2><button disabled={busy} onClick={() => { restore(); setPanel(""); }}>Close</button></div>}
+                <div className="job" id="photo-tools">
+                  {charts && <div className="panelHeading"><h2>Photo &amp; crop</h2><button disabled={busy} onClick={() => togglePanel("")}>Close</button></div>}
                   <div
                     className="uploadTarget"
                     onClick={(e) => {
@@ -736,7 +751,7 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
                 charts && snapshot ? (
                   <Comparison
                     panel={showTools ? "Photo" : panel}
-                    customize={setPanel}
+                    customize={togglePanel}
                     limits={[+settings.first, +settings.second]}
                     start={activePalette.current}
                     maxWidth={Math.max(10, Math.min(160, fit))}
