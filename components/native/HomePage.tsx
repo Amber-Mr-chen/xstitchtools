@@ -191,7 +191,7 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
   const [preparing, prepare] = useState(false);
   const [panel, setPanel] = useState("");
   const [automatic, auto] = useState(false);
-  const replacing = useRef(false);
+  const replacement = useRef<HTMLInputElement>(null);
   const activePalette = useRef(0);
   const loading = preparing && !error && !charts;
   const showTools = panel === "Photo" || (!automatic && (!matches || error));
@@ -243,7 +243,7 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
       sampleRequest.current = false;
     }
   }
-  function pick(f?: File, origin: PatternSource = "upload") {
+  function pick(f?: File, origin: PatternSource = "upload", replace = false) {
     if (!f || busy || preparing) return;
     sampleRequest.current = false;
     if (
@@ -254,8 +254,7 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
       setError(true);
       return;
     }
-    if (charts && replacing.current) {
-      replacing.current = false;
+    if (charts && replace) {
       if (!confirm(s.replace)) return;
       auto(true);
       activePalette.current = 0;
@@ -415,6 +414,7 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
             <div role="status" aria-live="polite" className="quickStatus">
               {loading ? "Making your pattern…" : charts && matches ? "Your pattern is ready." : ""}
             </div>
+            {charts && <input hidden type="file" ref={replacement} accept="image/jpeg,image/png,image/webp" aria-label="Replacement photo" onChange={e=>{pick(e.target.files?.[0],"upload",true);e.target.value="";}} />}
             <ToolFrame
               id="maker"
               label={content.h1}
@@ -740,10 +740,7 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
                     limits={[+settings.first, +settings.second]}
                     start={activePalette.current}
                     maxWidth={Math.max(10, Math.min(160, fit))}
-                    changePhoto={() => {
-                      replacing.current = true;
-                      input.current?.click();
-                    }}
+                    changePhoto={() => replacement.current?.click()}
                     adjust={(width, colors, index) => {
                       activePalette.current = index;
                       setSettings(v => ({...v, width: String(width), [index ? "second" : "first"]: String(colors)}));

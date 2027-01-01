@@ -314,7 +314,7 @@ export function Comparison({
   const [dragging, setDragging] = useState(false);
   const disabled = locked || busy || !info.total || width !== w;
   const expanded = panel === "Edit";
-  const safeToReplace = () => hist.every((item,i) => item.current === charts[i]) || confirm(s.replace);
+  const safeToReplace = () => (hist.every((item,i) => item.current === charts[i]) && strands === 2 && extra === 20 && !price && !letter && !legend && !color && print === "standard" && layout === "tiles") || confirm("Regenerating resets manual edits and custom print or project settings. Continue?");
   useEffect(() => {
     if (locked && !generating) {setWidth(w); return;}
     if (dragging || width === w || locked) return;
@@ -405,7 +405,7 @@ export function Comparison({
                 disabled={busy || locked || width !== w} onClick={()=>chooseColors(n)}>{n}</button>)}
             </div></div> : <span>{info.ids.length} colors</span>}
             <label className="liteRow">Fabric<select aria-label="Fabric count" value={count} disabled={busy || locked || width !== w} onChange={e=>fabric(+e.target.value)}>
-              {Array.from({length:35},(_,i)=>i+6).map(n=><option key={n} value={n}>{n} ct</option>)}
+              {Array.from(new Set([11,14,16,18,20,count])).sort((a,b)=>a-b).map(n=><option key={n} value={n}>{n} ct</option>)}
             </select></label>
             <span role="status">{generating || width !== w ? "Updating pattern…" : locked ? "Apply or cancel photo changes" : `${(w/count).toFixed(2)} × ${(h/count).toFixed(2)} in · ${info.ids.length} colors`}</span>
             {exportAction}
