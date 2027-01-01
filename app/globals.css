@@ -57,14 +57,19 @@ html h1,html h2,html h3,html .brand,html .ss-brand{font-family:var(--bree),serif
 .photo-drop strong{font-size:22px;overflow-wrap:anywhere;max-width:100%}
 .photo-drop[data-over]{background:var(--accent-soft);border-style:solid}
 .home-tool:has([data-tool-output]) .photo-drop{min-height:70px;flex-direction:row;flex-wrap:wrap;padding:8px}
-button,summary,.ss-file{cursor:pointer}summary,.sample{padding:9px;text-decoration:underline;text-underline-offset:4px;font-weight:650}
+button,summary,.ss-file{cursor:pointer}summary,.sample{padding:9px;font-weight:650}
+/* Keep link decoration consistent across the shared frame and embedded controls. */
+body :is(a[href],button,summary,[role="link"],[role="button"]) {text-decoration-line:none !important}
+:is(main p,.page-main,.support,.analytics-choice,.live-sample) a:not(.ss-primary,.ss-secondary) {color:#89304c;font-weight:600}
+header a[aria-current="page"] {color:#89304c}
 button:not(.sample),.ss-file,a.ss-primary{display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:9px;padding:10px 20px;font-weight:700}
 .ss-file,.brushes button:not(.ss-primary){border:2px solid var(--accent);color:var(--accent);background:white}
 button.ss-primary,a.ss-primary,.ss-drop .ss-file{background:var(--accent);color:white}
 button.ss-primary[aria-disabled=true],button:disabled{background:var(--accent-soft);color:var(--text-muted)}
 @media (hover:hover) and (pointer:fine) {
   :is(button,.ss-file,a.ss-primary):not(:disabled,[aria-disabled=true]):hover {filter:brightness(.9)}
-  :is(summary,.sample):hover {text-decoration-thickness:2px}
+  :is(summary,.sample):hover, body a[href]:not(.ss-primary,.ss-secondary):hover {color:#8a2941}
+  body :is(main p,.page-main,.support,.analytics-choice,.live-sample) a[href]:not(.ss-primary,.ss-secondary):hover {color:#55152a}
 }
 :is(button,.ss-file,a.ss-primary):not(:disabled,[aria-disabled=true]):active {filter:brightness(.8)}
 button:disabled,button[aria-disabled=true]{cursor:not-allowed}
@@ -102,12 +107,12 @@ main:has(.page-intro)>.ss-container{inline-size:100%;margin-inline:0}
 .live-sample .ss-switcher>.versions{flex-grow:2;align-items:start}
 .live-sample :is(img,canvas){display:block;inline-size:100%;block-size:auto;max-block-size:17svh;object-fit:contain;border-radius:8px}
 .live-sample strong{color:var(--accent);font-size:1.125rem}
-.live-sample a{text-decoration:underline}
+
 
 .analytics-choice{background:#e9f5de;color:var(--text);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-evenly;padding:12px;gap:8px;border-top:2px solid var(--accent)}
 .analytics-choice[data-intro=true]{position:fixed;inset:auto 0 0;z-index:6;max-height:34dvh;overflow:auto}
 .analytics-choice>div:first-child{flex:1 1 42ch;max-width:72ch}
-.analytics-choice a{display:inline;text-decoration:underline}
+.analytics-choice a{display:inline}
 .analytics-choice .brushes button:not(.ss-primary){padding-inline:8px;font-size:14px}
 
 .compact-prose p{--ss-measure:49ch;max-inline-size:var(--ss-measure)}

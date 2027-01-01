@@ -146,16 +146,14 @@
   font-size: 14px;
   font-weight: 500;
   color: #59645e;
-  text-underline-offset: 3px;
+
 }
 #main .home-tool .xsResume button:first-child {
   color: #26553f;
   font-weight: 600;
-  text-decoration: underline;
 }
 #main .home-tool .xsResume button:last-child:is(:hover,:focus-visible) {
   color: #922e45;
-  text-decoration: underline;
 }
 #main .home-tool .xsResume button:focus-visible {
   outline: 2px solid #26553f;
@@ -216,8 +214,7 @@
   font-size: 22px;
 }
 #main .textAction:hover {
-  text-decoration: underline;
-  text-underline-offset: 5px;
+  color:#8a2941;
 }
 #main .makerSections .patternGallery {
   display: block;
@@ -274,7 +271,7 @@ footer .groups button[aria-expanded] {
   text-align: left;
 }
 footer .groups button[aria-expanded]:hover {
-  text-decoration: underline;
+  color:#8a2941;
 }
 #main .patternGallery summary,
 #main .patternGallery details p {

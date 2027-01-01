@@ -28,7 +28,7 @@ footer .groups a {
 }
 footer a:hover,
 .top a:hover {
-  text-decoration: underline;
+  color:#8a2941;
 }
 #main:has(.home-tool) > .ss-container {
   width: min(1120px, 100% - 72px);
@@ -631,15 +631,15 @@ footer a:hover,
 #main .quickResult .panelHeading { display:flex; align-items:center; justify-content:space-between; padding: 16px 0; }
 #main .panelHeading h2 { margin:0; font-size:22px; }
 #main .quickResult .liteLinks { display:flex; gap: 4px 18px; align-items:center; justify-content:center; flex-wrap:wrap; }
-#main .quickResult .liteLinks button { min-height:40px; padding: 3px 0; font-size:14px; background:transparent; color:#315c50; border:0; border-radius:0; box-shadow:none; text-decoration:underline; text-underline-offset:4px; }
+#main .quickResult .liteLinks button { min-height:40px; padding: 3px 0; font-size:14px; background:transparent; color:#315c50; border:0; border-radius:0; box-shadow:none; }
 @media (hover:hover) and (pointer:fine) {
   #main .quickResult .liteLinks button:enabled:hover,
   #main .home-tool .xsResume button:first-child:hover {
-    color:#8a2941; text-decoration-thickness:2px; filter:none;
+    color:#8a2941; filter:none;
   }
 }
 #main .quickResult .liteLinks button:is([aria-expanded=true],[aria-pressed=true],:enabled:active) {
-  color:#8a2941; text-decoration-thickness:2px;
+  color:#8a2941;
 }
 #main .quickResult :is(button,summary,select,input):focus-visible { outline: 3px solid #126653; outline-offset:3px; }
 #main .quickResult :is(button,summary) { touch-action:manipulation; }
