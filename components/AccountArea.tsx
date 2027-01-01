@@ -32,7 +32,8 @@ export type Account =
 
 const HINT_COOKIE = "shipsite_session_hint";
 
-let current: Account = { status: "loading" };
+const LOADING: Account = { status: "loading" };
+let current: Account = LOADING;
 let pending: Promise<void> | null = null;
 const listeners = new Set<() => void>();
 const publish = (next: Account) => { current = next; listeners.forEach((listener) => listener()); };
@@ -57,13 +58,13 @@ export function accountOf(body: unknown): { user: AccountUser; plan: string; sub
   return {
     user: { email, name: raw?.name ? String(raw.name) : null, picture: typeof raw?.picture === "string" && /^https:\/\//.test(raw.picture) ? raw.picture : null },
     plan,
-    subscription: data.subscription === true || (data.subscription === undefined && plan !== "free"),
+    subscription: data.subscription === true,
   };
 }
 
 async function readAccount(): Promise<void> {
   const readiness = fetch("/api/auth/config", { credentials: "same-origin", headers: { accept: "application/json" }, cache: "no-store" })
-    .then((response) => response.ok ? response.json() : null).then((body) => Boolean(body?.sign_in_ready)).catch(() => false);
+    .then((response) => response.ok ? response.json() : null).then((body) => body?.sign_in_ready === true).catch(() => false);
   if (hasSessionHint()) {
     try {
       const response = await fetch("/api/auth/me", { credentials: "same-origin", headers: { accept: "application/json" }, cache: "no-store" });
@@ -86,11 +87,23 @@ export function refreshAccount(): Promise<void> {
   return pending;
 }
 
-/** Ends the session: the Worker clears its cookies, the header shows Sign in again at once. The fetch marker keeps the JSON answer — this is a button that fetches, never a bare link to the API. */
+/** Only a successful server response confirms revocation; a failed request must remain visible as a failure. */
 export async function signOut(): Promise<void> {
-  await fetch("/api/auth/logout", { method: "POST", credentials: "same-origin", headers: { "x-requested-with": "fetch" } }).then((response) => response.body?.cancel()).catch(() => undefined);
+  // Let an earlier account read settle so it cannot republish the old session after logout.
+  if (pending) await pending;
+  const response = await fetch("/api/auth/logout", {
+    method: "POST", credentials: "same-origin", redirect: "error", cache: "no-store",
+    headers: { "x-requested-with": "fetch", accept: "application/json" },
+    signal: AbortSignal.timeout(15000),
+  });
+  if (!response.ok) {
+    await response.body?.cancel();
+    throw new Error("logout_unavailable");
+  }
+  await response.body?.cancel();
   clearSessionHint();
-  publish({ status: "signed-out", signInReady: true });
+  publish({ status: "signed-out", signInReady: false });
+  await refreshAccount();
 }
 
 /** The visitor's account, read once per page load and shared by every caller (the header, the phone menu, a paywall). */
@@ -98,7 +111,7 @@ export function useAccount(): Account {
   const account = useSyncExternalStore(
     (listener) => { listeners.add(listener); return () => { listeners.delete(listener); }; },
     () => current,
-    () => ({ status: "loading" }) as Account,
+    () => LOADING,
   );
   useEffect(() => {
     if (current.status === "loading") void refreshAccount();
@@ -113,6 +126,10 @@ export type AccountAreaLabels = {
   signIn: string;
   comingSoon: string;
   signOut: string;
+  signingOut: string;
+  signOutFailed: string;
+  refresh: string;
+  refreshing: string;
   manage: string;
   upgrade: string;
   /** The menu button's accessible name, e.g. "Account". */
@@ -124,6 +141,8 @@ export type AccountAreaLabels = {
 const ENGLISH: AccountAreaLabels = {
   signIn: "Sign in", comingSoon: "Sign-in coming soon", signOut: "Sign out", manage: "Manage subscription", upgrade: "Upgrade",
   account: "Account", plan: (name) => `Plan: ${name}`,
+  signingOut: "Signing out…", signOutFailed: "Sign-out could not be confirmed. Please try again.",
+  refresh: "Refresh account", refreshing: "Refreshing account…",
 };
 
 export type AccountAreaProps = {
@@ -176,6 +195,9 @@ export function AccountAreaView({ account, layout = "menu", labels, planName, pr
   const words = { ...ENGLISH, ...labels };
   const [open, setOpen] = useState(false);
   const [here, setHere] = useState("/");
+  const [busy, setBusy] = useState<"logout" | "refresh" | null>(null);
+  const [logoutFailed, setLogoutFailed] = useState(false);
+  const operation = useRef(false);
   const menuId = useId();
   const root = useRef<HTMLDivElement | null>(null);
   useEffect(() => { setHere(`${window.location.pathname}${window.location.search}`); }, []);
@@ -187,7 +209,22 @@ export function AccountAreaView({ account, layout = "menu", labels, planName, pr
     document.addEventListener("keydown", escape);
     return () => { document.removeEventListener("mousedown", away); document.removeEventListener("keydown", escape); };
   }, [open]);
-  const leave = useCallback(() => { setOpen(false); void signOut(); }, []);
+  const leave = useCallback(async () => {
+    if (operation.current) return;
+    operation.current = true;
+    setBusy("logout");
+    setLogoutFailed(false);
+    try { await signOut(); setOpen(false); }
+    catch { setLogoutFailed(true); }
+    finally { operation.current = false; setBusy(null); }
+  }, []);
+  const reload = useCallback(async () => {
+    if (operation.current) return;
+    operation.current = true;
+    setBusy("refresh");
+    try { await refreshAccount(); }
+    finally { operation.current = false; setBusy(null); }
+  }, []);
 
   if (account.status !== "signed-in") {
     const ready = account.status === "signed-out" && account.signInReady;
@@ -208,7 +245,9 @@ export function AccountAreaView({ account, layout = "menu", labels, planName, pr
       {subscription
         ? <a href={portalHref} data-shipsite-billing-portal="true" style={look.item}>{words.manage}</a>
         : plan === "free" ? <a href={pricingHref} style={look.item}>{words.upgrade}</a> : null}
-      <button type="button" data-shipsite-sign-out="true" onClick={leave} style={look.item}>{words.signOut}</button>
+      <button type="button" disabled={busy !== null} onClick={reload} style={look.item}>{busy === "refresh" ? words.refreshing : words.refresh}</button>
+      <button type="button" disabled={busy !== null} aria-busy={busy === "logout"} data-shipsite-sign-out="true" onClick={leave} style={look.item}>{busy === "logout" ? words.signingOut : words.signOut}</button>
+      {logoutFailed ? <p role="alert" style={look.meta}>{words.signOutFailed}</p> : null}
     </>
   );
   if (layout === "list") {
