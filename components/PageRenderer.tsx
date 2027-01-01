@@ -1,3 +1,12 @@
+import localFont from "next/font/local";
+const dm = localFont({
+  src: "../node_modules/@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2",
+  variable: "--dm", weight: "100 1000", display: "swap",
+});
+const bree = localFont({
+  src: "../node_modules/@fontsource/bree-serif/files/bree-serif-latin-400-normal.woff2",
+  variable: "--bree", weight: "400", adjustFontFallback: "Times New Roman", display: "swap",
+});
 import type { Route, SiteConfig, SiteLocale } from "../lib/site-config";
 import { absoluteSiteUrl, hreflangAlternates, isPreviewDeployment, localeNav, localeNavGroups, localeNavMore, normalizeRoutePath, ogLocaleFor } from "../lib/site-config";
 import type { PageContent } from "../lib/content";
@@ -380,7 +389,7 @@ export function PageRenderer({ route, content, config, locale }: { route: Route;
     .filter(Boolean)
     .map((schema) => rewritePlaceholderJsonLd(schema, origin)));
   return (
-    <html lang={pageLanguage}>
+    <html lang={pageLanguage} className={`${dm.variable} ${bree.variable}`}>
       <head>
         <meta name="referrer" content="same-origin" />
         <script dangerouslySetInnerHTML={{ __html: CHUNK_RELOAD_SCRIPT }} />

@@ -204,6 +204,7 @@ export function PrimaryAction({ hint, className, children, type = "button", ...b
 }
 
 export type SectionProps = {
+  showPageIndex?: boolean;
   /** The section's anchor; its heading gets `${id}-title` (and, on a long read, its line in the page's index). */
   id?: string;
   title?: ReactNode;
@@ -234,7 +235,7 @@ function framed(child: ReactNode, index: number): ReactNode {
 }
 
 /** One section of the page: the heading on top, the parts below it, the system's spacing between and around them. */
-export function Section({ id, title, lead, aside, band, level = 2, className, children }: SectionProps) {
+export function Section({ id, title, lead, aside, band, level = 2, className, children, showPageIndex = true }: SectionProps) {
   const Heading = `h${level}` as "h1" | "h2" | "h3";
   const titleId = id && title ? `${id}-title` : undefined;
   const body = Children.toArray(children);
@@ -261,7 +262,7 @@ export function Section({ id, title, lead, aside, band, level = 2, className, ch
           </div>
         ) : null}
       </div>
-      {reading && titleId ? <PageIndex indexedPage={INDEXED_PAGE} /> : null}
+      {showPageIndex && reading && titleId ? <PageIndex indexedPage={INDEXED_PAGE} /> : null}
     </section>
   );
 }

@@ -1,7 +1,6 @@
 @import "tailwindcss";
 @import "./frame-theme.css";
 @import "@fontsource-variable/dm-sans/index.css";
-@import "@fontsource/bree-serif/latin-400.css";
 
 /* This site's stylesheet. It is the site's own file: its engineer writes the
    look here (the :root colour, font, radius and motion values, the base
@@ -45,8 +44,11 @@
   --radius-panel: var(--radius);
   --radius-control: var(--radius-control);
 }
-body{font-family:'DM Sans Variable',sans-serif;background:var(--background);color:var(--text);line-height:1.55}
-h1,h2,h3{font-family:'Bree Serif',serif;font-weight:400;line-height:1.13;text-wrap:balance}
+body{background:var(--background);color:var(--text);line-height:1.55}
+h1,h2,h3{font-weight:400;line-height:1.13;text-wrap:balance}
+/* The generated recipe loads later. Match its fonts to the preloaded faces. */
+html body{font-family:var(--dm),'DM Sans Variable',sans-serif}
+html h1,html h2,html h3,html .brand,html .ss-brand{font-family:var(--bree),serif}
 .home-tool{text-align:center;padding-block:24px 48px}
 .home-tool h1{font-size:clamp(32px,4vw,56px);margin-bottom:24px}
 .home-tool .ss-tool{background:var(--surface-alt);border-radius:22px;padding:clamp(14px,2vw,32px)}
