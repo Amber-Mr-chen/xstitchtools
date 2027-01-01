@@ -188,6 +188,10 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
         ? "success"
         : "idle";
   const pending = useRef<File | null>(null);
+  const [preparing, prepare] = useState(false);
+  const [simple, simplify] = useState(false);
+  const loading = preparing && !error && !charts;
+  const compact = simple && charts && matches;
   const designFiles = useRef(new WeakMap<File, Design>());
   // Sample without smoothing so a hard-edged logo doesn't acquire extra shades.
   function flatArtwork(img: HTMLImageElement) {
@@ -229,7 +233,7 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
     }
   }
   function pick(f?: File, origin: PatternSource = "upload") {
-    if (!f || busy) return;
+    if (!f || busy || preparing) return;
     sampleRequest.current = false;
     if (
       !["image/jpeg", "image/webp", "image/png"].includes(f.type) &&
@@ -241,7 +245,8 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
     }
     pending.current = charts ? null : f;
     setThumbnail(undefined);
-    if (!charts)
+    prepare(!charts);
+    if (!charts && origin === "sample")
       document.getElementById("tool")?.scrollIntoView({ block: "start" });
     setSource(origin);
     setFile(f);
@@ -253,7 +258,9 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
   useEffect(() => {
     if (!file || file !== pending.current || !size[0] || busy) return;
     pending.current = null;
-    if (!charts && height > 0 && height <= 240) void run();
+    if (!charts && height > 0 && height <= 240)
+      void run().finally(() => prepare(false));
+    else prepare(false);
   }, [file, size, busy]);
   async function run() {
     if (busy) return;
@@ -301,7 +308,7 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
       const img = new Image();
       img.src = url;
       await img.decode();
-      await new Promise((r) => setTimeout(r, 70));
+      await new Promise<void>((resolve) => setTimeout(resolve, 0));
       const raw = compare(
         img,
         width,
@@ -319,11 +326,7 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
       warn("");
       const design = designFiles.current.get(file);
       setCharts(design ? result.map((c) => ({ ...c, design })) : result);
-      requestAnimationFrame(() =>
-        document
-          .querySelector(".comparison")
-          ?.scrollIntoView({ block: "start" }),
-      );
+      simplify(!charts && preparing);
       setSnapshot({ file, settings, source, crop, style, preset, owned });
       successEvent("pattern_generated", source);
       setRevision((v) => v + 1);
@@ -347,13 +350,13 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
         <Container>
           <section
             id="tool"
-            className={`home-tool ${charts ? "studioWork" : file ? "studioSetup" : "studioStart"}`}
+            className={`home-tool ${compact ? "studioWork quickResult" : charts ? "studioWork" : loading ? "studioStart quickWait" : file ? "studioSetup" : "studioStart"}`}
             data-capability="stitch-pair"
             data-operation="stitch-pair"
             data-state={state}
           >
             <h1>
-              {charts ? (
+              {loading ? <>Photo to <span>cross stitch</span> pattern</> : charts ? (
                 "Your pattern"
               ) : file ? (
                 busy ? (
@@ -367,14 +370,14 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
                 </>
               )}
             </h1>
-            {!charts && !file && (
+            {!charts && (!file || loading) && (
               <p className="xsIntro">
                 Turn a photo into a free printable chart. Compare tricky
                 stitches and see which DMC threads to buy.
               </p>
             )}
 
-            {!charts && draft && (
+            {!charts && !loading && draft && (
               <div className="xsResume">
                 <button onClick={reopen}>Resume last draft</button>
                 <button
@@ -389,6 +392,9 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
                 </button>
               </div>
             )}
+            <div role="status" aria-live="polite" className="quickStatus">
+              {loading ? "Making your pattern…" : compact ? "Your pattern is ready." : ""}
+            </div>
             <ToolFrame
               id="maker"
               label={content.h1}
@@ -440,6 +446,8 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
                         <img
                           src={thumbnail}
                           onError={() => {
+                            prepare(false);
+                            pending.current = null;
                             measure([0, 0]);
                             explain(
                               "Cannot read this image. Choose a valid JPEG, PNG or WebP.",
@@ -707,6 +715,8 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
               result={
                 charts && snapshot ? (
                   <Comparison
+                    simple={!!compact}
+                    customize={() => simplify(false)}
                     inventory={inventory}
                     photo={matches ? thumbnail : undefined}
                     crop={crop}

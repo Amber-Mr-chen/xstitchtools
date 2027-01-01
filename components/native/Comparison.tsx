@@ -17,6 +17,8 @@ import type { UiStrings } from "@/lib/ui-strings";
 type History = { past: Chart[]; current: Chart; future: Chart[] };
 import { ProjectLab } from "./ProjectLab";
 export function Comparison({
+  simple = false,
+  customize,
   inventory,
   photo,
   crop,
@@ -29,6 +31,8 @@ export function Comparison({
   generating,
   restore,
 }: {
+  simple?: boolean;
+  customize?: () => void;
   inventory: Floss;
   photo?: string;
   crop: typeof defaults;
@@ -347,11 +351,26 @@ export function Comparison({
       aria-busy={busy}
       onClick={() => download()}
     >
-      {busy ? "…" : s.pdf}
+      {busy ? "Preparing PDF…" : simple ? "Download PDF" : s.pdf}
     </button>
   );
   return (
     <div className="comparison" data-tool-output="stitch-pair">
+      {simple ? (
+        <div className="firstPattern">
+          <div className="firstCanvas" role="img" aria-label={`Stitched preview, ${w} by ${h} stitches, ${info.ids.length} colors`}>
+            <Preview chart={current} />
+          </div>
+          <div className="firstActions">
+            <strong aria-live="polite">{w} × {h} stitches · {info.ids.length} {info.ids.length === 1 ? "color" : "colors"}</strong>
+            <span>{(w / count).toFixed(2)} × {(h / count).toFixed(2)} in on {count}-count fabric</span>
+            {exportAction}
+            <small>Includes a printable chart and DMC thread list</small>
+            {error && <p role="alert">{s.error}</p>}
+            <button type="button" className="firstOptions" disabled={busy} onClick={customize}>Adjust size, colors &amp; more</button>
+          </div>
+        </div>
+      ) : (<>
       {locked && (
         <div className="brushes">
           <p role="status">
@@ -924,7 +943,8 @@ export function Comparison({
           </button>
         </details>
       )}
-      <div hidden={locked}>
+      </>)}
+      <div hidden={locked || simple}>
         <>
           <SavePattern
             strands={strands}
@@ -935,7 +955,7 @@ export function Comparison({
             which={which}
             count={count}
           />
-          <Supplies
+          {!simple && <Supplies
             chart={current}
             count={count}
             inventory={inventory}
@@ -951,7 +971,7 @@ export function Comparison({
               daily,
               hours,
             }}
-          />
+          />}
         </>
       </div>
     </div>
