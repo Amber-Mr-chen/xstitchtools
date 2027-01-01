@@ -16,6 +16,7 @@ import type { UiStrings } from "@/lib/ui-strings";
 
 type History = { past: Chart[]; current: Chart; future: Chart[] };
 import { ProjectLab } from "./ProjectLab";
+import { ZoomFrame } from "./ZoomFrame";
 // The parent hides the panel. Retain local edits while closed, refresh on reveal.
 const PanelBody = memo(function PanelBody({active, children}: {active:boolean; children:React.ReactNode}) {
   return active ? children : null;
@@ -406,9 +407,9 @@ export function Comparison({
     <div className="comparison" data-tool-output="stitch-pair">
         <div className="firstPattern makerLite">
           <div className="liteArt">
-            <div className="firstCanvas" role="img" aria-label={original && photo ? "Original photo" : `Stitched preview, ${w} by ${h} stitches, ${info.ids.length} colors`}>
+            <ZoomFrame key={original && photo ? "original" : "chart"} label={original && photo ? "Original photo" : `Stitched preview, ${w} by ${h} stitches, ${info.ids.length} colors`}>
               {original && photo ? <img src={photo} alt="Original" /> : <Preview chart={current} />}
-            </div>
+            </ZoomFrame>
             <div className="liteLinks">
               {photo && <button aria-pressed={original} onClick={() => showOriginal(!original)}>{original ? "Show pattern" : "Show original"}</button>}
               <button disabled={busy || locked || width !== w} onClick={changePhoto}>Change photo</button>

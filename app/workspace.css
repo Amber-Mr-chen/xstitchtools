@@ -649,6 +649,17 @@ footer a:hover,
 #main .quickResult .liteNav { order:-1; border-top:1px solid #e4e4dc; padding-top:6px; }
 #main .quickResult .makerLite { order:-2; }
 #main .liteArt { min-width:0; }
+#main .liteArt .firstCanvas {position:relative;overflow:hidden;}
+#main .zoomSurface {width:100%;height:100%;min-width:0;overflow:hidden;user-select:none;}
+#main .zoomSurface :is(canvas,img) {display:block;pointer-events:none;}
+#main .zoomSurface canvas[style*="scale"] {image-rendering:pixelated;}
+#main .zoomSurface:active[style*="grab"] {cursor:grabbing !important;}
+#main .zoomControls {position:absolute;bottom:9px;right:9px;display:flex;align-items:center;background:#fffffff5;box-shadow:0 1px 6px #173c2d29;border-radius:12px;}
+#main .zoomControls button {padding:0 5px;min-height:36px;min-width:36px;background:transparent;border:0;color:#214f3b;font-size:20px;line-height:1;box-shadow:none;}
+#main .zoomControls button:nth-child(2) {min-width:49px;font-size:13px;font-variant-numeric:tabular-nums;}
+#main .zoomControls button:disabled {color:#89938d;cursor:default;}
+#main .zoomControls button:enabled:hover {background:#eaf2eb;}
+@media(pointer:coarse){#main .zoomControls button {min-width:44px;min-height:44px;}}
 #main .liteArt .firstCanvas { height:clamp(280px,45svh,435px); display:flex; align-items:center; justify-content:center; }
 #main .liteArt .firstCanvas :is(canvas,img) { width:100%; height:100%; max-height:100%; object-fit:contain; }
 #main .makerLite .liteRow { display:flex; align-items:center; justify-content:space-between; font-size:16px; font-weight:650; gap:10px; }
