@@ -690,6 +690,13 @@ footer a:hover,
 #main .anchorOption {display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;}
 #main .anchorOption input {width:19px;height:19px;min-height:0;accent-color:#26553f;}
 #main .shadeNote {display:block;color:#465d51;line-height:1.5;}
+#main .budgetProof {max-width:680px;margin:auto;display:grid;gap:16px;line-height:1.55;padding:16px 0;}
+#main .budgetProof > div {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
+#main .budgetProof :is(figure,p,label) {margin:0;display:block;font-size:15px;}
+#main .budgetProof :is(canvas,input) {width:100%;height:auto;display:block;}
+#main .budgetProof input {min-height:44px;padding:8px;border:1px solid #809b88;border-radius:8px;}
+#main .budgetProof button {background:#22553e;color:white;min-height:46px;border-radius:10px;}
+#main .budgetProof [role=status] {padding:14px;background:#ecf6ef;border-radius:10px;}
 @media(max-width:365px){#main .makerLite .liteRow {gap:5px;}#main .makerLite .quickColors {min-width:0;}}
 #main .quickColors { display: flex; padding: 4px; background: #edf2ed; border-radius: 12px; margin-top: 8px; }
 #main .quickColors button { flex: 1; background: transparent; color: #35534a; border: 0; border-radius: 9px; min-height: 44px; padding: 6px; }

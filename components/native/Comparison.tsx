@@ -18,6 +18,7 @@ type History = { past: Chart[]; current: Chart; future: Chart[] };
 import { ProjectLab } from "./ProjectLab";
 import { ZoomFrame } from "./ZoomFrame";
 import anchorReference from "@/lib/anchor-reference.json";
+import { BudgetProof } from './BudgetProof';
 // The parent hides the panel. Retain local edits while closed, refresh on reveal.
 const PanelBody = memo(function PanelBody({active, children}: {active:boolean; children:React.ReactNode}) {
   return active ? children : null;
@@ -445,10 +446,12 @@ export function Comparison({
           {panelButton("Photo", "Crop & style")}
           {panelButton("Edit", "Pattern editor")}
           {panelButton("Projects", "My projects")}
+          {panelButton("Budget", "Fit my budget · Test")}
           <button type="button" disabled={busy || generating || width !== w} onClick={startOver}>Start over</button>
         </div>
       <div className="extraTools" id="pattern-tools" hidden={!panel || panel==="Photo"}>
-      <div className="panelHeading"><h2>{{Threads:"DMC threads",Edit:"Pattern editor",Projects:"My projects",Print:"Print options"}[panel]}</h2><button onClick={()=>customize("")}>Close</button></div>
+      <div className="panelHeading"><h2>{{Budget:'Fit my budget',Threads:"DMC threads",Edit:"Pattern editor",Projects:"My projects",Print:"Print options"}[panel]}</h2><button onClick={()=>customize("")}>Close</button></div>
+      {panel==='Budget' && !disabled && <BudgetProof chart={current} per={per} stock={inventory.meters} count={count} s={s} strands={strands} extra={extra}/>}
       <div hidden={!expanded}>
       <PanelBody active={expanded}>
       {locked && (
