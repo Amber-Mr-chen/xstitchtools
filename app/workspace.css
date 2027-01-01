@@ -683,6 +683,14 @@ footer a:hover,
 #main .quickResult #maker .ss-tool-part:has(.comparison),
 #main .quickResult #maker .comparison { display: contents; }
 #main .quickResult .extraTools { min-width: 0; }
+#main .home-tool .panelEnd {display:flex;margin:14px auto 0;background:transparent;color:#26553f;min-height:44px;font-size:14px;}
+#main .makerLite .colorHint, #main .makerLite .fabricHint {display:block;font-size:12px;font-weight:400;color:#53695e;white-space:nowrap;}
+#main .makerLite .liteRow > span:has(.colorHint) {font-weight:650;text-align:left;}
+#main .makerLite .finishedSize span {white-space:nowrap;font-size:clamp(13px,1.25vw,15px);}
+#main .anchorOption {display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;}
+#main .anchorOption input {width:19px;height:19px;min-height:0;accent-color:#26553f;}
+#main .shadeNote {display:block;color:#465d51;line-height:1.5;}
+@media(max-width:365px){#main .makerLite .liteRow {gap:5px;}#main .makerLite .quickColors {min-width:0;}}
 #main .quickColors { display: flex; padding: 4px; background: #edf2ed; border-radius: 12px; margin-top: 8px; }
 #main .quickColors button { flex: 1; background: transparent; color: #35534a; border: 0; border-radius: 9px; min-height: 44px; padding: 6px; }
 #main .quickColors button[aria-pressed=true] { background: white; box-shadow: 0 1px 5px #1c463a24; color: #143b30; font-weight: 700; }

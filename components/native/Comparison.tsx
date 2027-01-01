@@ -17,12 +17,14 @@ import type { UiStrings } from "@/lib/ui-strings";
 type History = { past: Chart[]; current: Chart; future: Chart[] };
 import { ProjectLab } from "./ProjectLab";
 import { ZoomFrame } from "./ZoomFrame";
+import anchorReference from "@/lib/anchor-reference.json";
 // The parent hides the panel. Retain local edits while closed, refresh on reveal.
 const PanelBody = memo(function PanelBody({active, children}: {active:boolean; children:React.ReactNode}) {
   return active ? children : null;
 }, (_,next) => !next.active);
 const Draft = memo(SavePattern);
 export function Comparison({
+  preserve,
   panel, limits, start, maxWidth, changePhoto, startOver, adjust, fabric,
   customize,
   inventory,
@@ -38,6 +40,7 @@ export function Comparison({
   restore,
 }: {
   panel: string;
+  preserve: React.RefObject<(() => void) | null>;
   limits: number[];
   start: number;
   maxWidth: number;
@@ -324,6 +327,8 @@ export function Comparison({
   const [dragging, setDragging] = useState(false);
   const disabled = locked || busy || !info.total || width !== w;
   const expanded = panel === "Edit";
+  const [showAnchor, setShowAnchor] = useState(false);
+  const anchorCodes = anchorReference as Record<string, string>;
   function panelButton(name: string, label: string) {
     return <button key={name} type="button" aria-expanded={panel === name}
       aria-controls={name === "Photo" ? "photo-tools" : "pattern-tools"}
@@ -412,24 +417,25 @@ export function Comparison({
             </ZoomFrame>
             <div className="liteLinks">
               {photo && <button aria-pressed={original} onClick={() => showOriginal(!original)}>{original ? "Show pattern" : "Show original"}</button>}
-              <button disabled={busy || locked || width !== w} onClick={changePhoto}>Change photo</button>
+              <button disabled={busy || locked || width !== w} onClick={changePhoto}>{saved && !photo ? "Reopen photo" : "Change photo"}</button>
 
             </div>
           </div>
           <div className="firstActions">
+            {saved && !photo && !locked && <small>Chart restored without its photo. Reopen the photo to change size or colors. Your current chart will be saved separately.</small>}
             <label className="liteRow" htmlFor="liteWidth">Size <span>{width} × {Math.round(h*width/w)} stitches</span></label>
             {photo && <input type="range" aria-label="Width in stitches" id="liteWidth" min="10" max={Math.max(maxWidth,w)} value={width}
               disabled={busy || locked} onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);setDragging(true);}}
               onLostPointerCapture={()=>setDragging(false)} onPointerUp={()=>setDragging(false)} onPointerCancel={()=>setDragging(false)}
               onChange={e=>{showOriginal(false);setWidth(+e.target.value);}} />}
-            {photo ? <div className="liteRow">Colors<div className="quickColors" role="group" aria-label="Maximum colors">
+            {photo ? <div className="liteRow"><span>Colors<small className="colorHint">{limits[which] <= 12 ? "Simpler" : limits[which] <= 24 ? "Balanced" : limits[which] <= 36 ? "Detailed" : "Most shades"}</small></span><div className="quickColors" role="group" aria-label="Maximum colors">
               {Array.from(new Set([12,24,36,48,limits[which]])).sort((a,b)=>a-b).map(n=><button key={n} type="button" aria-pressed={limits[which]===n}
                 disabled={busy || locked || width !== w} onClick={()=>chooseColors(n)}>{n}</button>)}
             </div></div> : <span>{info.ids.length} colors</span>}
-            <label className="liteRow">Fabric<select aria-label="Fabric count" value={count} disabled={busy || locked || width !== w} onChange={e=>fabric(+e.target.value)}>
+            <label className="liteRow">Fabric <small className="fabricHint">{count} stitches/in</small><select aria-label="Fabric count" title="14 ct is a common starting point. Higher counts make smaller stitches." value={count} disabled={busy || locked || width !== w} onChange={e=>fabric(+e.target.value)}>
               {Array.from(new Set([11,14,16,18,20,count])).sort((a,b)=>a-b).map(n=><option key={n} value={n}>{n} ct</option>)}
             </select></label>
-            <span role="status">{generating || width !== w ? "Updating pattern…" : locked ? "Apply or cancel photo changes" : `${(w/count).toFixed(2)} × ${(h/count).toFixed(2)} in · ${info.ids.length} colors`}</span>
+            <span role="status" className="finishedSize">{generating || width !== w ? "Updating pattern…" : locked ? "Apply or cancel photo changes" : <><span>{(w/count).toFixed(2)} × {(h/count).toFixed(2)} in</span> · <span>{(w*2.54/count).toFixed(1)} × {(h*2.54/count).toFixed(1)} cm</span> · <span>{info.ids.length} colors</span></>}</span>
             {exportAction}
             <div className="liteLinks">{panelButton("Threads", "View thread list")}{panelButton("Print", "Print options")}</div>
             {error && <p role="alert">{s.error}</p>}
@@ -950,6 +956,8 @@ export function Comparison({
       </div>
       <div hidden={panel!=="Threads"}>
         <PanelBody active={panel==="Threads"}>
+        <label className="anchorOption"><input type="checkbox" checked={showAnchor} onChange={e=>setShowAnchor(e.target.checked)} /> Show Anchor alternatives</label>
+        {showAnchor && <small className="shadeNote">Approximate matches for {info.ids.filter(id=>anchorCodes[threads[id].code]).length} of {info.ids.length} colors. Compare real thread in daylight. The PDF and shopping list use DMC. Sources · <a href="https://www.yarntree.com/018anchc.htm" target="_blank" rel="noreferrer">Yarn Tree</a> and <a href="https://www.stitchtastic.com/blog/stch/dmc-to-anchor-thread-conversion-chart/" target="_blank" rel="noreferrer">Stitchtastic</a>.</small>}
         {info.ids.map((id) => (
           <p key={id}>
             <i
@@ -962,6 +970,7 @@ export function Comparison({
             />{" "}
             DMC {threads[id].code} {threads[id].name}: {info.counts.get(id)}{" "}
             {s.stitches}
+            {showAnchor && <small className="shadeNote">{anchorCodes[threads[id].code] ? `≈ Anchor ${anchorCodes[threads[id].code]}` : "No verified alternative"}</small>}
           </p>
         ))}
         <MyFloss stock={inventory} />
@@ -1026,6 +1035,7 @@ export function Comparison({
       <div hidden={locked || panel!=="Projects"}>
         <>
           <Draft
+            preserve={preserve}
             strands={strands}
             extra={extra}
             source={source}
@@ -1055,6 +1065,7 @@ export function Comparison({
             }}
           /></PanelBody>
       </div>
+      {['Threads','Edit','Print'].includes(panel) && <button type="button" className="panelEnd" onClick={()=>customize('')}>Close {panel==='Threads'?'thread list':panel==='Edit'?'pattern editor':'print options'} ↑</button>}
       </div>
     </div>
   );

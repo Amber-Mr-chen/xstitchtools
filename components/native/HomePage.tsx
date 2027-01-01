@@ -191,16 +191,54 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
   const [preparing, prepare] = useState(false);
   const [panel, setPanel] = useState("");
   const trigger = useRef<HTMLButtonElement | null>(null);
+  const revealSample = useRef(false);
+  const returnPoint = useRef(0);
+  const revealPanel = useRef(false);
+  const returnToButton = useRef(false);
+  React.useLayoutEffect(() => {
+    const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const behavior = smooth ? 'smooth' : 'instant';
+    if (revealSample.current && (charts || error || (!preparing && file))) {
+      revealSample.current = false;
+      const result = document.querySelector(charts ? '.firstCanvas' : '#photo-tools');
+      if (result) {
+        const r = result.getBoundingClientRect();
+        if (r.bottom < 80 || r.top > innerHeight - 80 || r.top < -r.height / 3)
+          window.scrollBy({top: r.top - 24, behavior});
+      }
+    }
+    if (panel && revealPanel.current) {
+      revealPanel.current = false;
+      const heading = document.querySelector(panel === 'Photo' ? '#photo-tools .panelHeading' : '#pattern-tools .panelHeading');
+      if (!heading) return;
+      const r = heading.getBoundingClientRect();
+      if (r.bottom + 112 > innerHeight || r.top < 0)
+        window.scrollBy({top: r.top - Math.min(96, innerHeight * .16), behavior});
+    } else if (!panel && returnToButton.current) {
+      returnToButton.current = false;
+      const el = trigger.current;
+      if (!el?.isConnected) return;
+      el.focus({preventScroll:true});
+      const top = el.getBoundingClientRect().top;
+      if (Math.abs(top - returnPoint.current) > 2)
+        window.scrollBy({top: top - Math.max(12, Math.min(returnPoint.current, innerHeight - 64)), behavior:'instant'});
+    }
+  }, [panel, charts, error, preparing, file]);
   function togglePanel(name: string, button?: HTMLButtonElement) {
-    if (button) trigger.current = button;
+    if (button && name) {
+      trigger.current = button;
+      returnPoint.current = button.getBoundingClientRect().top;
+      revealPanel.current = true;
+    }
     if (!name && !automatic && !busy) {
       if (!matches || error) restore();
-      trigger.current?.focus({preventScroll:true});
+      returnToButton.current = true;
     }
     setPanel(name);
   }
   const [automatic, auto] = useState(false);
   const replacement = useRef<HTMLInputElement>(null);
+  const preserve = useRef<(() => void) | null>(null);
   const activePalette = useRef(0);
   function startOver() {
     if (busy || automatic || preparing || !confirm("Return to upload? The original photo and undo history will be cleared. Save a backup first if you need to keep your work.")) return;
@@ -252,8 +290,9 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
     return shades.size > 0;
   }
   const sampleRequest = useRef(false);
-  async function tryPhoto() {
+  async function tryPhoto(event: React.MouseEvent<HTMLButtonElement>) {
     if (sampleRequest.current || busy) return;
+    revealSample.current = !!event.currentTarget.closest('.makerSections');
     sampleRequest.current = true;
     try {
       const res = await fetch("/images/chelsea.png");
@@ -275,6 +314,7 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
   }
   function pick(f?: File, origin: PatternSource = "upload", replace = false) {
     if (!f || busy || preparing) return;
+    if (origin !== 'sample') revealSample.current = false;
     sampleRequest.current = false;
     if (
       !["image/jpeg", "image/webp", "image/png"].includes(f.type) &&
@@ -285,7 +325,7 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
       return;
     }
     if (charts && replace) {
-      if (!confirm(s.replace)) return;
+      if (!confirm(saved ? "Save a copy in My Patterns and generate a new chart from this photo? Your edits will stay in the saved copy." : s.replace)) return;
       auto(true);
       activePalette.current = 0;
       choose("Photo"); select("Balanced"); useOwned(false);
@@ -375,6 +415,16 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
         preset === "Easy stitch" && style === "Photo"
           ? raw.map((c) => reduceSingles(c, 6).chart)
           : raw;
+      if (saved) {
+        try {
+          if (!preserve.current) throw Error();
+          preserve.current();
+        } catch {
+          explain("Could not save a copy. Your chart is unchanged. Close this panel and export a backup in My projects.");
+          setError(true);
+          return;
+        }
+      }
       setSaved(undefined);
       warn("");
       const design = designFiles.current.get(file);
@@ -732,6 +782,7 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
                     </PrimaryAction>
                   )}
                   {error && <p role="alert">{reason || s.error}</p>}
+                  {charts && <button type="button" className="panelEnd" disabled={busy} onClick={()=>togglePanel('')}>Close crop &amp; style ↑</button>}
                   {!charts && (
                     <small>
                       {file && !loading
@@ -744,6 +795,7 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
               result={
                 charts && snapshot ? (
                   <Comparison
+                    preserve={preserve}
                     panel={showTools ? "Photo" : panel}
                     customize={togglePanel}
                     startOver={startOver}
@@ -826,6 +878,7 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
                     first: "24",
                     second: "36",
                   }));
+                  revealSample.current = true;
                   pick(f, "sample");
                   choose("Photo");
                 }}

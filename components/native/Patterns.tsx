@@ -209,6 +209,7 @@ export function recordPdf(chart: Chart, which: number, mode: string) {
   }
 }
 export function SavePattern({
+  preserve,
   strands,
   extra,
   source,
@@ -217,6 +218,7 @@ export function SavePattern({
   which,
   count,
 }: {
+  preserve: React.RefObject<(() => void) | null>;
   source?: PatternSource;
   saved?: Saved;
   strands: number;
@@ -290,6 +292,13 @@ export function SavePattern({
       window.removeEventListener("xstitch:flush", flush);
     };
   }, [charts[0], charts[1], name, which, count, pct, source, strands, extra]);
+  useEffect(() => {
+    preserve.current = () => {
+      if (pct === "" || !integer(+pct, 0, 100)) throw Error();
+      store({source, strands, extra, charts, count, which, progress:+pct, updated:Date.now(), name:name.trim() || "Restored chart"});
+    };
+    return () => { preserve.current = null; };
+  }, [preserve, source, strands, extra, charts, count, which, pct, name]);
   function save(action: "copy" | "update" | "backup") {
     if (!name.trim() || pct === "" || !integer(+pct, 0, 100)) {
       setMessage("Enter a name and a whole percentage from 0 to 100.");
@@ -371,6 +380,11 @@ export function SavePattern({
         </div>
         <p role="status">{message}</p>
         <a href="/my-patterns/">My Patterns</a>
+      </details>
+      <details>
+        <summary>Move to another device</summary>
+        <p>Download both charts and your progress. Transfer the file privately, then open My Patterns → Import backup on the other device. Original photos and undo history stay out of the file.</p>
+        <button type="button" disabled={pct === "" || !integer(+pct,0,100)} onClick={() => backup({source, strands, extra, charts, count, which, progress:+pct, updated:Date.now(), name:name.trim() || "My pattern"})}>Download transfer file</button>
       </details>
     </>
   );
