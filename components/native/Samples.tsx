@@ -56,9 +56,9 @@ export function Samples({
               loading="lazy"
               fetchPriority="low"
               decoding="async"
-              srcSet={`/examples/${id}-stitched-360.webp 360w, /examples/${id}-stitched-640.webp 640w, /examples/${id}-stitched.webp 1000w`}
-              sizes="(max-width: 700px) 88vw, (max-width: 1200px) 30vw, 360px"
-              src={`/examples/${id}-stitched.webp`}
+              srcSet={`/examples/${id}-stitched-view-360.webp 360w, /examples/${id}-stitched-view-640.webp 640w`}
+              sizes="auto, (max-width: 570px) 88vw, (max-width: 1200px) 30vw, 360px"
+              src={`/examples/${id}-stitched-view-640.webp`}
               alt=""
             />
             <span>

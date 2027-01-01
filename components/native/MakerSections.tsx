@@ -32,7 +32,11 @@ export function PrintPreview() {
             width={774}
             height={1095}
             loading="lazy"
-            src={`/examples/sheet${n}.webp`}
+            decoding="async"
+            fetchPriority="low"
+            srcSet={`/examples/sheet${n}-view-280.webp 280w, /examples/sheet${n}-view-540.webp 540w`}
+            sizes="auto, (max-width: 900px) 38vw, (max-width: 1200px) 21vw, 280px"
+            src={`/examples/sheet${n}-view-540.webp`}
           />
         ))}
       </div>
