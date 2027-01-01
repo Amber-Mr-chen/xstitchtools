@@ -66,6 +66,7 @@ export function Comparison({
     [error, setError] = useState(false);
   const designs = useMemo(() => hist.map(h => h.current), [hist]);
   const metrics = useMemo(() => designs.map(stats), [designs]);
+  const baseColors = useMemo(() => Array.from(new Set(charts[which].cells.filter(id => id >= 0))).sort((a,b) => a-b), [charts,which]);
   const { past, current, future } = hist[which],
     { w, h, cells } = current,
     info = metrics[which];
@@ -535,7 +536,7 @@ export function Comparison({
             >
               <option value={-2}>{s.pick}</option>
               <option value={-1}>{s.erase}</option>
-              {stats(charts[which]).ids.map((id) => (
+              {baseColors.map((id) => (
                 <option key={id} value={id}>
                   {s.paint}: DMC {threads[id].code} {threads[id].name}
                 </option>
@@ -601,7 +602,7 @@ export function Comparison({
                 onChange={(e) => highlight(+e.target.value)}
               >
                 <option value={-1}>All threads</option>
-                {stats(charts[which]).ids.map((i) => (
+                {baseColors.map((i) => (
                   <option key={i} value={i}>
                     DMC {threads[i].code}
                   </option>

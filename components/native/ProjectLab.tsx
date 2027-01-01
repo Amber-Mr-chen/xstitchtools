@@ -1183,6 +1183,7 @@ export function ProjectLab({
   schedule: Schedule;
 }) {
   const [tab, open] = useState("");
+  const [mounted, mount] = useState<string[]>([]);
   return (
     <div className="projectLab">
       <details
@@ -1199,7 +1200,10 @@ export function ProjectLab({
                 <button
                   key={t}
                   aria-pressed={t === tab}
-                  onClick={() => open(t)}
+                  onClick={() => {
+                    mount(previous => previous.includes(t) ? previous : [...previous,t]);
+                    open(t);
+                  }}
                 >
                   {t}
                 </button>
@@ -1210,17 +1214,17 @@ export function ProjectLab({
               <ChartActions c={c} m={m} />
             </div>
             <div hidden={tab !== "Name & date"}>
-              <Caption c={c} m={m} />
+              {mounted.includes("Name & date") && <Caption c={c} m={m} />}
             </div>
             <div hidden={tab !== "Size & budget"}>
-              {url ? (
+              {mounted.includes("Size & budget") && (url ? (
                 <Finder c={c} m={m} url={url} crop={crop} schedule={schedule} />
               ) : (
                 <p>
                   Choose your photo again to compare sizes. Backups exclude
                   photos.
                 </p>
-              )}
+              ))}
             </div>
           </>
         )}

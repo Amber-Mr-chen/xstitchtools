@@ -110,6 +110,8 @@ export function Loupe({
   );
   const [budgetOpen, setBudgetOpen] = useState(false);
   const [backgroundOpen, setBackgroundOpen] = useState(false);
+  const [reviewOpen, setReviewOpen] = useState(false);
+  const needMerge = reviewOpen || view === "After merge";
   const needBudget = budgetOpen || view === "Budget preview";
   const needCut = backgroundOpen || view === "Background preview";
   const plan = useMemo(
@@ -143,10 +145,16 @@ export function Loupe({
       : -1;
   const changed = (id: number, i: number) =>
     id === src && !done.has(i) && !guard.has(i) && dst >= 0;
-  const merged = useMemo(() => ({
+  const merged = useMemo(() => !needMerge ? chart : ({
     ...chart,
     cells: cells.map((id, i) => (changed(id, i) ? dst : id)),
-  }), [chart, src, dst, guard]);
+  }), [needMerge, chart, src, dst, guard]);
+  const cutTotal = useMemo(() => needCut ? stats(cut).total : total, [needCut,cut,total]);
+  const planIsolated = useMemo(() => plan ? stats(plan.chart).isolated : 0, [plan]);
+  const mergeInfo = useMemo(() => needMerge ? {
+    changes: merged.cells.reduce((sum,id,i) => sum + Number(id !== chart.cells[i]),0),
+    colors: stats(merged).ids.length,
+  } : null, [needMerge,merged,chart]);
   const display = view === "Budget preview" ? plan?.chart ?? chart :
     view === "Background preview" ? cut : view === "After merge" ? merged :
     view === "After cleanup" ? clean : chart;
@@ -493,7 +501,7 @@ export function Loupe({
           />
         </label>
         <p>
-          Remove {total - stats(cut).total} connected stitches.
+          Remove {total - cutTotal} connected stitches.
           Pinned and finished squares stay in place.
         </p>
         <button onClick={() => show("Background preview")}>
@@ -502,7 +510,7 @@ export function Loupe({
         <button
           disabled={
             locked ||
-            !stats(cut).total ||
+            !cutTotal ||
             !cells.some((v, i) => v !== cut.cells[i])
           }
           onClick={() => {
@@ -555,7 +563,7 @@ export function Loupe({
             />
           </label>
           <p aria-live="polite">
-            {plan.before} → {plan.buy} skeins · {stats(plan.chart).isolated}{" "}
+            {plan.before} → {plan.buy} skeins · {planIsolated}{" "}
             isolated stitches.{" "}
             {plan.buy > target ? "Target unavailable with these limits." : ""}{" "}
             {plan.changes.join(" · ")}
@@ -583,12 +591,13 @@ export function Loupe({
         </details>
       )}
       {ids.length > 1 && (
-        <details>
+        <details onToggle={e=>setReviewOpen(e.currentTarget.open)}>
           <summary>
             Review thread colors ·{" "}
             {sorted.filter((i) => counts.get(i)! < threshold).length} under{" "}
             {threshold} stitches
           </summary>
+          {mergeInfo && <>
           <label>
             Flag colors below
             <input
@@ -638,14 +647,14 @@ export function Loupe({
           <p>
             <i className="dot" style={{ background: threads[src].hex }} /> →{" "}
             <i className="dot" style={{ background: threads[dst].hex }} />{" "}
-            {cells.filter(changed).length} changes · {stats(merged).ids.length}{" "}
+            {mergeInfo.changes} changes · {mergeInfo.colors}{" "}
             colors after merging. Stitched and protected cells stay in place.
           </p>
           <div className="brushes">
             <button onClick={() => show("Locate")}>Locate</button>
             <button onClick={() => show("After merge")}>Preview merge</button>
             <button
-              disabled={locked || !cells.some(changed)}
+              disabled={locked || !mergeInfo.changes}
               onClick={() => {
                 apply(merged);
                 show("Stitches");
@@ -655,6 +664,7 @@ export function Loupe({
               Merge shade
             </button>
           </div>
+          </>}
         </details>
       )}
     </div>
