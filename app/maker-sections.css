@@ -129,9 +129,37 @@
 #main .studioStart .job > .sample {
   margin: 12px 0 3px;
 }
-#main .studioStart .xsResume {
-  margin: 0 auto 22px;
-  max-width: 530px;
+#main .home-tool .xsResume {
+  margin: 8px auto 0;
+  width: fit-content;
+  max-width: 100%;
+  gap: 0 18px;
+  border-top: 1px solid #e0e5df;
+  padding-top: 4px;
+}
+#main .home-tool .xsResume button {
+  min-height: 44px;
+  padding: 4px;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  font-size: 14px;
+  font-weight: 500;
+  color: #59645e;
+  text-underline-offset: 3px;
+}
+#main .home-tool .xsResume button:first-child {
+  color: #26553f;
+  font-weight: 600;
+  text-decoration: underline;
+}
+#main .home-tool .xsResume button:last-child:is(:hover,:focus-visible) {
+  color: #922e45;
+  text-decoration: underline;
+}
+#main .home-tool .xsResume button:focus-visible {
+  outline: 2px solid #26553f;
+  outline-offset: 2px;
 }
 #main .makerSections {
   --air: clamp(120px, 11vw, 164px);

@@ -411,21 +411,6 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
               </p>
             )}
 
-            {!charts && !loading && draft && (
-              <div className="xsResume">
-                <button onClick={reopen}>Resume last draft</button>
-                <button
-                  onClick={() => {
-                    if (confirm("Remove this draft from this browser?")) {
-                      localStorage.removeItem(draftKey);
-                      resume(false);
-                    }
-                  }}
-                >
-                  Discard draft
-                </button>
-              </div>
-            )}
             <div role="status" aria-live="polite" className="quickStatus">
               {loading ? "Making your pattern…" : charts && matches ? "Your pattern is ready." : ""}
             </div>
@@ -780,6 +765,21 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
                 ) : undefined
               }
             />
+            {!charts && !loading && draft && (
+              <div className="xsResume" role="group" aria-label="Saved draft">
+                <button type="button" onClick={reopen}>Resume last draft</button>
+                <button type="button" onClick={() => {
+                  if (!confirm("Remove this draft from this browser?")) return;
+                  try {
+                    localStorage.removeItem(draftKey);
+                    resume(false);
+                    input.current?.focus({preventScroll: true});
+                  } catch {
+                    warn("Couldn’t remove this draft. Check your browser’s storage settings.");
+                  }
+                }}>Discard draft</button>
+              </div>
+            )}
             {charts && (
               <p>
                 <a href="/contact/">
