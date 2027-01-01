@@ -446,7 +446,7 @@ export function Comparison({
           {panelButton("Photo", "Crop & style")}
           {panelButton("Edit", "Pattern editor")}
           {panelButton("Projects", "My projects")}
-          {panelButton("Budget", "Fit my budget · Test")}
+          {panelButton("Budget", "Fit my budget")}
           <button type="button" disabled={busy || generating || width !== w} onClick={startOver}>Start over</button>
         </div>
       <div className="extraTools" id="pattern-tools" hidden={!panel || panel==="Photo"}>
