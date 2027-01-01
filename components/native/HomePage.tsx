@@ -202,6 +202,27 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
   const [automatic, auto] = useState(false);
   const replacement = useRef<HTMLInputElement>(null);
   const activePalette = useRef(0);
+  function startOver() {
+    if (busy || automatic || preparing || !confirm("Return to upload? The original photo and undo history will be cleared. Save a backup first if you need to keep your work.")) return;
+    window.dispatchEvent(new Event("xstitch:flush"));
+    try { resume(!!readDraft()); } catch { resume(false); }
+    sampleRequest.current = false;
+    pending.current = null;
+    activePalette.current = 0;
+    setCharts(undefined); setSnapshot(undefined); setSaved(undefined);
+    setPanel(""); setFile(undefined); setThumbnail(undefined); measure([0, 0]);
+    setSettings({width:"100", first:"12", second:"24", count:"14"});
+    setSource("upload"); choose("Photo"); select("Balanced"); useOwned(false); trim(defaults);
+    setError(false); explain(""); warn("");
+    if (options.current) options.current.open = false;
+    const url = new URL(location.href);
+    if (url.searchParams.has("pattern")) {
+      url.searchParams.delete("pattern");
+      history.replaceState(history.state, "", url);
+    }
+    if (input.current) input.current.value = "";
+    requestAnimationFrame(() => input.current?.focus({preventScroll: true}));
+  }
   const loading = preparing && !error && !charts;
   const showTools = panel === "Photo" || (!automatic && (!matches || error));
   useEffect(() => {
@@ -273,8 +294,7 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
     pending.current = charts ? null : f;
     setThumbnail(undefined);
     prepare(!charts);
-    if (!charts && origin === "sample")
-      document.getElementById("tool")?.scrollIntoView({ block: "start" });
+
     setSource(origin);
     setFile(f);
     measure([0, 0]);
@@ -326,8 +346,14 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
       !confirm(
         "Replace the last local draft? Save it as a named pattern first to keep it.",
       )
-    )
+    ) {
+      if (preparing) {
+        setFile(undefined); setThumbnail(undefined); measure([0, 0]);
+        choose("Photo");
+        if (input.current) input.current.value = "";
+      }
       return;
+    }
     setError(false);
     setBusy(true);
     const url = URL.createObjectURL(file);
@@ -335,7 +361,14 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
       const img = new Image();
       img.src = url;
       await img.decode();
-      await new Promise<void>((resolve) => setTimeout(resolve, 0));
+      // Give the original a paint before synchronous quantization starts.
+      if (preparing && !document.hidden) await new Promise<void>((resolve) => {
+        const timeout = window.setTimeout(resolve, 100);
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          clearTimeout(timeout);
+          resolve();
+        }));
+      });
       const raw = compare(
         img,
         width,
@@ -384,35 +417,18 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
               event.preventDefault();
               togglePanel("");
             }}
-            className={`home-tool ${charts ? `studioWork quickResult${showTools ? " withTools" : ""}` : loading ? "studioStart quickWait" : file ? "studioSetup" : "studioStart"}`}
+            className={`home-tool studioStart ${charts ? `studioWork quickResult${showTools ? " withTools" : ""}` : loading ? "quickWait" : file ? "studioSetup" : ""}`}
             data-capability="stitch-pair"
             data-operation="stitch-pair"
             data-state={state}
           >
-            <h1>
-              {loading ? <>Photo to <span>cross stitch</span> pattern</> : charts ? (
-                "Your pattern"
-              ) : file ? (
-                busy ? (
-                  "Making your pattern…"
-                ) : (
-                  "Set up your pattern"
-                )
-              ) : (
-                <>
-                  Photo to <span>cross stitch</span> pattern
-                </>
-              )}
-            </h1>
-            {!charts && (!file || loading) && (
+            <h1>Photo to <span>cross stitch</span> pattern</h1>
               <p className="xsIntro">
                 Turn a photo into a free printable chart. Compare tricky
                 stitches and see which DMC threads to buy.
               </p>
-            )}
-
             <div role="status" aria-live="polite" className="quickStatus">
-              {loading ? "Making your pattern…" : charts && matches ? "Your pattern is ready." : ""}
+              {loading ? <>{thumbnail && <img src={thumbnail} alt="" />}<span>Making your pattern…</span></> : charts && matches ? "Your pattern is ready." : ""}
             </div>
             {charts && <input hidden type="file" ref={replacement} accept="image/jpeg,image/png,image/webp" aria-label="Replacement photo" onChange={e=>{pick(e.target.files?.[0],"upload",true);e.target.value="";}} />}
             <ToolFrame
@@ -737,6 +753,7 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
                   <Comparison
                     panel={showTools ? "Photo" : panel}
                     customize={togglePanel}
+                    startOver={startOver}
                     limits={[+settings.first, +settings.second]}
                     start={activePalette.current}
                     maxWidth={Math.max(10, Math.min(160, fit))}

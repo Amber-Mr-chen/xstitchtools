@@ -22,7 +22,7 @@ const PanelBody = memo(function PanelBody({active, children}: {active:boolean; c
 }, (_,next) => !next.active);
 const Draft = memo(SavePattern);
 export function Comparison({
-  panel, limits, start, maxWidth, changePhoto, adjust, fabric,
+  panel, limits, start, maxWidth, changePhoto, startOver, adjust, fabric,
   customize,
   inventory,
   photo,
@@ -41,6 +41,7 @@ export function Comparison({
   start: number;
   maxWidth: number;
   changePhoto: () => void;
+  startOver: () => void;
   adjust: (width: number, colors: number, index: number) => void;
   fabric: (count: number) => void;
   customize: (panel: string, button?: HTMLButtonElement) => void;
@@ -411,6 +412,7 @@ export function Comparison({
             <div className="liteLinks">
               {photo && <button aria-pressed={original} onClick={() => showOriginal(!original)}>{original ? "Show pattern" : "Show original"}</button>}
               <button disabled={busy || locked || width !== w} onClick={changePhoto}>Change photo</button>
+              <button type="button" disabled={busy || generating || width !== w} onClick={startOver}>Start over</button>
             </div>
           </div>
           <div className="firstActions">

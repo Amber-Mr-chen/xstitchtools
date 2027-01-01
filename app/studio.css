@@ -286,9 +286,7 @@ body:has(.expanded) {
   }
 }
 @media (max-width: 620px) {
-  #main .home-tool:has(.comparison) h1 {
-    font-size: 1.65rem !important;
-  }
+
   #main .comparison .versions button {
     padding: 7px;
     font-size: 13px;
