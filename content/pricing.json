@@ -8,10 +8,10 @@
     {
       "id": "plans",
       "title": "What you can do for $0",
-      "body": "Use your own photo or try a sample. You can compare the result before buying any thread.",
+      "body": "All four color settings (12, 24, 36 and 48), zoom, the pattern editor and the full PDF are included. There is no paid upgrade to unlock extra downloads.",
       "items": [
         {"title":"Make a pattern.","body":"Compare two DMC palettes, edit stitches, protect highlights and preview changes to isolated stitches."},
-        {"title":"Plan your shopping.","body":"Enter your floss in meters or skeins. Compare estimated purchases before and after merging shades, then download your shopping list as a CSV."},
+        {"title":"Plan your shopping.","body":"Enter your floss in meters or skeins. Compare estimated purchases before and after merging shades, then download your DMC shopping list as a CSV. The thread list also shows approximate Anchor alternatives for selected colors."},
         {"title":"Print your chart.","body":"Download a complete PDF with a thread key. A4, US Letter, large symbols, color, high contrast, overlapping pages and repeated keys are included."},
         {"title":"Keep your place.","body":"Mark completed stitches, save projects in this browser and transfer your library and inventory with a backup file."}
       ]
@@ -24,7 +24,7 @@
   ],
   "faq": [
     {"question":"Can I print again for free?","answer":"Yes. Download another copy or change the print settings without paying."},
-    {"question":"Will my projects appear on another device?","answer":"Projects are stored in this browser. Export your library from [My Patterns](/my-patterns/) before switching devices or clearing browser data. Your original photo is excluded."},
+    {"question":"Will my projects appear on another device?","answer":"There is no automatic cloud sync. In My projects, choose Move to another device. Transfer the downloaded file and import it on [My Patterns](/my-patterns/). For all saved projects, use Export library instead. Backups exclude your original photo."},
     {"question":"Do I need to cancel anything?","answer":"No. There is no active subscription or automatic renewal. If you see an unexpected charge, [contact support](/contact/)."}
   ]
 }

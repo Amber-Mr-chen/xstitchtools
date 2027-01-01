@@ -203,7 +203,7 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
       const result = document.querySelector(charts ? '.firstCanvas' : '#photo-tools');
       if (result) {
         const r = result.getBoundingClientRect();
-        if (r.bottom < 80 || r.top > innerHeight - 80 || r.top < -r.height / 3)
+        if (r.top < 0 || r.bottom > innerHeight)
           window.scrollBy({top: r.top - 24, behavior});
       }
     }
@@ -221,7 +221,7 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
       el.focus({preventScroll:true});
       const top = el.getBoundingClientRect().top;
       if (Math.abs(top - returnPoint.current) > 2)
-        window.scrollBy({top: top - Math.max(12, Math.min(returnPoint.current, innerHeight - 64)), behavior:'instant'});
+        window.scrollBy({top: top - Math.max(0, Math.min(returnPoint.current, innerHeight - el.offsetHeight)), behavior:'instant'});
     }
   }, [panel, charts, error, preparing, file]);
   function togglePanel(name: string, button?: HTMLButtonElement) {
@@ -845,7 +845,7 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
             {charts && (
               <p>
                 <a href="/contact/">
-                  How did your pattern turn out? Send feedback
+                  Finished stitching? Share feedback on colors, thread use or printing
                 </a>
               </p>
             )}
