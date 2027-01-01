@@ -17,7 +17,7 @@ import type { UiStrings } from "@/lib/ui-strings";
 type History = { past: Chart[]; current: Chart; future: Chart[] };
 import { ProjectLab } from "./ProjectLab";
 export function Comparison({
-  simple = false,
+  expanded,
   customize,
   inventory,
   photo,
@@ -31,8 +31,8 @@ export function Comparison({
   generating,
   restore,
 }: {
-  simple?: boolean;
-  customize?: () => void;
+  expanded: boolean;
+  customize: () => void;
   inventory: Floss;
   photo?: string;
   crop: typeof defaults;
@@ -304,6 +304,9 @@ export function Comparison({
     [locked, current, count, print, letter, color, layout, legend],
   );
   const disabled = locked || busy || !info.total;
+  const [visited, setVisited] = useState(expanded);
+  useEffect(() => { if (expanded) setVisited(true); }, [expanded]);
+  const colorCounts = hist.map(({current: chart}) => stats(chart).ids.length);
   async function download(proofOnly = false) {
     if (disabled || pending.current) return;
     pending.current = true;
@@ -351,26 +354,33 @@ export function Comparison({
       aria-busy={busy}
       onClick={() => download()}
     >
-      {busy ? "Preparing PDF…" : simple ? "Download PDF" : s.pdf}
+      {busy ? "Preparing PDF…" : "Download free PDF"}
     </button>
   );
   return (
     <div className="comparison" data-tool-output="stitch-pair">
-      {simple ? (
         <div className="firstPattern">
           <div className="firstCanvas" role="img" aria-label={`Stitched preview, ${w} by ${h} stitches, ${info.ids.length} colors`}>
             <Preview chart={current} />
           </div>
           <div className="firstActions">
-            <strong aria-live="polite">{w} × {h} stitches · {info.ids.length} {info.ids.length === 1 ? "color" : "colors"}</strong>
-            <span>{(w / count).toFixed(2)} × {(h / count).toFixed(2)} in on {count}-count fabric</span>
+            <span>{w} × {h} stitches · {(w / count).toFixed(2)} × {(h / count).toFixed(2)} in</span>
+            <div className="quickColors" role="group" aria-label="Thread colors">
+              {colorCounts.map((n, i) => {
+                return <button key={i} type="button" aria-pressed={i === which}
+                  disabled={busy || locked || edit} onClick={() => {select(i); setBrush(-2);}}>
+                  {n} {n === 1 ? "color" : "colors"}{colorCounts[1-i] === n ? ` (${i+1})` : ""}
+                </button>;
+              })}
+            </div>
             {exportAction}
-            <small>Includes a printable chart and DMC thread list</small>
+            <small>Chart + DMC thread list · No sign-up</small>
             {error && <p role="alert">{s.error}</p>}
-            <button type="button" className="firstOptions" disabled={busy} onClick={customize}>Adjust size, colors &amp; more</button>
+            <button type="button" className="firstOptions" aria-expanded={expanded} disabled={busy || locked} onClick={customize}>{expanded ? "Hide tools −" : "More tools +"}</button>
           </div>
         </div>
-      ) : (<>
+      <div className="extraTools" hidden={!expanded}>
+      {(expanded || visited) && <>
       {locked && (
         <div className="brushes">
           <p role="status">
@@ -943,8 +953,8 @@ export function Comparison({
           </button>
         </details>
       )}
-      </>)}
-      <div hidden={locked || simple}>
+      </>}
+      <div hidden={locked}>
         <>
           <SavePattern
             strands={strands}
@@ -955,7 +965,7 @@ export function Comparison({
             which={which}
             count={count}
           />
-          {!simple && <Supplies
+          {(expanded || visited) && <Supplies
             chart={current}
             count={count}
             inventory={inventory}
@@ -973,6 +983,7 @@ export function Comparison({
             }}
           />}
         </>
+      </div>
       </div>
     </div>
   );

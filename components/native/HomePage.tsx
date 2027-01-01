@@ -189,9 +189,9 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
         : "idle";
   const pending = useRef<File | null>(null);
   const [preparing, prepare] = useState(false);
-  const [simple, simplify] = useState(false);
+  const [expanded, setExpanded] = useState(false);
   const loading = preparing && !error && !charts;
-  const compact = simple && charts && matches;
+  const showTools = expanded || !matches || error;
   const designFiles = useRef(new WeakMap<File, Design>());
   // Sample without smoothing so a hard-edged logo doesn't acquire extra shades.
   function flatArtwork(img: HTMLImageElement) {
@@ -326,7 +326,7 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
       warn("");
       const design = designFiles.current.get(file);
       setCharts(design ? result.map((c) => ({ ...c, design })) : result);
-      simplify(!charts && preparing);
+      setExpanded(false);
       setSnapshot({ file, settings, source, crop, style, preset, owned });
       successEvent("pattern_generated", source);
       setRevision((v) => v + 1);
@@ -350,7 +350,7 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
         <Container>
           <section
             id="tool"
-            className={`home-tool ${compact ? "studioWork quickResult" : charts ? "studioWork" : loading ? "studioStart quickWait" : file ? "studioSetup" : "studioStart"}`}
+            className={`home-tool ${charts ? `studioWork quickResult${showTools ? " withTools" : ""}` : loading ? "studioStart quickWait" : file ? "studioSetup" : "studioStart"}`}
             data-capability="stitch-pair"
             data-operation="stitch-pair"
             data-state={state}
@@ -393,7 +393,7 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
               </div>
             )}
             <div role="status" aria-live="polite" className="quickStatus">
-              {loading ? "Making your pattern…" : compact ? "Your pattern is ready." : ""}
+              {loading ? "Making your pattern…" : charts && matches ? "Your pattern is ready." : ""}
             </div>
             <ToolFrame
               id="maker"
@@ -715,8 +715,8 @@ export default function HomePage({ config, content, route }: NativeRouteProps) {
               result={
                 charts && snapshot ? (
                   <Comparison
-                    simple={!!compact}
-                    customize={() => simplify(false)}
+                    expanded={showTools}
+                    customize={() => setExpanded(!showTools)}
                     inventory={inventory}
                     photo={matches ? thumbnail : undefined}
                     crop={crop}
